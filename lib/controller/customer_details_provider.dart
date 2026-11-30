@@ -2489,7 +2489,10 @@ class CustomerDetailsProvider extends ChangeNotifier {
     final otherTax = double.tryParse(itemAdCessController.text) ?? 0.0;
 
     // GST should be calculated on the total price (unitPrice * quantity)
-    final gst = ((unitPrice * quantity) * gstPercent) / 100;
+    double gst = 0.0;
+    if (isQuotationFieldVisible(6)) {
+      gst = ((unitPrice * quantity) * gstPercent) / 100;
+    }
     itemGstController.text = gst.toStringAsFixed(2);
 
     final total = (unitPrice * quantity) + gst + otherTax;
