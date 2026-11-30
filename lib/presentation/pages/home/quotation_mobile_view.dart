@@ -731,6 +731,9 @@ class _QuotationMobileViewState extends State<QuotationMobileView>
                                       const SizedBox(width: 8),
                                       GestureDetector(
                                         onTap: () {
+                                          final rootNavigator = Navigator.of(
+                                              context,
+                                              rootNavigator: true);
                                           showConfirmationDialog(
                                             context: context,
                                             title: 'Delete Quotation',
@@ -739,7 +742,9 @@ class _QuotationMobileViewState extends State<QuotationMobileView>
                                             isLoading: customerDetailsProvider
                                                 .isDeleteLoading,
                                             onCancel: () {
-                                              Navigator.pop(context);
+                                              if (rootNavigator.canPop()) {
+                                                rootNavigator.pop();
+                                              }
                                             },
                                             onConfirm: () async {
                                               await customerDetailsProvider
@@ -749,8 +754,9 @@ class _QuotationMobileViewState extends State<QuotationMobileView>
                                                 widget.customerId.toString(),
                                                 context,
                                               );
-                                              if (context.mounted)
-                                                Navigator.pop(context);
+                                              if (rootNavigator.canPop()) {
+                                                rootNavigator.pop();
+                                              }
                                             },
                                             confirmButtonText: 'Delete',
                                             confirmButtonColor: Colors.red,

@@ -661,6 +661,8 @@ class QuotationCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 8),
                       onPressed: () {
+                        final rootNavigator =
+                            Navigator.of(context, rootNavigator: true);
                         showConfirmationDialog(
                           context: context,
                           title: 'Delete Quotation',
@@ -668,12 +670,16 @@ class QuotationCard extends StatelessWidget {
                               'Are you sure you want to delete this quotation?',
                           isLoading: customerDetailsProvider.isDeleteLoading,
                           onCancel: () {
-                            Navigator.pop(context);
+                            if (rootNavigator.canPop()) {
+                              rootNavigator.pop();
+                            }
                           },
                           onConfirm: () async {
                             await customerDetailsProvider.deleteQuotation(
                                 taskId, customerId, context);
-                            if (context.mounted) Navigator.pop(context);
+                            if (rootNavigator.canPop()) {
+                              rootNavigator.pop();
+                            }
                           },
                         );
                       },
