@@ -54,7 +54,10 @@ import 'package:vidyanexis/presentation/pages/reports/stock_return_report.dart';
 import 'package:vidyanexis/presentation/pages/reports/task_page_report.dart';
 import 'package:vidyanexis/presentation/pages/reports/task_aging_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/task_deadline_report_screen.dart';
+import 'package:vidyanexis/controller/overdue_task_status_provider.dart';
 import 'package:vidyanexis/presentation/pages/reports/overdue_task_report_screen.dart';
+import 'package:vidyanexis/presentation/pages/reports/overdue_task_status_report_screen.dart';
+import 'package:vidyanexis/presentation/widgets/home/overdue_task_status_reminder_dialog.dart';
 import 'package:vidyanexis/presentation/pages/reports/balance_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/payment_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/receipt_report_page.dart';
@@ -155,6 +158,25 @@ class _HomePageState extends State<HomePage> {
       }
       if (settingsProvider.departmentMenu == 1) {
         settingsProvider.searchDepartment('', context);
+      }
+      if (mounted &&
+          (settingsProvider.menuIsViewMap[251] ?? 0).toString() == '1') {
+        final overdueStatusProvider =
+            Provider.of<OverdueTaskStatusProvider>(context, listen: false);
+        final count = await overdueStatusProvider.fetchOverdueTaskStatusCount();
+        if (mounted && count > 0) {
+          OverdueTaskStatusReminderDialog.show(
+            context,
+            count: count,
+            message: overdueStatusProvider.reminderMessage,
+            onViewReport: () {
+              final sideProvider =
+                  Provider.of<SidebarProvider>(context, listen: false);
+              sideProvider.updateSelectedName('Overdue Task Status Report');
+              sideProvider.setReportPage(const OverdueTaskStatusReportScreen());
+            },
+          );
+        }
       }
       print(
           '[PERF-BOOT] HomePage postFrameCallback complete: ${DateTime.now().millisecondsSinceEpoch - homeInitStart} ms');
@@ -445,6 +467,12 @@ class _HomePageState extends State<HomePage> {
           title: 'Overdue Task',
           iconPath: 'assets/images/Reports.svg',
           baseContent: const Center(child: OverdueTaskReportScreen()),
+        ),
+      if ((settingsProvider.menuIsViewMap[251] ?? 0).toString() == '1')
+        SidebarOption(
+          title: 'Overdue Task Status Report',
+          iconPath: 'assets/images/Reports.svg',
+          baseContent: const Center(child: OverdueTaskStatusReportScreen()),
         ),
       if (settingsProvider.menuIsViewMap[123].toString() == '1')
         SidebarOption(

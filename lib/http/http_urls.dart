@@ -538,6 +538,9 @@ class HttpUrls {
   static String taskDeadlineReport = "task/Task_Deadline_Report";
   static String getOverdueTasks = "task/Get_Overdue_Tasks";
   static String getOverdueTaskCount = "task/Get_Overdue_Task_Count";
+  static String getOverdueTaskStatusCount =
+      "task/Get_Overdue_Task_Status_Count";
+  static String getOverdueTasksStatus = "task/Get_Overdue_Tasks_Status";
   static String saveItemDocuments = "item/Save_Item_Documents";
   static String getItemDocumentsByItemId = "item/Get_Item_Documents_By_Item_Id";
   static String deleteItemDocument = "item/Delete_Item_Document";

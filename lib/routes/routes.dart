@@ -28,6 +28,7 @@ import 'package:vidyanexis/presentation/pages/location/location_tracking_page.da
 import 'package:vidyanexis/presentation/pages/reports/task_aging_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/task_deadline_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/overdue_task_report_screen.dart';
+import 'package:vidyanexis/presentation/pages/reports/overdue_task_status_report_screen.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/presentation/pages/reports/lead_creation_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/lead_creation_details_screen.dart';
@@ -192,6 +193,12 @@ final GoRouter appRouter = GoRouter(
       path: OverdueTaskReportScreen.route,
       pageBuilder: (context, state) {
         return fadeTransition(const OverdueTaskReportScreen());
+      },
+    ),
+    GoRoute(
+      path: OverdueTaskStatusReportScreen.route,
+      pageBuilder: (context, state) {
+        return fadeTransition(const OverdueTaskStatusReportScreen());
       },
     ),
     GoRoute(

@@ -58,6 +58,7 @@ import 'package:vidyanexis/presentation/pages/reports/task_summary_report_screen
 import 'package:vidyanexis/presentation/pages/reports/task_aging_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/task_deadline_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/overdue_task_report_screen.dart';
+import 'package:vidyanexis/presentation/pages/reports/overdue_task_status_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/solar_lead_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/lead_status_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/lead_creation_report_screen.dart';
@@ -261,6 +262,11 @@ class _SidebarDrawerState extends State<SidebarDrawer> {
         {
           'title': 'Overdue Task',
           'page': const OverdueTaskReportScreen()
+        },
+      if ((settingsProvider.menuIsViewMap[251] ?? 0).toString() == '1')
+        {
+          'title': 'Overdue Task Status Report',
+          'page': const OverdueTaskStatusReportScreen()
         },
       if (settingsProvider.menuIsViewMap[80].toString() == '1')
         {'title': 'Stock Reports', 'page': const StockReport()},
