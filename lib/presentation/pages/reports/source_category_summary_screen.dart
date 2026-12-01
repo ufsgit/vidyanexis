@@ -569,7 +569,7 @@ class _SourceCategorySummaryReportScreenState
   void _showDateRangeDialog(SourceCategorySummaryProvider provider) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(
           'Select Date Range',
           style: GoogleFonts.plusJakartaSans(
@@ -584,7 +584,8 @@ class _SourceCategorySummaryReportScreenState
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => provider.selectCustomDate(context, true),
+                    onPressed: () =>
+                        provider.selectCustomDate(dialogContext, true),
                     icon: const Icon(Icons.calendar_today, size: 16),
                     label: Text(
                       provider.displayFromDate.isNotEmpty
@@ -597,7 +598,8 @@ class _SourceCategorySummaryReportScreenState
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => provider.selectCustomDate(context, false),
+                    onPressed: () =>
+                        provider.selectCustomDate(dialogContext, false),
                     icon: const Icon(Icons.calendar_today, size: 16),
                     label: Text(
                       provider.displayToDate.isNotEmpty
@@ -613,12 +615,12 @@ class _SourceCategorySummaryReportScreenState
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               provider.getSourceCategorySummary(context);
             },
             style: ElevatedButton.styleFrom(

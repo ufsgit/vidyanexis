@@ -337,8 +337,6 @@ class SourceCategorySummaryProvider extends ChangeNotifier {
       if (fromDateParam.isNotEmpty && toDateParam.isNotEmpty) {
         queryList.add('From_Date=$fromDateParam');
         queryList.add('To_Date=$toDateParam');
-        queryList.add('from_date=$fromDateParam');
-        queryList.add('to_date=$toDateParam');
       }
       if (_selectedEnquirySourceId != null && _selectedEnquirySourceId != 0) {
         queryList.add('Enquiry_Source_Id=$_selectedEnquirySourceId');
@@ -455,11 +453,9 @@ class SourceCategorySummaryProvider extends ChangeNotifier {
         );
       }
     } finally {
-      if (context.mounted) {
-        try {
-          Loader.stopLoader(context);
-        } catch (_) {}
-      }
+      try {
+        Loader.stopLoader(context);
+      } catch (_) {}
       _isLoading = false;
       _applyFilters();
     }
