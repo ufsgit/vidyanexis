@@ -78,17 +78,20 @@ class _CommercialItemCardState extends State<CommercialItemCard> {
             const SizedBox(height: 12),
 
             // Details
-            if (provider.isQuotationFieldVisible(5))
-            _buildDetailRow('Quantity', widget.item.unitPrice ?? '-'),
+            if (provider.isQuotationFieldVisible(91))
+            _buildDetailRow(provider.getQuotationFieldName(91,'Price'), widget.item.unitPrice ?? '-'),
             const SizedBox(height: 8),
-            if (provider.isQuotationFieldVisible(2))
-            _buildDetailRow('Specification', widget.item.acCapacity ?? '-'),
+            if (provider.isQuotationFieldVisible(93))
+            _buildDetailRow(provider.getQuotationFieldName(93,'Quantity'), widget.item.qty ?? '-'),
             const SizedBox(height: 8),
-            if (provider.isQuotationFieldVisible(3))
-            _buildDetailRow('Manufacturer', widget.item.dcCapacity ?? '-'),
+            if (provider.isQuotationFieldVisible(90))
+            _buildDetailRow(provider.getQuotationFieldName(90,'Specification'), widget.item.acCapacity ?? '-'),
             const SizedBox(height: 8),
-            if (provider.isQuotationFieldVisible(9))
-            _buildDetailRow('Comments', widget.item.total ?? '-'),
+            if (provider.isQuotationFieldVisible(89))
+            _buildDetailRow(provider.getQuotationFieldName(89,'Manufacturer'), widget.item.dcCapacity ?? '-'),
+            const SizedBox(height: 8),
+            if (provider.isQuotationFieldVisible(92))
+            _buildDetailRow(provider.getQuotationFieldName(92,'Comments'), widget.item.total ?? '-'),
           ],
         ),
       ),
