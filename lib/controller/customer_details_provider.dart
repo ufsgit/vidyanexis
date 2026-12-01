@@ -5562,7 +5562,10 @@ class CustomerDetailsProvider extends ChangeNotifier {
         1.0;
 
     double total = unitPrice * qty;
-    double gstAmount = total * (gstPercentage / 100);
+    double gstAmount = 0.0;
+    if (isQuotationFieldVisible(95)) {
+      gstAmount = total * (gstPercentage / 100);
+    }
     double totalWithGst = total + gstAmount;
 
     // Update the total and gst amount
