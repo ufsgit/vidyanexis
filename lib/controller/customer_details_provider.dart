@@ -1288,14 +1288,21 @@ class CustomerDetailsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _selectedQuotationTypeCustomField = 0;
+  int get selectedQuotationTypeCustomField => _selectedQuotationTypeCustomField;
+  set selectedQuotationTypeCustomField(int value) {
+    _selectedQuotationTypeCustomField = value;
+    notifyListeners();
+  }
+
   bool get isResidential {
-    if (_selectedQuotationType == 1) return true;
+    if (_selectedQuotationTypeCustomField == 1) return true;
     final name = quotationTypeController.text.toLowerCase().trim();
     return name.contains('residential');
   }
 
   bool get isCommercial {
-    if (_selectedQuotationType == 2) return true;
+    if (_selectedQuotationTypeCustomField == 2) return true;
     final name = quotationTypeController.text.toLowerCase().trim();
     return name.contains('commercial');
   }

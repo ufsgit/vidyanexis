@@ -609,6 +609,7 @@ class CustomFieldWidgetBuilder {
       isViewInQuotation: field.isViewInQuotation,
       customerView: field.customerView,
       order: field.order,
+      quotationTypeId: field.quotationTypeId,     
       dropDownValues:
           field.dropdownValues?.map((x) => x.dropdownValue ?? '').toList() ??
               [],

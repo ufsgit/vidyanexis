@@ -17,6 +17,7 @@ class CustomFieldByStatusId {
   int? isCreateNew;
   int? customerView;
   int? order;
+  int? quotationTypeId;
 
   CustomFieldByStatusId({
     this.isMandatory,
@@ -37,6 +38,7 @@ class CustomFieldByStatusId {
     this.isCreateNew,
     this.customerView,
     this.order,
+    this.quotationTypeId,
   });
 
   CustomFieldByStatusId copyWith({
@@ -57,6 +59,7 @@ class CustomFieldByStatusId {
     int? isCreateNew,
     int? customerView,
     int? order,
+    int? quotationTypeId,
   }) =>
       CustomFieldByStatusId(
         isMandatory: isMandatory ?? this.isMandatory,
@@ -78,6 +81,7 @@ class CustomFieldByStatusId {
         isCreateNew: isCreateNew ?? this.isCreateNew,
         customerView: customerView ?? this.customerView,
         order: order ?? this.order,
+        quotationTypeId: quotationTypeId ?? this.quotationTypeId,     
       );
 
   static int? _parseMandatoryValue(dynamic val) {
@@ -302,6 +306,7 @@ class CustomFieldByStatusId {
             json["missing_mandatory_document_names"] == null
                 ? []
                 : List<String>.from(json["missing_mandatory_document_names"]!),
+        quotationTypeId: json["quotation_type_id"] ?? json["Quotation_Type_Id"],
       );
 
   Map<String, dynamic> toJson() => {

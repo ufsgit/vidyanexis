@@ -155,7 +155,7 @@ class _AddCustomFieldState extends State<AddCustomField> {
             widget.customFieldTypeModel?.order != null
                 ? widget.customFieldTypeModel!.order.toString()
                 : "";
-        customerDetailsProvider.selectedQuotationType =
+        customerDetailsProvider.selectedQuotationTypeCustomField =
             widget.customFieldTypeModel?.quotationTypeId ?? 0;
             
         if (widget.customFieldTypeModel?.categoryId != null) {
@@ -182,7 +182,7 @@ class _AddCustomFieldState extends State<AddCustomField> {
         settingsProvider.toggleCommercial(false);
         settingsProvider.toggleIsChecked(false);
         settingsProvider.toggleCustomerView(false);
-        customerDetailsProvider.selectedQuotationType = 0;
+        customerDetailsProvider.selectedQuotationTypeCustomField = 0;
         customerDetailsProvider.quotationTypeController.clear();
         // settingsProvider.setFieldId(0);
       }
@@ -396,7 +396,7 @@ class _AddCustomFieldState extends State<AddCustomField> {
                     ),
                   ],
                   onItemSelected: (value) {
-                    customerDetailsProvider.selectedQuotationType = value;
+                    customerDetailsProvider.selectedQuotationTypeCustomField = value;
                     // final selectedItem =
                     //     customerDetailsProvider.quotationTypeData.firstWhere(
                     //   (status) => status.quotationTypeId == value,
@@ -404,7 +404,7 @@ class _AddCustomFieldState extends State<AddCustomField> {
                     // customerDetailsProvider.quotationTypeController.text =
                     //     selectedItem.quotationTypeName;
                   },
-                  selectedValue: customerDetailsProvider.selectedQuotationType,
+                  selectedValue: customerDetailsProvider.selectedQuotationTypeCustomField,
                 ),
               const SizedBox(height: 16),
               if ((settingsProvider.fieldNameid == 3 ||
@@ -715,7 +715,7 @@ class _AddCustomFieldState extends State<AddCustomField> {
                 ? int.tryParse(settingsProvider.customerOrderController.text.trim()) ?? 0
                 : 0;
             customFieldTypeModel.quotationTypeId =
-                customerDetailsProvider.selectedQuotationType;
+                customerDetailsProvider.selectedQuotationTypeCustomField;
 
             final navigator = Navigator.of(context);
             await settingsProvider.saveCustomField(
