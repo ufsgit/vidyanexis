@@ -41,6 +41,7 @@ import 'package:vidyanexis/controller/expense_provider.dart';
 import 'package:vidyanexis/controller/models/add_task_model.dart';
 import 'package:vidyanexis/controller/models/amc_report_model.dart';
 import 'package:vidyanexis/controller/models/bill_of_material_model.dart';
+import 'package:vidyanexis/controller/models/new_bill_of_material_model.dart';
 import 'package:vidyanexis/controller/models/customer_invoice_model.dart';
 import 'package:vidyanexis/controller/models/document_list_model.dart';
 
@@ -1439,6 +1440,66 @@ class CustomerDetailsProvider extends ChangeNotifier {
   List<BillOfMaterialItem> _billOfMaterialsItems = [];
   List<BillOfMaterialItem> get billOfMaterialsItems => _billOfMaterialsItems;
 
+  List<NewBillOfMaterialItem> _newBillOfMaterialsItems = [];
+  List<NewBillOfMaterialItem> get newBillOfMaterialsItems =>
+      _newBillOfMaterialsItems;
+
+  List<CustomFieldByStatusId> _bomCustomFields = [];
+  List<CustomFieldByStatusId> get bomCustomFields => _bomCustomFields;
+  bool _isLoadingBomCustomFields = false;
+  bool get isLoadingBomCustomFields => _isLoadingBomCustomFields;
+
+  int? _selectedNewBomItemId;
+  int? get selectedNewBomItemId => _selectedNewBomItemId;
+  set selectedNewBomItemId(int? value) {
+    _selectedNewBomItemId = value;
+    notifyListeners();
+  }
+
+  String _selectedNewBomItemName = '';
+  String get selectedNewBomItemName => _selectedNewBomItemName;
+  set selectedNewBomItemName(String value) {
+    _selectedNewBomItemName = value;
+    notifyListeners();
+  }
+
+  int? _selectedNewBomBrandId;
+  int? get selectedNewBomBrandId => _selectedNewBomBrandId;
+  set selectedNewBomBrandId(int? value) {
+    _selectedNewBomBrandId = value;
+    notifyListeners();
+  }
+
+  String _selectedNewBomBrandName = '';
+  String get selectedNewBomBrandName => _selectedNewBomBrandName;
+  set selectedNewBomBrandName(String value) {
+    _selectedNewBomBrandName = value;
+    notifyListeners();
+  }
+
+  int? _selectedNewBomSpecId;
+  int? get selectedNewBomSpecId => _selectedNewBomSpecId;
+  set selectedNewBomSpecId(int? value) {
+    _selectedNewBomSpecId = value;
+    notifyListeners();
+  }
+
+  String _selectedNewBomSpecName = '';
+  String get selectedNewBomSpecName => _selectedNewBomSpecName;
+  set selectedNewBomSpecName(String value) {
+    _selectedNewBomSpecName = value;
+    notifyListeners();
+  }
+
+  final TextEditingController newBomQuantityController =
+      TextEditingController();
+  int? _editNewBomIndex;
+  int? get editNewBomIndex => _editNewBomIndex;
+  void setNewBomIndex(int? index) {
+    _editNewBomIndex = index;
+    notifyListeners();
+  }
+
   List<ProductionChartItem> _productionItems = [];
   List<ProductionChartItem> get productionItems => _productionItems;
   List<Item> _items = [];
@@ -1713,6 +1774,102 @@ class CustomerDetailsProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> getBomCustomFields(BuildContext context) async {
+    try {
+      _isLoadingBomCustomFields = true;
+      notifyListeners();
+
+      final response = await HttpRequest.httpGetRequest(
+        endPoint: HttpUrls.getAllCustomField,
+      );
+
+      debugPrint('========== getBomCustomFields RAW ==========');
+      debugPrint('Status: ${response.statusCode}');
+      debugPrint('Data type: ${response.data.runtimeType}');
+
+      if (response.statusCode == 200 && response.data != null) {
+        List<dynamic> fieldsData = [];
+
+        final data = response.data;
+
+        // Handle all possible response formats
+        if (data is List) {
+          fieldsData = data;
+        } else if (data is Map) {
+          if (data['data'] is List) {
+            fieldsData = data['data'];
+          } else if (data['Data'] is List) {
+            fieldsData = data['Data'];
+          } else {
+            // Sometimes the whole map contains the list under different keys
+            for (var value in data.values) {
+              if (value is List && value.isNotEmpty) {
+                fieldsData = value;
+                break;
+              }
+            }
+          }
+        }
+
+        debugPrint('fieldsData length: ${fieldsData.length}');
+
+        if (fieldsData.isNotEmpty) {
+          final allFields = <CustomFieldByStatusId>[];
+
+          for (var item in fieldsData) {
+            try {
+              if (item is Map<String, dynamic>) {
+                allFields.add(CustomFieldByStatusId.fromJson(item));
+              } else if (item is Map) {
+                allFields.add(CustomFieldByStatusId.fromJson(
+                    Map<String, dynamic>.from(item)));
+              }
+            } catch (e) {
+              debugPrint('Error parsing field: $e');
+            }
+          }
+
+          // Filter Brand (335) + Specification (336)
+          _bomCustomFields = allFields
+              .where((f) => f.customFieldId == 335 || f.customFieldId == 336)
+              .toList();
+
+          debugPrint('========== BOM FIELDS AFTER FILTER ==========');
+          debugPrint('Found ${_bomCustomFields.length} BOM fields');
+
+          for (var f in _bomCustomFields) {
+            debugPrint(
+              '→ ID: ${f.customFieldId} | Name: ${f.customFieldName} | '
+              'Dropdowns: ${f.dropdownValues?.length ?? 0}',
+            );
+
+            if (f.dropdownValues != null && f.dropdownValues!.isNotEmpty) {
+              for (var d in f.dropdownValues!) {
+                debugPrint('     ${d.dropdownId} → ${d.dropdownValue}');
+              }
+            } else {
+              debugPrint('     ⚠ dropdownValues is EMPTY');
+            }
+          }
+          debugPrint('=============================================');
+        } else {
+          _bomCustomFields = [];
+          debugPrint('⚠ fieldsData is empty');
+        }
+      } else {
+        _bomCustomFields = [];
+        debugPrint('API failed or returned null');
+      }
+    } catch (e, stack) {
+      debugPrint('Exception in getBomCustomFields: $e');
+      debugPrint(stack.toString());
+      _bomCustomFields = [];
+    } finally {
+      _isLoadingBomCustomFields = false;
+      notifyListeners();
+    }
+  }
+  
   Future<void> getCommercialCustomFieldsApi(BuildContext context) async {
     try {
       final response = await HttpRequest.httpGetRequest(
@@ -2760,6 +2917,81 @@ class CustomerDetailsProvider extends ChangeNotifier {
   void deleteStructureMaterial(int index) {
     if (index >= 0 && index < _structureMaterialsItems.length) {
       _structureMaterialsItems.removeAt(index);
+      notifyListeners();
+    }
+  }
+
+  void clearNewBomFields() {
+    _selectedNewBomItemId = null;
+    _selectedNewBomItemName = '';
+    _selectedNewBomBrandId = null;
+    _selectedNewBomBrandName = '';
+    _selectedNewBomSpecId = null;
+    _selectedNewBomSpecName = '';
+    newBomQuantityController.clear();
+    _editNewBomIndex = null;
+    notifyListeners();
+  }
+
+  void populateNewBomFieldsForEditing(int index) {
+    if (index >= 0 && index < _newBillOfMaterialsItems.length) {
+      final item = _newBillOfMaterialsItems[index];
+      _selectedNewBomItemId = item.itemId;
+      _selectedNewBomItemName = item.itemName;
+      _selectedNewBomBrandId = item.brandId;
+      _selectedNewBomBrandName = item.brandName;
+      _selectedNewBomSpecId = item.specificationId;
+      _selectedNewBomSpecName = item.specificationName;
+      newBomQuantityController.text = item.quantity;
+      _editNewBomIndex = index;
+      notifyListeners();
+    }
+  }
+
+  void addOrEditNewBillOfMaterialItem() {
+    final newItem = NewBillOfMaterialItem(
+      itemId: _selectedNewBomItemId ?? 0,
+      itemName: _selectedNewBomItemName,
+      brandId: _selectedNewBomBrandId ?? 0,
+      brandName: _selectedNewBomBrandName,
+      specificationId: _selectedNewBomSpecId ?? 0,
+      specificationName: _selectedNewBomSpecName,
+      quantity: newBomQuantityController.text.trim(),
+      deleteStatus: 0,
+    );
+
+    if (_editNewBomIndex != null &&
+        _editNewBomIndex! >= 0 &&
+        _editNewBomIndex! < _newBillOfMaterialsItems.length) {
+      _newBillOfMaterialsItems[_editNewBomIndex!] = newItem;
+    } else {
+      _newBillOfMaterialsItems.add(newItem);
+    }
+
+    _editNewBomIndex = null;
+    clearNewBomFields();
+    notifyListeners();
+  }
+
+  void deleteNewBillOfMaterialItem(int index) {
+    if (index >= 0 && index < _newBillOfMaterialsItems.length) {
+      _newBillOfMaterialsItems.removeAt(index);
+      notifyListeners();
+    }
+  }
+
+  void moveNewBillOfMaterialItemUp(int index) {
+    if (index > 0 && index < _newBillOfMaterialsItems.length) {
+      final item = _newBillOfMaterialsItems.removeAt(index);
+      _newBillOfMaterialsItems.insert(index - 1, item);
+      notifyListeners();
+    }
+  }
+
+  void moveNewBillOfMaterialItemDown(int index) {
+    if (index >= 0 && index < _newBillOfMaterialsItems.length - 1) {
+      final item = _newBillOfMaterialsItems.removeAt(index);
+      _newBillOfMaterialsItems.insert(index + 1, item);
       notifyListeners();
     }
   }
@@ -3862,6 +4094,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
         'items': _items.map((item) => item.toJson()).toList(),
         'bill_of_materials':
             _billOfMaterialsItems.map((item) => item.toJson()).toList(),
+        'bill_of_materials_new':
+            _newBillOfMaterialsItems.map((item) => item.toJson()).toList(),
         'production_chart':
             _productionItems.map((item) => item.toJson()).toList(),
         "advance_percentage": advanceController.text,
@@ -4107,6 +4341,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
     totalController.clear();
     _items = [];
     _billOfMaterialsItems = [];
+    _newBillOfMaterialsItems = [];
+    clearNewBomFields();
     _productionItems = [];
     _structureMaterialsItems = [];
     structureItemsController.clear();
@@ -4278,7 +4514,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
       List<ql.QuotationDetail> quotationDetails,
       List<ql.BillOfMaterial> billOfMaterials,
       List<ProductionChartModel> productionChart,
-      List<ql.StructureMaterial> structureMaterials) {
+      List<ql.StructureMaterial> structureMaterials,
+      {List<NewBillOfMaterialItem>? newBillOfMaterials}) {
     //items
     _items = List.generate(
       quotationDetails.length,
@@ -4363,6 +4600,10 @@ class CustomerDetailsProvider extends ChangeNotifier {
       _structureMaterialsItems[i].brand = structureMaterials[i].brand;
       _structureMaterialsItems[i].specification =
           structureMaterials[i].specification;
+    }
+
+    if (newBillOfMaterials != null) {
+      _newBillOfMaterialsItems = List.from(newBillOfMaterials);
     }
 
     notifyListeners();
@@ -6244,6 +6485,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
       quotation.billOfMaterials,
       quotation.productionChart,
       quotation.structureMaterials,
+      newBillOfMaterials: quotation.newBillOfMaterials,
     );
 
     // ---- GST ----

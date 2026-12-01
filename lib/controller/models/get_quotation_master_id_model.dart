@@ -1,5 +1,6 @@
 import 'package:vidyanexis/controller/models/added_multi_item.dart';
 import 'package:vidyanexis/controller/models/commercial_item_model.dart';
+import 'package:vidyanexis/controller/models/new_bill_of_material_model.dart';
 import 'package:vidyanexis/controller/models/quotaion_list_model.dart';
 import 'package:vidyanexis/controller/models/scope_of_work_model.dart';
 
@@ -55,6 +56,7 @@ class GetQuotationbyMasterIdmodel {
 
   final List<QuotationDetail> quotationDetails;
   final List<BillOfMaterial> billOfMaterials;
+  final List<NewBillOfMaterialItem> newBillOfMaterials;
   final List<ProductionChartModel> productionChart;
   final List<CommercialItemModel> commercialItems;
   final List<ScopeOfWorkModel> scopeOfWorkItems;
@@ -183,6 +185,7 @@ class GetQuotationbyMasterIdmodel {
     required this.roundoff,
     required this.quotationCustomFields,
     required this.structureMaterials,
+    this.newBillOfMaterials = const [],
     required this.branchId,
     required this.leadBranchName,
     this.branchDetails,
@@ -241,6 +244,13 @@ class GetQuotationbyMasterIdmodel {
           .toList(),
       billOfMaterials: (json['bill_of_materials'] as List? ?? [])
           .map((e) => BillOfMaterial.fromJson(e))
+          .toList(),
+      newBillOfMaterials: ((json['new_bill_of_materials'] ??
+                  json['New_Bill_Of_Materials'] ??
+                  json['bill_of_materials_new'] ??
+                  json['new_bill_of_material']) as List? ??
+              [])
+          .map((e) => NewBillOfMaterialItem.fromJson(e))
           .toList(),
       productionChart: (json['production_chart'] as List? ?? [])
           .map((e) => ProductionChartModel.fromJson(e))

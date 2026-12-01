@@ -26,6 +26,8 @@ import 'package:vidyanexis/presentation/widgets/customer/commercial_item_card.da
 import 'package:vidyanexis/presentation/widgets/customer/scope_of_work_card.dart';
 import 'package:vidyanexis/presentation/widgets/customer/structure_material_card.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_structure_material_dialog.dart';
+import 'package:vidyanexis/presentation/widgets/customer/new_bom_item_card.dart';
+import 'package:vidyanexis/presentation/widgets/customer/add_new_bom_item_dialog.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_multiple_items_dialog.dart';
 import 'package:vidyanexis/http/loader.dart';
 
@@ -2089,6 +2091,26 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                         structureMaterialsWidget(context),
                       ],
                     ),
+                  // New Bill Of Materials
+                  if (settingsProvider.newBillOfMaterialsVasta == 1)
+                    ExpansionTile(
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      title: Text(
+                        'New Bill Of Materials',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textGrey1,
+                        ),
+                      ),
+                      tilePadding: EdgeInsets.zero,
+                      initiallyExpanded: false,
+                      children: [
+                        newBillOfMaterialsWidget(context),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -3861,6 +3883,110 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                                 1
                         ? () => customerDetailsProvider
                             .moveStructureMaterialDown(index)
+                        : null,
+                  );
+                },
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget newBillOfMaterialsWidget(BuildContext context) {
+    final customerDetailsProvider =
+        Provider.of<CustomerDetailsProvider>(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: 'New Bill Of Materials ',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textGrey1,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              customerDetailsProvider.clearNewBomFields();
+              showDialog(
+                context: context,
+                builder: (context) => const AddNewBomItemDialog(
+                  index: -1,
+                  isEdit: false,
+                ),
+              );
+            },
+            icon: const Icon(Icons.add),
+            label: const Text('Add Item'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primaryBlue,
+              backgroundColor: Colors.white,
+              side: BorderSide(color: AppColors.primaryBlue),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (customerDetailsProvider.newBillOfMaterialsItems.isNotEmpty)
+          Container(
+            decoration: BoxDecoration(
+              color: const Color(0xffF8FAFC),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount:
+                    customerDetailsProvider.newBillOfMaterialsItems.length,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final item =
+                      customerDetailsProvider.newBillOfMaterialsItems[index];
+
+                  return NewBomItemCard(
+                    item: item,
+                    onDelete: () {
+                      customerDetailsProvider
+                          .deleteNewBillOfMaterialItem(index);
+                    },
+                    onEdit: () {
+                      customerDetailsProvider
+                          .populateNewBomFieldsForEditing(index);
+                      showDialog(
+                        context: context,
+                        builder: (context) => AddNewBomItemDialog(
+                          index: index,
+                          isEdit: true,
+                        ),
+                      );
+                    },
+                    onMoveUp: index > 0
+                        ? () => customerDetailsProvider
+                            .moveNewBillOfMaterialItemUp(index)
+                        : null,
+                    onMoveDown: index <
+                            customerDetailsProvider
+                                    .newBillOfMaterialsItems.length -
+                                1
+                        ? () => customerDetailsProvider
+                            .moveNewBillOfMaterialItemDown(index)
                         : null,
                   );
                 },

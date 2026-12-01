@@ -1083,6 +1083,8 @@ class SettingsProvider extends ChangeNotifier {
   int get departmentMenu => _departmentMenu;
   int _quotationProductName = 0;
   int get quotationProductName => _quotationProductName;
+  int _newBillOfMaterialsVasta = 0;
+  int get newBillOfMaterialsVasta => _newBillOfMaterialsVasta;
   int _estaNewLeadPosition = 0;
   int get estaNewLeadPosition => _estaNewLeadPosition;
   int _jbDefault = 0;
@@ -1494,6 +1496,10 @@ class SettingsProvider extends ChangeNotifier {
         (caption.toLowerCase().contains('quotation product name') ||
             caption.toLowerCase().contains('quotation_product_name'))) {
       _quotationProductName = value;
+    } else if (caption != null &&
+        (caption.toLowerCase().contains('new bill of materials vatsa') ||
+            caption.toLowerCase().contains('new_bill_of_materials_vatsa'))) {
+      _newBillOfMaterialsVasta = value;
     } else if (permissionId == 70 ||
         caption != null &&
             (caption.toLowerCase().contains('esta new lead position') ||
@@ -1668,6 +1674,12 @@ class SettingsProvider extends ChangeNotifier {
   void setQuotationProductName(int value) {
     _quotationProductName = value;
     _syncStateToPermissionsList(68, value);
+    notifyListeners();
+  }
+
+  void setNewBillOfMaterialsVasta(int value) {
+    _newBillOfMaterialsVasta = value;
+    _syncStateToPermissionsList(81, value);
     notifyListeners();
   }
   
@@ -6393,6 +6405,7 @@ class SettingsProvider extends ChangeNotifier {
     _jbDefault = 0;
     _jbTaskSearch = 0;
     _jbMoreInfo = 0;
+    _newBillOfMaterialsVasta = 0;
     notifyListeners();
   }
 
