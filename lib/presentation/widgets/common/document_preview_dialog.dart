@@ -2,6 +2,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:vidyanexis/http/http_urls.dart';
 
 Future<bool?> showDocumentPreviewDialog({
   required BuildContext context,
@@ -297,5 +299,106 @@ Future<bool?> showDocumentPreviewDialog({
         },
       );
     },
+  );
+}
+
+/// Opens a viewer for an uploaded document URL: launches PDFs/office documents
+/// externally in a new tab/viewer, and displays images in a full-screen dialog.
+Future<void> openDocumentViewer(
+  BuildContext context,
+  String url,
+  String title,
+) async {
+  final resolvedUrl =
+      url.startsWith('http') ? url : '${HttpUrls.imgBaseUrl}$url';
+  final lower = resolvedUrl.toLowerCase().split('?').first;
+  final isNonImageDoc = lower.endsWith('.pdf') ||
+      resolvedUrl.toLowerCase().contains('.pdf') ||
+      lower.endsWith('.doc') ||
+      lower.endsWith('.docx') ||
+      lower.endsWith('.xls') ||
+      lower.endsWith('.xlsx') ||
+      lower.endsWith('.csv');
+
+  if (isNonImageDoc) {
+    try {
+      final launched = await launchUrl(
+        Uri.parse(resolvedUrl),
+        mode: LaunchMode.externalApplication,
+        webOnlyWindowName: '_blank',
+      );
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open document')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open document: $e')),
+        );
+      }
+    }
+    return;
+  }
+
+  showDialog(
+    context: context,
+    builder: (dialogContext) => Dialog(
+      backgroundColor: Colors.black,
+      insetPadding: EdgeInsets.zero,
+      child: Stack(
+        children: [
+          Center(
+            child: InteractiveViewer(
+              child: Image.network(
+                resolvedUrl,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.insert_drive_file_outlined,
+                      color: Colors.white70,
+                      size: 64,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: () async {
+                        try {
+                          await launchUrl(
+                            Uri.parse(resolvedUrl),
+                            mode: LaunchMode.externalApplication,
+                            webOnlyWindowName: '_blank',
+                          );
+                        } catch (_) {}
+                      },
+                      icon: const Icon(Icons.open_in_new),
+                      label: const Text('Open Document'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 40,
+            right: 16,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.white, size: 28),
+              onPressed: () => Navigator.pop(dialogContext),
+            ),
+          ),
+          Positioned(
+            top: 48,
+            left: 16,
+            child: Text(
+              title,
+              style: const TextStyle(color: Colors.white, fontSize: 16),
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 }
