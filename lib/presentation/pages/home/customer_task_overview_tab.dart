@@ -323,7 +323,23 @@ class _TaskSummaryCardWidgetState extends State<TaskSummaryCardWidget> {
                 task.toUsername.toString().trim() != 'null') ...[
               const SizedBox(height: 6),
               Text(
-                'By ${task.toUsername}',
+                (task.departmentName.trim().isNotEmpty &&
+                        task.departmentName.trim() != 'null')
+                    ? 'By ${task.toUsername} (${task.departmentName.trim()})'
+                    : 'By ${task.toUsername}',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ] else if (task.departmentName.trim().isNotEmpty &&
+                task.departmentName.trim() != 'null') ...[
+              const SizedBox(height: 6),
+              Text(
+                'Department: ${task.departmentName.trim()}',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,

@@ -6,6 +6,7 @@ class TaskCustomerModel {
   final int taskStatusId;
   final String taskStatusName;
   final String toUsername;
+  final String departmentName;
   final String createdByName;
   final String completionDate;
   final String completionTime;
@@ -31,6 +32,7 @@ class TaskCustomerModel {
     required this.taskStatusId,
     required this.taskStatusName,
     required this.toUsername,
+    this.departmentName = '',
     required this.toUserId,
     required this.customerId,
     required this.createdBy,
@@ -60,6 +62,7 @@ class TaskCustomerModel {
       taskStatusId: json['Task_Status_Id'] ?? 0,
       taskStatusName: json['Task_Status_Name'] ?? '',
       toUsername: json['To_User_Name'] ?? '',
+      departmentName: json['Department_Name']?.toString() ?? '',
       toUserId: json['To_User_Id'] ?? 0,
       customerId: json['Customer_Id'] ?? 0,
       createdBy: json['Created_By'] ?? 0,
@@ -95,6 +98,7 @@ class TaskCustomerModel {
       'Task_Status_Id': taskStatusId,
       'Task_Status_Name': taskStatusName,
       'To_User_Name': toUsername,
+      'Department_Name': departmentName,
       "Created_By_Name": createdByName,
       'To_User_Id': toUserId,
       'Customer_Id': customerId,
