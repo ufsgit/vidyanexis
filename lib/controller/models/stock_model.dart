@@ -55,6 +55,7 @@ class StockUseItems {
   double quantityIn;
   double quantityOut;
   double quantityBalance;   
+  String purchaseFrom;
 
   StockUseItems({
     this.stockId,
@@ -73,6 +74,7 @@ class StockUseItems {
     this.quantityIn = 0.0,
     this.quantityOut = 0.0,
     this.quantityBalance = 0.0,
+    this.purchaseFrom = '',
   });
 
   // Optional: for JSON serialization if needed
@@ -102,7 +104,8 @@ class StockUseItems {
       remarks: json['Remarks']?.toString() ?? '',
       quantityIn: double.tryParse(json['Quantity_In']?.toString() ?? "0") ?? 0.0,
       quantityOut: double.tryParse(json['Quantity_Out']?.toString() ?? "0") ?? 0.0,
-      quantityBalance: double.tryParse(json['Quantity_Balance']?.toString() ?? "0") ?? 0.0
+      quantityBalance: double.tryParse(json['Quantity_Balance']?.toString() ?? "0") ?? 0.0,
+      purchaseFrom: json['Purchase_From']?.toString() ?? '',
     );
   }
 
@@ -124,6 +127,7 @@ class StockUseItems {
       'Quantity_In': quantityIn,
       'Quantity_Out': quantityOut,
       'Quantity_Balance': quantityBalance,
+      'Purchase_From': purchaseFrom,
     };
   }
 }

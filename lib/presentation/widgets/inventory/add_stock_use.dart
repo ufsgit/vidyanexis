@@ -88,7 +88,8 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
     );
   }
 
-  void _exportCheckedItems(StockUseProvider provider, bool isAdvanced) {
+  void _exportCheckedItems(
+      StockUseProvider provider, bool isAdvanced, bool isEsat) {
     final checkedItems =
         provider.stockUseItems.where((item) => item.isChecked).toList();
 
@@ -100,6 +101,7 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
     }
 
     if (isAdvanced) {
+      // C9X advanced export
       exportToExcel(
         headers: [
           'Item Name',
@@ -129,6 +131,31 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
         }).toList(),
         fileName: 'Stock_Use_Checked_Items_Export',
       );
+    } else if (isEsat) {
+      // ESAT / BOM style export
+      exportToExcel(
+        headers: [
+          'Sl.No',
+          'Material',
+          'Brand',
+          'Specifications',
+          'Quantity',
+          'Purchase from',
+        ],
+        data: checkedItems.asMap().entries.map((entry) {
+          final index = entry.key;
+          final item = entry.value;
+          return {
+            'Sl.No': index + 1,
+            'Material': item.itemName,
+            'Brand': item.serialNo,
+            'Specifications': item.remarks,
+            'Quantity': item.quantity,
+            'Purchase from': item.purchaseFrom,
+          };
+        }).toList(),
+        fileName: 'ESAT_BOM_Checked_Items_Export',
+      );
     } else {
       exportToExcel(
         headers: ['Item Name', 'Category', 'Unit', 'Quantity', 'Amount'],
@@ -146,7 +173,8 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
     }
   }
 
-  void _updateFilteredList(StockUseProvider provider, bool isAdvanced) {
+  void _updateFilteredList(
+      StockUseProvider provider, bool isAdvanced, bool isEsat) {
     final query = _searchQuery.toLowerCase();
     final items = provider.stockUseItems;
 
@@ -155,16 +183,16 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
     for (int i = 0; i < items.length; i++) {
       final item = items[i];
 
-      // Apply search filter
       if (query.isNotEmpty) {
         bool matches = item.itemName.toLowerCase().contains(query) ||
             item.categoryName.toLowerCase().contains(query) ||
             item.unitName.toLowerCase().contains(query);
 
-        if (isAdvanced) {
+        if (isAdvanced || isEsat) {
           matches = matches ||
               item.serialNo.toLowerCase().contains(query) ||
-              item.remarks.toLowerCase().contains(query);
+              item.remarks.toLowerCase().contains(query) ||
+              item.purchaseFrom.toLowerCase().contains(query);
         }
 
         if (!matches) continue;
@@ -177,7 +205,6 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
       grouped[category]!.add(MapEntry(i, item));
     }
 
-    // Optional: sort categories alphabetically
     final sorted = Map.fromEntries(
       grouped.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
     );
@@ -186,13 +213,13 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
   }
 
   void _onSearchChanged(
-      String value, StockUseProvider provider, bool isAdvanced) {
+      String value, StockUseProvider provider, bool isAdvanced, bool isEsat) {
     _searchQuery = value.trim();
     if (_debounce?.isActive ?? false) _debounce!.cancel();
 
     _debounce = Timer(const Duration(milliseconds: 200), () {
       if (!mounted) return;
-      _updateFilteredList(provider, isAdvanced);
+      _updateFilteredList(provider, isAdvanced, isEsat);
     });
   }
 
@@ -203,7 +230,6 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
         Provider.of<CustomerDetailsProvider>(context, listen: false);
 
     try {
-      // Load items
       await expenseProvider.searchItemListStock(context);
 
       if (widget.isEdit) {
@@ -212,7 +238,6 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
           masterId: widget.editId.toString(),
         );
 
-        // Set form fields (safe even if widget is still mounted)
         if (mounted) {
           expenseProvider.suDateController.text = widget.stockUse!.date;
           expenseProvider.suDescriptionController.text =
@@ -228,8 +253,9 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
       if (mounted) {
         final settingsProvider =
             Provider.of<SettingsProvider>(context, listen: false);
-        _updateFilteredList(
-            expenseProvider, settingsProvider.c9xchecklist == 1);
+        final bool isC9x = settingsProvider.c9xchecklist == 1;
+        final bool isEsat = !isC9x && (settingsProvider.esatchecklist == 1);
+        _updateFilteredList(expenseProvider, isC9x, isEsat);
       }
     } catch (e) {
       debugPrint('Error loading stock use data: $e');
@@ -244,7 +270,6 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
   void initState() {
     super.initState();
 
-    // Pre-fill date/description immediately for edit mode (no waiting)
     if (widget.isEdit && widget.stockUse != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final expenseProvider =
@@ -260,7 +285,6 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
       });
     }
 
-    // Load data in background – page opens instantly
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadData();
     });
@@ -281,7 +305,12 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
     final customerDetailsProvider =
         Provider.of<CustomerDetailsProvider>(context);
     final settingsProvider = Provider.of<SettingsProvider>(context);
-    final bool isAdvanced = settingsProvider.c9xchecklist == 1;
+
+    // Priority: c9x first, only if false then esat
+    final bool isC9x = settingsProvider.c9xchecklist == 1;
+    final bool isEsat = !isC9x && (settingsProvider.esatchecklist == 1);
+    final bool isAdvanced = isC9x;
+
     final bool isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -319,9 +348,7 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                       _buildSectionTitle('Basic Information'),
                       const SizedBox(height: 16),
 
-                      // ── Basic Info ───────────────────────────────────────
                       if (isWeb)
-                        // NEW: single row on web
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -419,7 +446,6 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                           ],
                         )
                       else
-                        // OLD layout (or advanced on mobile)
                         Column(
                           children: [
                             CustomTextField(
@@ -511,7 +537,7 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          _buildSectionTitle('Items'),
+                          _buildSectionTitle(isEsat ? 'BOM / Items' : 'Items'),
                           Consumer<StockUseProvider>(
                             builder: (context, provider, _) {
                               final count = provider.stockUseItems
@@ -535,7 +561,7 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                       TextField(
                         controller: _searchController,
                         onChanged: (value) => _onSearchChanged(
-                            value, expenseProvider, isAdvanced),
+                            value, expenseProvider, isAdvanced, isEsat),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -543,7 +569,9 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                         decoration: InputDecoration(
                           hintText: isAdvanced
                               ? 'Search by item, category, unit, serial or remarks...'
-                              : 'Search by item, category or unit...',
+                              : isEsat
+                                  ? 'Search by material, brand, specifications, purchase from...'
+                                  : 'Search by item, category or unit...',
                           hintStyle: GoogleFonts.plusJakartaSans(
                             fontSize: 14,
                             color: const Color(0xFF94A3B8),
@@ -567,7 +595,7 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                                   _debounce?.cancel();
                                   _searchQuery = '';
                                   _updateFilteredList(
-                                      expenseProvider, isAdvanced);
+                                      expenseProvider, isAdvanced, isEsat);
                                 },
                               );
                             },
@@ -720,7 +748,8 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                                                               value ?? false);
                                                       _updateFilteredList(
                                                           expenseProvider,
-                                                          true);
+                                                          true,
+                                                          false);
                                                     },
                                                     onQuantityChanged: (value) {
                                                       expenseProvider
@@ -765,35 +794,98 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                                                               originalIndex);
                                                       _updateFilteredList(
                                                           expenseProvider,
-                                                          true);
+                                                          true,
+                                                          false);
                                                     },
                                                   )
-                                                : _ItemTile(
-                                                    item: item,
-                                                    onCheckChanged: (value) {
-                                                      expenseProvider
-                                                          .toggleItemCheck(
-                                                              originalIndex,
-                                                              value ?? false);
-                                                      _updateFilteredList(
-                                                          expenseProvider,
-                                                          false);
-                                                    },
-                                                    onQuantityChanged: (value) {
-                                                      expenseProvider
-                                                          .updateItemQuantity(
-                                                              originalIndex,
-                                                              value);
-                                                    },
-                                                    onDelete: () {
-                                                      expenseProvider
-                                                          .deleteStockUseItem(
-                                                              originalIndex);
-                                                      _updateFilteredList(
-                                                          expenseProvider,
-                                                          false);
-                                                    },
-                                                  ),
+                                                : isEsat
+                                                    ? _EsatItemTile(
+                                                        item: item,
+                                                        isWeb: isWeb,
+                                                        onCheckChanged:
+                                                            (value) {
+                                                          expenseProvider
+                                                              .toggleItemCheck(
+                                                                  originalIndex,
+                                                                  value ??
+                                                                      false);
+                                                          _updateFilteredList(
+                                                              expenseProvider,
+                                                              false,
+                                                              true);
+                                                        },
+                                                        onQuantityChanged:
+                                                            (value) {
+                                                          expenseProvider
+                                                              .updateItemQuantity(
+                                                                  originalIndex,
+                                                                  value);
+                                                        },
+                                                        onBrandChanged:
+                                                            (value) {
+                                                          // Brand → Serial_No
+                                                          expenseProvider
+                                                              .updateItemSerialNo(
+                                                                  originalIndex,
+                                                                  value);
+                                                        },
+                                                        onSpecsChanged:
+                                                            (value) {
+                                                          // Specifications → Remarks
+                                                          expenseProvider
+                                                              .updateItemRemarks(
+                                                                  originalIndex,
+                                                                  value);
+                                                        },
+                                                        onPurchaseFromChanged:
+                                                            (value) {
+                                                          // Purchase from → purchaseFrom
+                                                          expenseProvider
+                                                              .updateItemPurchaseFrom(
+                                                                  originalIndex,
+                                                                  value);
+                                                        },
+                                                        onDelete: () {
+                                                          expenseProvider
+                                                              .deleteStockUseItem(
+                                                                  originalIndex);
+                                                          _updateFilteredList(
+                                                              expenseProvider,
+                                                              false,
+                                                              true);
+                                                        },
+                                                      )
+                                                    : _ItemTile(
+                                                        item: item,
+                                                        onCheckChanged:
+                                                            (value) {
+                                                          expenseProvider
+                                                              .toggleItemCheck(
+                                                                  originalIndex,
+                                                                  value ??
+                                                                      false);
+                                                          _updateFilteredList(
+                                                              expenseProvider,
+                                                              false,
+                                                              false);
+                                                        },
+                                                        onQuantityChanged:
+                                                            (value) {
+                                                          expenseProvider
+                                                              .updateItemQuantity(
+                                                                  originalIndex,
+                                                                  value);
+                                                        },
+                                                        onDelete: () {
+                                                          expenseProvider
+                                                              .deleteStockUseItem(
+                                                                  originalIndex);
+                                                          _updateFilteredList(
+                                                              expenseProvider,
+                                                              false,
+                                                              false);
+                                                        },
+                                                      ),
                                           );
                                         }).toList(),
                                       ),
@@ -855,8 +947,8 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                     const SizedBox(width: 8),
                     ResponsiveButtonWrapper(
                       child: OutlinedButton.icon(
-                        onPressed: () =>
-                            _exportCheckedItems(expenseProvider, isAdvanced),
+                        onPressed: () => _exportCheckedItems(
+                            expenseProvider, isAdvanced, isEsat),
                         icon:
                             const Icon(Icons.file_download_outlined, size: 18),
                         label: Text(
@@ -934,6 +1026,9 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
   }
 }
 
+// ─────────────────────────────────────────────────────────────
+// Simple Item Tile (normal mode)
+// ─────────────────────────────────────────────────────────────
 class _ItemTile extends StatelessWidget {
   final StockUseItems item;
   final ValueChanged<bool?> onCheckChanged;
@@ -1173,6 +1268,9 @@ class _ItemTile extends StatelessWidget {
   }
 }
 
+// ─────────────────────────────────────────────────────────────
+// Advanced Item Tile (C9X mode)
+// ─────────────────────────────────────────────────────────────
 class _AdvancedItemTile extends StatefulWidget {
   final StockUseItems item;
   final bool isWeb;
@@ -1238,9 +1336,6 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
   @override
   void didUpdateWidget(covariant _AdvancedItemTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-
-    // Only update controllers when the underlying data really changed from outside
-    // (e.g. after loading edit data). Never while the user is typing.
     if (oldWidget.item.itemId != widget.item.itemId) {
       _serialController.text = widget.item.serialNo;
       _remarksController.text = widget.item.remarks;
@@ -1303,7 +1398,6 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
     final isMobile = MediaQuery.of(context).size.width < 600;
     final item = widget.item;
 
-    // ────────────────────────── MOBILE ──────────────────────────
     if (isMobile) {
       return Container(
         padding: const EdgeInsets.all(14),
@@ -1319,7 +1413,6 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1371,8 +1464,6 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
               ],
             ),
             const SizedBox(height: 14),
-
-            // Serial No
             TextFormField(
               controller: _serialController,
               onChanged: widget.onSerialNoChanged,
@@ -1383,8 +1474,6 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
               ),
             ),
             const SizedBox(height: 12),
-
-            // Remarks
             TextFormField(
               controller: _remarksController,
               onChanged: widget.onRemarksChanged,
@@ -1395,8 +1484,6 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
               ),
             ),
             const SizedBox(height: 12),
-
-            // Qty In / Qty Out
             Row(
               children: [
                 Expanded(
@@ -1435,8 +1522,6 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
               ],
             ),
             const SizedBox(height: 12),
-
-            // Balance + Quantity
             Row(
               children: [
                 Expanded(
@@ -1479,7 +1564,7 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
       );
     }
 
-    // ────────────────────────── WEB ──────────────────────────
+    // WEB
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
@@ -1494,7 +1579,6 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Row(
             children: [
               Transform.scale(
@@ -1549,8 +1633,6 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
             ],
           ),
           const SizedBox(height: 14),
-
-          // Fields
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1649,6 +1731,342 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
                     FilteringTextInputFormatter.allow(
                         RegExp(r'^\d*\.?\d{0,2}')),
                   ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// ESAT Item Tile (BOM style)
+// Mapping:
+//   Brand           → serialNo      (Serial_No)
+//   Specifications  → remarks       (Remarks)
+//   Purchase from   → purchaseFrom  (Purchase_From)
+// ─────────────────────────────────────────────────────────────
+class _EsatItemTile extends StatefulWidget {
+  final StockUseItems item;
+  final bool isWeb;
+  final ValueChanged<bool?> onCheckChanged;
+  final ValueChanged<String> onQuantityChanged;
+  final ValueChanged<String> onBrandChanged;
+  final ValueChanged<String> onSpecsChanged;
+  final ValueChanged<String> onPurchaseFromChanged;
+  final VoidCallback onDelete;
+
+  const _EsatItemTile({
+    required this.item,
+    required this.isWeb,
+    required this.onCheckChanged,
+    required this.onQuantityChanged,
+    required this.onBrandChanged,
+    required this.onSpecsChanged,
+    required this.onPurchaseFromChanged,
+    required this.onDelete,
+  });
+
+  @override
+  State<_EsatItemTile> createState() => _EsatItemTileState();
+}
+
+class _EsatItemTileState extends State<_EsatItemTile> {
+  late TextEditingController _brandController;
+  late TextEditingController _specsController;
+  late TextEditingController _qtyController;
+  late TextEditingController _purchaseFromController;
+
+  @override
+  void initState() {
+    super.initState();
+    _initControllers();
+  }
+
+  void _initControllers() {
+    _brandController = TextEditingController(text: widget.item.serialNo);
+    _specsController = TextEditingController(text: widget.item.remarks);
+    _qtyController = TextEditingController(
+        text: widget.item.quantity == 0 ? '' : widget.item.quantity.toString());
+    _purchaseFromController =
+        TextEditingController(text: widget.item.purchaseFrom);
+  }
+
+  @override
+  void didUpdateWidget(covariant _EsatItemTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.itemId != widget.item.itemId) {
+      _brandController.text = widget.item.serialNo;
+      _specsController.text = widget.item.remarks;
+      _qtyController.text =
+          widget.item.quantity == 0 ? '' : widget.item.quantity.toString();
+      _purchaseFromController.text = widget.item.purchaseFrom;
+    }
+  }
+
+  @override
+  void dispose() {
+    _brandController.dispose();
+    _specsController.dispose();
+    _qtyController.dispose();
+    _purchaseFromController.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _fieldDecoration({
+    required String label,
+    String? hint,
+    bool readOnly = false,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(6),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(6),
+        borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5),
+      ),
+      filled: readOnly,
+      fillColor: readOnly ? const Color(0xFFF8FAFC) : null,
+      isDense: true,
+      labelStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: const Color(0xFF64748B),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = MediaQuery.of(context).size.width < 600;
+    final item = widget.item;
+
+    // ────────────────────────── MOBILE ──────────────────────────
+    if (isMobile) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: item.isChecked ? const Color(0xFFF0F7FF) : Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: item.isChecked
+                ? const Color(0xFF3B82F6)
+                : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Transform.scale(
+                  scale: 0.9,
+                  child: Checkbox(
+                    value: item.isChecked,
+                    onChanged: widget.onCheckChanged,
+                    activeColor: const Color(0xFF3B82F6),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4)),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    item.itemName,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF1E293B),
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: Color(0xFFEF4444), size: 22),
+                  onPressed: widget.onDelete,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _brandController,
+              onChanged: widget.onBrandChanged,
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+              decoration: _fieldDecoration(
+                label: 'Brand',
+                hint: 'e.g. HPL, Luminous, Polycab',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _specsController,
+              onChanged: widget.onSpecsChanged,
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+              decoration: _fieldDecoration(
+                label: 'Specifications',
+                hint: 'e.g. 3 KW, 550 W, 4 sq mm',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _qtyController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    textAlign: TextAlign.center,
+                    onChanged: widget.onQuantityChanged,
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13, fontWeight: FontWeight.w600),
+                    decoration: _fieldDecoration(label: 'Quantity'),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                          RegExp(r'^\d*\.?\d{0,2}')),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: TextFormField(
+                    controller: _purchaseFromController,
+                    onChanged: widget.onPurchaseFromChanged,
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    decoration: _fieldDecoration(
+                      label: 'Purchase from',
+                      hint: 'Supplier / vendor',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    // ────────────────────────── WEB ──────────────────────────
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        color: item.isChecked ? const Color(0xFFF0F7FF) : Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: item.isChecked
+              ? const Color(0xFF3B82F6)
+              : const Color(0xFFE2E8F0),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Transform.scale(
+                scale: 0.9,
+                child: Checkbox(
+                  value: item.isChecked,
+                  onChanged: widget.onCheckChanged,
+                  activeColor: const Color(0xFF3B82F6),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4)),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  item.itemName,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF1E293B),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: const Icon(Icons.delete_outline_rounded,
+                    color: Color(0xFFEF4444), size: 22),
+                onPressed: widget.onDelete,
+                tooltip: 'Remove item',
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: TextFormField(
+                  controller: _brandController,
+                  onChanged: widget.onBrandChanged,
+                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  decoration: _fieldDecoration(
+                    label: 'Brand',
+                    hint: 'e.g. HPL, Luminous, Polycab',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 4,
+                child: TextFormField(
+                  controller: _specsController,
+                  onChanged: widget.onSpecsChanged,
+                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  decoration: _fieldDecoration(
+                    label: 'Specifications',
+                    hint: 'e.g. 3 KW, 550 W, 4 sq mm',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 110,
+                child: TextFormField(
+                  controller: _qtyController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  textAlign: TextAlign.center,
+                  onChanged: widget.onQuantityChanged,
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13, fontWeight: FontWeight.w600),
+                  decoration: _fieldDecoration(label: 'Quantity'),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d*\.?\d{0,2}')),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 3,
+                child: TextFormField(
+                  controller: _purchaseFromController,
+                  onChanged: widget.onPurchaseFromChanged,
+                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  decoration: _fieldDecoration(
+                    label: 'Purchase from',
+                    hint: 'Supplier / vendor',
+                  ),
                 ),
               ),
             ],

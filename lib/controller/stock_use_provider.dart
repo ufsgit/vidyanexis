@@ -1068,6 +1068,13 @@ class StockUseProvider extends ChangeNotifier {
     }
   }
 
+  void updateItemPurchaseFrom(int index, String value) {
+  if (index >= 0 && index < stockUseItems.length) {
+    stockUseItems[index].purchaseFrom = value;
+    // NO notifyListeners()
+  }
+}
+
   void deleteStockUseItem(int index) {
     if (index >= 0 && index < stockUseItems.length) {
       stockUseItems.removeAt(index);
@@ -1264,37 +1271,54 @@ class StockUseProvider extends ChangeNotifier {
       String userId = preferences.getString('userId') ?? "";
 
       final response = await HttpRequest.httpPostRequest(
-          endPoint: HttpUrls.saveStockUse,
-          bodyData: {
-            'Customer_Id': customerId,
-            'Stock_Use_Master_Id': editId,
-            'EntryDate': suDateController.text.toyyyymmdd(),
-            "Amount": suAmountController.text,
-            "Invoice_No": suInvoiceNoController.text,
-            'User_Id': userId,
-            'Description': suDescriptionController.text,
-            "Tax_amount": suTaxAmountController.text,
-            'stock_use_details': stockUseItems.map((e) => e.toJson()).toList(),
-          });
+        endPoint: HttpUrls.saveStockUse,
+        bodyData: {
+          'Customer_Id': customerId,
+          'Stock_Use_Master_Id': editId,
+          'EntryDate': suDateController.text.toyyyymmdd(),
+          "Amount": suAmountController.text,
+          "Invoice_No": suInvoiceNoController.text,
+          'User_Id': userId,
+          'Description': suDescriptionController.text,
+          "Tax_amount": suTaxAmountController.text,
+          'stock_use_details': stockUseItems.map((e) => e.toJson()).toList(),
+        },
+      );
 
-      if (response!.statusCode == 200) {
-        final data = response.data;
-        print(data);
-        searchStockUseList(context: context, customerId: customerId.toString());
-        notifyListeners();
-        Navigator.pop(context);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Server Error')),
+      // Always stop loader first
+      if (context.mounted) {
+        Loader.stopLoader(context);
+      }
+
+      if (response != null && response.statusCode == 200) {
+        print(response.data);
+
+        // Close the page
+        if (context.mounted) {
+          Navigator.pop(context);
+        }
+
+        // Refresh list in background (don’t block closing)
+        searchStockUseList(
+          context: context,
+          customerId: customerId.toString(),
         );
+        notifyListeners();
+      } else {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Server Error')),
+          );
+        }
       }
     } catch (e) {
       print('Exception occurred: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('An error occurred')),
-      );
-    } finally {
-      Loader.stopLoader(context);
+      if (context.mounted) {
+        Loader.stopLoader(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('An error occurred')),
+        );
+      }
     }
   }
 
@@ -1988,6 +2012,7 @@ class StockUseProvider extends ChangeNotifier {
               _stockUseItems[i].quantityIn = matchingSavedItem.quantityIn;
               _stockUseItems[i].quantityOut = matchingSavedItem.quantityOut;
               _stockUseItems[i].quantityBalance = matchingSavedItem.quantityBalance;
+              _stockUseItems[i].purchaseFrom = matchingSavedItem.purchaseFrom;
             } else {
               _stockUseItems[i].isChecked = false;
             }
