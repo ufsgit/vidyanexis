@@ -61,11 +61,11 @@ class _AddCommercialItemDialogState extends State<AddCommercialItemDialog> {
                 ],
               ),
               const Divider(height: 24),
-              if (provider.isQuotationFieldVisible(88)) ...[
+              if (provider.isQuotationFieldVisible(95)) ...[
                 CustomTextField(
                   controller: provider.commercialDescriptionController,
-                  labelText: provider.getQuotationFieldName(88, 'Description'),
-                  hintText: provider.getQuotationFieldName(88, 'Description'),
+                  labelText: provider.getQuotationFieldName(95, 'Description'),
+                  hintText: provider.getQuotationFieldName(95, 'Description'),
                   height: 54,
                   borderRadius: 12,
                   borderColor: const Color(0xFFD0D5DD),
@@ -75,14 +75,14 @@ class _AddCommercialItemDialogState extends State<AddCommercialItemDialog> {
               ],
               Row(
                 children: [
-                  if (provider.isQuotationFieldVisible(89)) ...[
+                  if (provider.isQuotationFieldVisible(96)) ...[
                     Expanded(
                       child: CustomTextField(
                         controller: provider.commercialDCCapacityController,
                         labelText: provider.getQuotationFieldName(
-                            89, 'Solar Plant DC Capacity'),
+                            96, 'Solar Plant DC Capacity'),
                         hintText: provider.getQuotationFieldName(
-                            89, 'Solar Plant DC Capacity'),
+                            96, 'Solar Plant DC Capacity'),
                         height: 54,
                         borderRadius: 12,
                         borderColor: const Color(0xFFD0D5DD),
@@ -91,14 +91,14 @@ class _AddCommercialItemDialogState extends State<AddCommercialItemDialog> {
                     ),
                     const SizedBox(width: 16),
                   ],
-                  if (provider.isQuotationFieldVisible(90)) ...[
+                  if (provider.isQuotationFieldVisible(97)) ...[
                     Expanded(
                       child: CustomTextField(
                         controller: provider.commercialACCapacityController,
                         labelText: provider.getQuotationFieldName(
-                            90, 'Solar Plant AC Capacity'),
+                            97, 'Solar Plant AC Capacity'),
                         hintText: provider.getQuotationFieldName(
-                            90, 'Solar Plant AC Capacity'),
+                            97, 'Solar Plant AC Capacity'),
                         height: 54,
                         borderRadius: 12,
                         borderColor: const Color(0xFFD0D5DD),
@@ -111,14 +111,14 @@ class _AddCommercialItemDialogState extends State<AddCommercialItemDialog> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  if (provider.isQuotationFieldVisible(91)) ...[
+                  if (provider.isQuotationFieldVisible(98)) ...[
                     Expanded(
                       child: CustomTextField(
                         controller: provider.commercialUnitPriceController,
                         labelText:
-                            provider.getQuotationFieldName(91, 'Unit Price'),
+                            provider.getQuotationFieldName(98, 'Unit Price'),
                         hintText:
-                            provider.getQuotationFieldName(91, 'Unit Price'),
+                            provider.getQuotationFieldName(98, 'Unit Price'),
                         height: 54,
                         borderRadius: 12,
                         borderColor: const Color(0xFFD0D5DD),
@@ -132,12 +132,12 @@ class _AddCommercialItemDialogState extends State<AddCommercialItemDialog> {
                     ),
                     const SizedBox(width: 16),
                   ],
-                  if (provider.isQuotationFieldVisible(92)) ...[
+                  if (provider.isQuotationFieldVisible(99)) ...[
                     Expanded(
                       child: CustomTextField(
                         controller: provider.commercialTotalController,
-                        labelText: provider.getQuotationFieldName(92, 'Total'),
-                        hintText: provider.getQuotationFieldName(92, 'Total'),
+                        labelText: provider.getQuotationFieldName(99, 'Total'),
+                        hintText: provider.getQuotationFieldName(99, 'Total'),
                         height: 54,
                         borderRadius: 12,
                         borderColor: const Color(0xFFD0D5DD),
@@ -153,11 +153,11 @@ class _AddCommercialItemDialogState extends State<AddCommercialItemDialog> {
                 ],
               ),
               const SizedBox(height: 4),
-              if (provider.isQuotationFieldVisible(93)) ...[
+              if (provider.isQuotationFieldVisible(100)) ...[
                 CustomTextField(
                   controller: provider.commercialQtyController,
-                  labelText: provider.getQuotationFieldName(93, 'Quantity'),
-                  hintText: provider.getQuotationFieldName(93, 'Quantity'),
+                  labelText: provider.getQuotationFieldName(100, 'Quantity'),
+                  hintText: provider.getQuotationFieldName(100, 'Quantity'),
                   height: 54,
                   borderRadius: 12,
                   borderColor: const Color(0xFFD0D5DD),
@@ -175,12 +175,12 @@ class _AddCommercialItemDialogState extends State<AddCommercialItemDialog> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  if (provider.isQuotationFieldVisible(95)) ...[
+                  if (provider.isQuotationFieldVisible(102)) ...[
                     Expanded(
                       child: CustomTextField(
                         controller: provider.commercialGSTPercController,
-                        labelText: provider.getQuotationFieldName(95, 'GST %'),
-                        hintText: provider.getQuotationFieldName(95, 'GST %'),
+                        labelText: provider.getQuotationFieldName(102, 'GST %'),
+                        hintText: provider.getQuotationFieldName(102, 'GST %'),
                         height: 54,
                         borderRadius: 12,
                         borderColor: const Color(0xFFD0D5DD),
@@ -197,12 +197,12 @@ class _AddCommercialItemDialogState extends State<AddCommercialItemDialog> {
                     ),
                     const SizedBox(width: 16),
                   ],
-                  if (provider.isQuotationFieldVisible(94)) ...[
+                  if (provider.isQuotationFieldVisible(101)) ...[
                     Expanded(
                       child: CustomTextField(
                         controller: provider.commercialGSTController,
-                        labelText: provider.getQuotationFieldName(94, 'GST'),
-                        hintText: provider.getQuotationFieldName(94, 'GST'),
+                        labelText: provider.getQuotationFieldName(101, 'GST'),
+                        hintText: provider.getQuotationFieldName(101, 'GST'),
                         height: 54,
                         borderRadius: 12,
                         borderColor: const Color(0xFFD0D5DD),
