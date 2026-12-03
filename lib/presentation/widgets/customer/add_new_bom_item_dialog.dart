@@ -243,32 +243,32 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
 
               // 1. Item
               Text(
-                'Item',
+                _selectedItemName,
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textBlack,
                 ),
               ),
               const SizedBox(height: 8),
-              CommonDropdown<int>(
-                hintText: 'Select Item',
-                items: itemDropdownList,
-                selectedValue: _selectedItemId,
-                controller: _itemSearchController,
-                onItemSelected: (itemId) {
-                  setState(() {
-                    _selectedItemId = itemId;
-                    final matched = expenseProvider.itemList.firstWhere(
-                      (i) => i.itemId == itemId,
-                      orElse: () => expenseProvider.itemList.first,
-                    );
-                    _selectedItemName = matched.itemName;
-                    _itemSearchController.text = matched.itemName;
-                  });
-                },
-              ),
-              const SizedBox(height: 16),
+              // CommonDropdown<int>(
+              //   hintText: 'Select Item',
+              //   items: itemDropdownList,
+              //   selectedValue: _selectedItemId,
+              //   controller: _itemSearchController,
+              //   onItemSelected: (itemId) {
+              //     setState(() {
+              //       _selectedItemId = itemId;
+              //       final matched = expenseProvider.itemList.firstWhere(
+              //         (i) => i.itemId == itemId,
+              //         orElse: () => expenseProvider.itemList.first,
+              //       );
+              //       _selectedItemName = matched.itemName;
+              //       _itemSearchController.text = matched.itemName;
+              //     });
+              //   },
+              // ),
+              // const SizedBox(height: 16),
 
               // 2. Brand
               Text(
@@ -276,7 +276,7 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
                     ? brandField!.customFieldName!
                     : 'Brand',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textBlack,
                 ),
@@ -317,7 +317,7 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
                     ? specField!.customFieldName!
                     : 'Specification',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textBlack,
                 ),
@@ -353,6 +353,15 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
               const SizedBox(height: 16),
 
               // 4. Quantity
+              Text(
+                'Quantity',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textBlack,
+                ),
+              ),
+              const SizedBox(height: 8),
               CustomTextField(
                 controller: provider.newBomQuantityController,
                 labelText: 'Quantity',

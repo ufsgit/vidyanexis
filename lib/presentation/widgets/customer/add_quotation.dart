@@ -3914,33 +3914,33 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
           ),
         ),
         const SizedBox(height: 16),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () {
-              customerDetailsProvider.clearNewBomFields();
-              showDialog(
-                context: context,
-                builder: (context) => const AddNewBomItemDialog(
-                  index: -1,
-                  isEdit: false,
-                ),
-              );
-            },
-            icon: const Icon(Icons.add),
-            label: const Text('Add Item'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primaryBlue,
-              backgroundColor: Colors.white,
-              side: BorderSide(color: AppColors.primaryBlue),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
+        // Align(
+        //   alignment: Alignment.centerLeft,
+        //   child: OutlinedButton.icon(
+        //     onPressed: () {
+        //       customerDetailsProvider.clearNewBomFields();
+        //       showDialog(
+        //         context: context,
+        //         builder: (context) => const AddNewBomItemDialog(
+        //           index: -1,
+        //           isEdit: false,
+        //         ),
+        //       );
+        //     },
+        //     icon: const Icon(Icons.add),
+        //     label: const Text('Add Item'),
+        //     style: OutlinedButton.styleFrom(
+        //       foregroundColor: AppColors.primaryBlue,
+        //       backgroundColor: Colors.white,
+        //       side: BorderSide(color: AppColors.primaryBlue),
+        //       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        //       shape: RoundedRectangleBorder(
+        //         borderRadius: BorderRadius.circular(4),
+        //       ),
+        //     ),
+        //   ),
+        // ),
+        // const SizedBox(height: 16),
         if (customerDetailsProvider.newBillOfMaterialsItems.isNotEmpty)
           Container(
             decoration: BoxDecoration(
