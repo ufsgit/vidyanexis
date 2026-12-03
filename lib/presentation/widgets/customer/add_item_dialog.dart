@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
+import 'package:vidyanexis/controller/expense_provider.dart';
+import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_button_widget.dart';
 
@@ -23,8 +25,25 @@ class AddItemDialog extends StatefulWidget {
 
 class _AddItemDialogState extends State<AddItemDialog> {
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider =
+          Provider.of<CustomerDetailsProvider>(context, listen: false);
+      if (provider.isQuotationFieldVisible(103)) {
+        final expenseProvider =
+            Provider.of<ExpenseProvider>(context, listen: false);
+        if (expenseProvider.itemList.isEmpty) {
+          expenseProvider.searchItemList(context: context, isFilter: false);
+        }
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final provider = Provider.of<CustomerDetailsProvider>(context);
+    final expenseProvider = Provider.of<ExpenseProvider>(context);
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
@@ -72,6 +91,64 @@ class _AddItemDialogState extends State<AddItemDialog> {
                   borderRadius: 12,
                   borderColor: const Color(0xFFD0D5DD),
                   focusedBorderColor: AppColors.bluebutton,
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // Item Name Dropdown (Visible ID 103)
+              if (provider.isQuotationFieldVisible(103)) ...[
+                CommonDropdown<int>(
+                  hintText: provider.getQuotationFieldName(103, 'Item Name'),
+                  controller: provider.itemNameController,
+                  items: expenseProvider.itemList
+                      .map((item) => DropdownItem<int>(
+                            id: item.itemId,
+                            name: item.itemName,
+                          ))
+                      .toList(),
+                  selectedValue: provider.selectedQuotationItemId,
+                  borderRadius: 12,
+                  borderColor: const Color(0xFFD0D5DD),
+                  focusedBorderColor: AppColors.bluebutton,
+                  onItemSelected: (int selectedId) {
+                    final selected = expenseProvider.itemList.firstWhere(
+                      (item) => item.itemId == selectedId,
+                      orElse: () => expenseProvider.itemList.first,
+                    );
+                    provider.selectedQuotationItemId = selected.itemId;
+                    provider.itemNameController.text = selected.itemName;
+
+                    if (selected.unitPrice.isNotEmpty) {
+                      provider.itemPriceController.text = selected.unitPrice;
+                    }
+                    final parsedQty = double.tryParse(selected.quantity);
+                    if (parsedQty != null && parsedQty > 0) {
+                      provider.itemQuantityController.text =
+                          parsedQty.toInt().toString();
+                    } else if (selected.quantity.trim().isNotEmpty &&
+                        int.tryParse(selected.quantity.trim()) != null) {
+                      provider.itemQuantityController.text =
+                          selected.quantity.trim();
+                    } else if (provider.itemQuantityController.text.isEmpty) {
+                      provider.itemQuantityController.text = '1';
+                    }
+                    if (selected.hsnCode.isNotEmpty) {
+                      provider.itemHsnController.text = selected.hsnCode;
+                    }
+                    if (selected.unitName.isNotEmpty) {
+                      provider.itemUnitController.text = selected.unitName;
+                    }
+                    if (selected.gst.isNotEmpty) {
+                      final parsedGst = double.tryParse(selected.gst);
+                      if (parsedGst != null) {
+                        provider.itemGstPercentController.text =
+                            parsedGst == parsedGst.toInt()
+                                ? parsedGst.toInt().toString()
+                                : parsedGst.toString();
+                      }
+                    }
+                    provider.calculateTotalAmount();
+                  },
                 ),
                 const SizedBox(height: 16),
               ],

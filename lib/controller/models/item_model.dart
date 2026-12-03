@@ -1,4 +1,5 @@
 class Item {
+  int? ItemId;
   String ItemName;
   String Hsn;
   double UnitPrice;
@@ -13,6 +14,7 @@ class Item {
   String? priceRangeTo;
 
   Item({
+    this.ItemId,
     required this.ItemName,
     required this.Hsn,
     required this.UnitPrice,
@@ -29,6 +31,7 @@ class Item {
 
   Map<String, dynamic> toJson() {
     return {
+      'ItemId': ItemId,
       'ItemName': ItemName,
       'HSN': Hsn,
       'UnitPrice': UnitPrice,
@@ -46,6 +49,11 @@ class Item {
 
   factory Item.fromJson(Map<String, dynamic> json) {
     return Item(
+      ItemId: json['ItemId'] is int
+          ? json['ItemId']
+          : int.tryParse(
+              (json['ItemId'] ?? json['Item_Id'] ?? json['item_id'] ?? '')
+                  .toString()),
       ItemName: json['ItemName'],
       Hsn: json['HSN']?.toString() ?? '',
       MRP: json['MRP']?.toString() ?? '',

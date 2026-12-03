@@ -421,7 +421,7 @@ class QuotationDetail {
   factory QuotationDetail.fromJson(Map<String, dynamic> json) {
     return QuotationDetail(
       amount: toDouble(json['Amount']),
-      itemId: json['ItemId'],
+      itemId: json['ItemId'] ?? json['Item_Id'] ?? json['item_id'],
       itemName: toStr(json['ItemName']),
       quantity: toInt(json['Quantity']),
       unitPrice: toDouble(json['UnitPrice']),

@@ -53,7 +53,8 @@ class _QuotationItemCardState extends State<QuotationItemCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (provider.isQuotationFieldVisible(1)) 
+                if (provider.isQuotationFieldVisible(1) ||
+                    provider.isQuotationFieldVisible(103)) //item dropdown
                 Expanded(
                   child: Text(
                     widget.item.ItemName,

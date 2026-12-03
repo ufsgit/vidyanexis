@@ -1511,6 +1511,12 @@ class CustomerDetailsProvider extends ChangeNotifier {
   List<ProductionChartItem> get productionItems => _productionItems;
   List<Item> _items = [];
   List<Item> get items => _items;
+  int? _selectedQuotationItemId;
+  int? get selectedQuotationItemId => _selectedQuotationItemId;
+  set selectedQuotationItemId(int? value) {
+    _selectedQuotationItemId = value;
+    notifyListeners();
+  }
   int? _editIndex;
   int? get editIndex => _editIndex;
   int? _editBillOfMaterialsIndex;
@@ -2423,6 +2429,9 @@ class CustomerDetailsProvider extends ChangeNotifier {
     if (isQuotationFieldVisible(1) && itemNameController.text.trim().isEmpty) {
       missingFields.add(getQuotationFieldName(1, 'Item Name'));
     }
+    if (isQuotationFieldVisible(103) && itemNameController.text.trim().isEmpty) {
+      missingFields.add(getQuotationFieldName(103, 'Item Name'));
+    }
     if (isQuotationFieldVisible(87) && itemHsnController.text.trim().isEmpty) {
       missingFields.add(getQuotationFieldName(87, 'HSN'));
     }
@@ -2545,6 +2554,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     final amount = double.tryParse(itemTotalController.text.trim()) ?? 0.0;
 
     final newItem = Item(
+      ItemId: _selectedQuotationItemId,
       ItemName: itemNameController.text.trim(),
       Hsn: itemHsnController.text.trim(),
       UnitPrice: unitPrice,
@@ -2664,6 +2674,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
   }
 
   void clearItemFields() {
+    _selectedQuotationItemId = null;
     itemNameController.clear();
     itemPriceController.clear();
     itemQuantityController.clear();
@@ -2683,6 +2694,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     if (index >= 0 && index < _items.length) {
       final itemToEdit = _items[index];
 
+      _selectedQuotationItemId = itemToEdit.ItemId;
       itemNameController.text = itemToEdit.ItemName;
       itemPriceController.text = itemToEdit.UnitPrice.toString();
       itemQuantityController.text = itemToEdit.Quantity.toString();
@@ -4324,6 +4336,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     qDiscountController.clear();
     qtermsConditionsController.clear();
     qwarrentyController.clear();
+    _selectedQuotationItemId = null;
     itemNameController.clear();
     itemQuantityController.clear();
     itemPriceController.clear();
@@ -4543,6 +4556,10 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
     for (int i = 0; i < quotationDetails.length; i++) {
       // Update the item fields
+      final qItemId = quotationDetails[i].itemId;
+      items[i].ItemId = qItemId is int
+          ? qItemId
+          : int.tryParse(qItemId?.toString() ?? '');
       items[i].ItemName = quotationDetails[i].itemName;
       items[i].Quantity = quotationDetails[i].quantity;
       items[i].UnitPrice = (quotationDetails[i].unitPrice).toDouble();
