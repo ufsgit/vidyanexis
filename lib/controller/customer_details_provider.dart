@@ -2554,7 +2554,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     final amount = double.tryParse(itemTotalController.text.trim()) ?? 0.0;
 
     final newItem = Item(
-      ItemId: _selectedQuotationItemId,
+      ItemId: _selectedQuotationItemId ?? 0,
       ItemName: itemNameController.text.trim(),
       Hsn: itemHsnController.text.trim(),
       UnitPrice: unitPrice,
