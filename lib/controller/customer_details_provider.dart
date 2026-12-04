@@ -2432,8 +2432,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
     if (isQuotationFieldVisible(103) && itemNameController.text.trim().isEmpty) {
       missingFields.add(getQuotationFieldName(103, 'Item Name'));
     }
-    if (isQuotationFieldVisible(87) && itemHsnController.text.trim().isEmpty) {
-      missingFields.add(getQuotationFieldName(87, 'HSN'));
+    if (isQuotationFieldVisible(104) && itemHsnController.text.trim().isEmpty) {
+      missingFields.add(getQuotationFieldName(104, 'HSN'));
     }
     if (isQuotationFieldVisible(2) && itemMrpController.text.trim().isEmpty) {
       missingFields.add(getQuotationFieldName(2, 'As Per Standard Warranty'));

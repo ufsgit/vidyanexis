@@ -154,11 +154,11 @@ class _AddItemDialogState extends State<AddItemDialog> {
               ],
 
               // HSN
-              if (provider.isQuotationFieldVisible(87)) ...[
+              if (provider.isQuotationFieldVisible(104)) ...[
                 CustomTextField(
                   controller: provider.itemHsnController,
-                  labelText: provider.getQuotationFieldName(87, 'HSN'),
-                  hintText: provider.getQuotationFieldName(87, 'HSN'),
+                  labelText: provider.getQuotationFieldName(104, 'HSN'),
+                  hintText: provider.getQuotationFieldName(104, 'HSN'),
                   height: 54,
                   borderRadius: 12,
                   borderColor: const Color(0xFFD0D5DD),
