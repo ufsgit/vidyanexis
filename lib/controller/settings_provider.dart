@@ -480,6 +480,10 @@ class SettingsProvider extends ChangeNotifier {
   bool get hasAgencyPaymentPermission =>
       (menuIsViewMap[245] ?? 0).toString() == '1';
 
+  /// Task Manual Creation Permission (Menu ID: 252)
+  bool get hasTaskManualCreationPermission =>
+      (menuIsViewMap[252] ?? 0).toString() == '1';
+
   /// Task Permission ME and ALL (Menu ID: 209)
   /// If Company permission is 0 → hidden for all users (no check needed).
   /// If Company permission is 1 → check User Menu Permission (IsView = 1 to show, 0 to hide).

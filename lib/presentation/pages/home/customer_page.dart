@@ -1587,8 +1587,7 @@ class _CustomerPageState extends State<CustomerPage> {
                                                 },
                                                 menuChildren: [
                                                   if (settingsProvider
-                                                          .menuIsSaveMap[13] ==
-                                                      1)
+                                                      .hasTaskManualCreationPermission)
                                                     (onHover) =>
                                                         MultiLevelHoverMenu(
                                                           isSubMenu: false,

@@ -1116,7 +1116,7 @@ class _LeadCardState extends State<LeadCard> {
                       // Action Buttons Row 2
                       Row(
                         children: [
-                          if (settingsProvider.menuIsSaveMap[13] == 1)
+                          if (settingsProvider.hasTaskManualCreationPermission)
                             _buildActionButton(
                               onTap: () {
                                 final customerDetailsProvider =

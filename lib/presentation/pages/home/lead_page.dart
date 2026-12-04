@@ -1442,9 +1442,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                               menuChildren: [
                                                                 // Multi-level Create Task menu
                                                                 if (settingsProvider
-                                                                            .menuIsSaveMap[
-                                                                        13] ==
-                                                                    1)
+                                                                    .hasTaskManualCreationPermission)
                                                                   (onHover) =>
                                                                       MultiLevelHoverMenu(
                                                                         isSubMenu:
