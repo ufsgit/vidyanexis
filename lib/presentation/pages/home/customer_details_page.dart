@@ -3922,6 +3922,111 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                           );
                                                                         },
                                                                       ),
+                                                                    if (settingsprovider.menuIsViewMap[255] ==
+                                                                            1 &&
+                                                                        sideprovider.name !=
+                                                                            'Lead /')
+                                                                      CustomElevatedButton(
+                                                                        radius:
+                                                                            4,
+                                                                        backgroundColor:
+                                                                            AppColors.whiteColor,
+                                                                        borderColor:
+                                                                            AppColors.bluebutton,
+                                                                        textColor:
+                                                                            AppColors.bluebutton,
+                                                                        buttonText:
+                                                                            'Admax Vendor Feasibility',
+                                                                        onPressed:
+                                                                            () async {
+                                                                          PdfActionHelper
+                                                                              .showPdfOptions(
+                                                                            context:
+                                                                                context,
+                                                                            title:
+                                                                                'Admax Vendor Feasibility',
+                                                                            pdfUrl:
+                                                                                '${HttpUrls.getPdfadmaxvendorfeasibilityreport}${widget.customerId}',
+                                                                            onGenerate:
+                                                                                () async {
+                                                                              await Loader.showLoader(context);
+                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfadmaxvendorfeasibilityreport}${widget.customerId}');
+                                                                              Loader.stopLoader(context);
+                                                                              return bytes ?? Uint8List(0);
+                                                                            },
+                                                                          );
+                                                                        },
+                                                                      ),
+                                                                    if (settingsprovider.menuIsViewMap[253] ==
+                                                                            1 &&
+                                                                        sideprovider.name !=
+                                                                            'Lead /')
+                                                                      CustomElevatedButton(
+                                                                        radius:
+                                                                            4,
+                                                                        backgroundColor:
+                                                                            AppColors.whiteColor,
+                                                                        borderColor:
+                                                                            AppColors.bluebutton,
+                                                                        textColor:
+                                                                            AppColors.bluebutton,
+                                                                        buttonText:
+                                                                            'Admax Onepage Quotation',
+                                                                        onPressed:
+                                                                            () async {
+                                                                          PdfActionHelper
+                                                                              .showPdfOptions(
+                                                                            context:
+                                                                                context,
+                                                                            title:
+                                                                                'Admax Onepage Quotation',
+                                                                            pdfUrl:
+                                                                                '${HttpUrls.getPdfonepagequotationadmax}${widget.customerId}',
+                                                                            onGenerate:
+                                                                                () async {
+                                                                              await Loader.showLoader(context);
+                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfonepagequotationadmax}${widget.customerId}');
+                                                                              Loader.stopLoader(context);
+                                                                              return bytes ?? Uint8List(0);
+                                                                            },
+                                                                          );
+                                                                        },
+                                                                      ),
+                                                                    if (settingsprovider.menuIsViewMap[254] ==
+                                                                            1 &&
+                                                                        sideprovider.name !=
+                                                                            'Lead /')
+                                                                      CustomElevatedButton(
+                                                                        radius:
+                                                                            4,
+                                                                        backgroundColor:
+                                                                            AppColors.whiteColor,
+                                                                        borderColor:
+                                                                            AppColors.bluebutton,
+                                                                        textColor:
+                                                                            AppColors.bluebutton,
+                                                                        buttonText:
+                                                                            'Admax Refund Request',
+                                                                        onPressed:
+                                                                            () async {
+                                                                          PdfActionHelper
+                                                                              .showPdfOptions(
+                                                                            context:
+                                                                                context,
+                                                                            title:
+                                                                                'Admax Refund Request',
+                                                                            pdfUrl:
+                                                                                '${HttpUrls.getPdfrefundrequestadmax}${widget.customerId}',
+                                                                            onGenerate:
+                                                                                () async {
+                                                                              await Loader.showLoader(context);
+                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfrefundrequestadmax}${widget.customerId}');
+                                                                              Loader.stopLoader(context);
+                                                                              return bytes ?? Uint8List(0);
+                                                                            },
+                                                                          );
+                                                                        },
+                                                                      ),
                                                                   ],
                                                                 ),
                                                                 const SizedBox(

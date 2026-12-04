@@ -562,4 +562,7 @@ class HttpUrls {
   static String listagencypayment = "lead/Get_Agency_Payment";
   static String deleteagencypayment = "lead/Delete_Agency_Payment";
   static String searchCustomersForReference = "lead/Search_Customers_for_reference";
+  static String getPdfonepagequotationadmax = "lead/get_pdf_onepagequotationadmax/";
+  static String getPdfrefundrequestadmax = "lead/get_pdf_refundrequestadmax/";
+  static String getPdfadmaxvendorfeasibilityreport = "lead/get_pdf_admax_vendor_feasibility_report/";
 }
