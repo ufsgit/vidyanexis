@@ -4,6 +4,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/custom_field_model.dart';
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:printing/printing.dart';
 
@@ -419,9 +420,13 @@ class FormProvider extends ChangeNotifier {
   Future<void>? _activeCustomerFetch;
 
   Future<void> getFormDataByCustomer(String customerId,
-      {String? taskTypeId, String? enquiryForId, String? taskId}) async {
+      {String? taskTypeId,
+      String? enquiryForId,
+      String? taskId,
+      bool forceRefresh = false}) async {
     // Avoid redundant fetches if parameters are identical
-    if (_lastFetchedCustomerId == customerId &&
+    if (!forceRefresh &&
+        _lastFetchedCustomerId == customerId &&
         _lastFetchedTaskTypeId == taskTypeId &&
         _lastFetchedEnquiryForId == enquiryForId &&
         _lastFetchedTaskId == taskId &&
@@ -572,13 +577,23 @@ class FormProvider extends ChangeNotifier {
         formsList = processedData;
       }
 
-      return formsList
+      final List<FormModel> parsedModels = formsList
           .map((item) {
             List<FieldModel> parsedFields = [];
 
-            if (item['Custom_Fields'] != null &&
-                item['Custom_Fields'] is List) {
-              parsedFields = (item['Custom_Fields'] as List).map((f) {
+            dynamic rawCustomFields = item['Custom_Fields'] ??
+                item['custom_fields'] ??
+                item['CustomFields'] ??
+                item['fields'];
+            if (rawCustomFields is String &&
+                rawCustomFields.trim().isNotEmpty) {
+              try {
+                rawCustomFields = jsonDecode(rawCustomFields);
+              } catch (_) {}
+            }
+
+            if (rawCustomFields != null && rawCustomFields is List) {
+              parsedFields = rawCustomFields.map((f) {
                 final cfId = (f['Custom_Field_Id'] ?? f['custom_field_id'])
                         ?.toString() ??
                     '0';
@@ -621,7 +636,9 @@ class FormProvider extends ChangeNotifier {
                       isMandatoryValue == true ||
                       isMandatoryValue == "1"),
                   orderBy: int.tryParse(orderBy.toString()) ?? 0,
-                  categoryName: f['Category_Name'] ?? f['category_name'] ?? availableField.categoryName,
+                  categoryName: f['Category_Name'] ??
+                      f['category_name'] ??
+                      availableField.categoryName,
                 );
               }).toList();
             }
@@ -661,6 +678,49 @@ class FormProvider extends ChangeNotifier {
           })
           .where((f) => f.deletedStatus != 1)
           .toList();
+
+      // If any form instance came back with empty fields, copy field definitions
+      // from matching form definitions in the same payload or cached _forms.
+      for (int i = 0; i < parsedModels.length; i++) {
+        if (parsedModels[i].fields.isEmpty && parsedModels[i].id.isNotEmpty) {
+          final defMatch = parsedModels.firstWhere(
+            (f) => f.id == parsedModels[i].id && f.fields.isNotEmpty,
+            orElse: () => _forms.firstWhere(
+              (f) => f.id == parsedModels[i].id && f.fields.isNotEmpty,
+              orElse: () => parsedModels[i],
+            ),
+          );
+          if (defMatch.fields.isNotEmpty) {
+            parsedModels[i] = FormModel(
+              id: parsedModels[i].id,
+              name: parsedModels[i].name,
+              department: parsedModels[i].department,
+              taskType: parsedModels[i].taskType,
+              fields: defMatch.fields
+                  .map((f) => FieldModel(
+                        id: f.id,
+                        label: f.label,
+                        type: f.type,
+                        options: f.options,
+                        checkBoxOptions: f.checkBoxOptions,
+                        isMandatory: f.isMandatory,
+                        orderBy: f.orderBy,
+                        categoryName: f.categoryName,
+                      ))
+                  .toList(),
+              instanceId: parsedModels[i].instanceId,
+              createdDate: parsedModels[i].createdDate,
+              createdUser: parsedModels[i].createdUser,
+              taskId: parsedModels[i].taskId,
+              customerId: parsedModels[i].customerId,
+              taskTypeId: parsedModels[i].taskTypeId,
+              deletedStatus: parsedModels[i].deletedStatus,
+            );
+          }
+        }
+      }
+
+      return parsedModels;
     } catch (e) {
       debugPrint('Error in _processCustomerFormsData: $e');
       return [];

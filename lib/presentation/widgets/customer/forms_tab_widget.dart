@@ -26,10 +26,10 @@ class _FormsTabWidgetState extends State<FormsTabWidget> {
     _fetchForms();
   }
 
-  void _fetchForms() {
+  void _fetchForms({bool forceRefresh = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<FormProvider>(context, listen: false)
-          .getFormDataByCustomer(widget.customerId);
+          .getFormDataByCustomer(widget.customerId, forceRefresh: forceRefresh);
     });
   }
 
@@ -338,7 +338,7 @@ class _FormsTabWidgetState extends State<FormsTabWidget> {
             taskTypeId: form.taskTypeId?.toString() ?? "",
             formDataDetailsId: form.instanceId?.toString(),
             onSaved: () {
-              _fetchForms();
+              _fetchForms(forceRefresh: true);
             },
           ),
         ),

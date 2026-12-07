@@ -234,10 +234,23 @@ class _CustomFormFillerViewState extends State<CustomFormFillerView> {
           const Divider(height: 32),
           Flexible(
             child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: _buildCategorizedFields(),
-              ),
+              child: widget.form.fields.isEmpty
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Center(
+                        child: Text(
+                          'No fields found for this form.',
+                          style: TextStyle(
+                            color: Color(0xFF64748B),
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: _buildCategorizedFields(),
+                    ),
             ),
           ),
           const SizedBox(height: 24),

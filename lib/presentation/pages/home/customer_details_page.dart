@@ -518,7 +518,8 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
       case "Forms":
         try {
           Provider.of<FormProvider>(context, listen: false)
-              .getFormDataByCustomer(widget.customerId);
+              .getFormDataByCustomer(widget.customerId,
+                  forceRefresh: forceRefresh);
         } catch (_) {}
         break;
       case "Complaints":
