@@ -113,7 +113,7 @@ class TravelAllowanceProvider extends ChangeNotifier {
     startOdometerController.clear();
     endOdometerController.clear();
     totalKmController.clear();
-    ratePerKmController.text = '3.0'; // Default 3.0 per KM
+    ratePerKmController.text = '4.0'; // Default 3.0 per KM
     otherExpensesController.clear();
     otherExpenseRemarkController.clear();
     totalAmountController.clear();
@@ -722,6 +722,15 @@ class TravelAllowanceProvider extends ChangeNotifier {
       fileName:
           'TA_Filtered_Report_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}',
     );
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Report downloaded to Downloads folder'),
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
   }
 
   // Export Filtered TA Report to PDF with Totals Row
