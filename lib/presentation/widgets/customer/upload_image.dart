@@ -352,7 +352,9 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
                                         runSpacing: 10,
                                         children: [
                                           // Uploaded (Saved from Cloudflare) files
-                                          ...savedList.map((doc) {
+                                          ...savedList.asMap().entries.map((entry) {
+                                            final docIndex = entry.key;
+                                            final doc = entry.value;
                                             final isPdf = doc.filePath
                                                     .toLowerCase()
                                                     .endsWith('.pdf') ||
@@ -366,11 +368,10 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
                                               fileName: fileName,
                                               isPdf: isPdf,
                                               onTap: () {
-                                                _showNetworkPreview(
+                                                _showNetworkGalleryPreview(
                                                   context,
-                                                  doc.filePath,
-                                                  fileName,
-                                                  isPdf,
+                                                  savedList,
+                                                  docIndex,
                                                 );
                                               },
                                               onDelete: () {
@@ -518,7 +519,14 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
                                 ...(savedByType[
                                             widget.initialDocumentTypeId!] ??
                                         [])
-                                    .map((doc) {
+                                    .asMap()
+                                    .entries
+                                    .map((entry) {
+                                  final docIndex = entry.key;
+                                  final doc = entry.value;
+                                  final docsForType = savedByType[
+                                          widget.initialDocumentTypeId!] ??
+                                      [];
                                   final isPdf = doc.filePath
                                           .toLowerCase()
                                           .endsWith('.pdf') ||
@@ -531,11 +539,10 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
                                     fileName: fileName,
                                     isPdf: isPdf,
                                     onTap: () {
-                                      _showNetworkPreview(
+                                      _showNetworkGalleryPreview(
                                         context,
-                                        doc.filePath,
-                                        fileName,
-                                        isPdf,
+                                        docsForType,
+                                        docIndex,
                                       );
                                     },
                                     onDelete: () {
@@ -775,13 +782,14 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
     );
   }
 
-  void _showPickOptions(BuildContext context, ImageUploadProvider provider) {
+  void _showPickOptions(
+      BuildContext rootContext, ImageUploadProvider provider) {
     showModalBottomSheet(
-      context: context,
+      context: rootContext,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => SafeArea(
+      builder: (sheetCtx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -789,15 +797,43 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
               leading: const Icon(Icons.camera_alt, color: Color(0xFF1A7AE8)),
               title: const Text('Take Photo'),
               onTap: () async {
-                Navigator.pop(context);
-                await provider.addPhotoMobile(allowCamera: true);
+                Navigator.pop(sheetCtx);
+                bool takeMore = true;
+                while (takeMore) {
+                  final beforeCount = provider.fileInfoList.length;
+                  await provider.addPhotoMobile(allowCamera: true);
+                  if (!rootContext.mounted ||
+                      provider.fileInfoList.length <= beforeCount) {
+                    break;
+                  }
+                  final addAnother = await showDialog<bool>(
+                    context: rootContext,
+                    builder: (dCtx) => AlertDialog(
+                      title: const Text('Photo Added'),
+                      content: const Text(
+                          'Do you want to capture another photo?'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dCtx, false),
+                          child: const Text('Done'),
+                        ),
+                        ElevatedButton.icon(
+                          onPressed: () => Navigator.pop(dCtx, true),
+                          icon: const Icon(Icons.camera_alt, size: 18),
+                          label: const Text('Take Another'),
+                        ),
+                      ],
+                    ),
+                  );
+                  takeMore = addAnother == true;
+                }
               },
             ),
             ListTile(
               leading: Icon(Icons.videocam, color: AppColors.appViolet),
               title: const Text('Record Video'),
               onTap: () async {
-                Navigator.pop(context);
+                Navigator.pop(sheetCtx);
                 await provider.addVideoFromCamera();
               },
             ),
@@ -805,7 +841,7 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
               leading: const Icon(Icons.description, color: Color(0xFF1A7AE8)),
               title: const Text('Upload Document'),
               onTap: () async {
-                Navigator.pop(context);
+                Navigator.pop(sheetCtx);
                 await provider.addFileMobile();
               },
             ),
@@ -1031,12 +1067,14 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
     );
   }
 
-  void _showNetworkPreview(
+  void _showNetworkGalleryPreview(
     BuildContext context,
-    String filePath,
-    String fileName,
-    bool isPdf,
+    List<ImageDetail> docs,
+    int initialIndex,
   ) {
+    if (docs.isEmpty) return;
+    int currentIndex = initialIndex.clamp(0, docs.length - 1);
+
     showDialog(
       context: context,
       builder: (ctx) {
@@ -1044,153 +1082,231 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
         final screenHeight = MediaQuery.of(ctx).size.height;
         final isWeb = AppStyles.isWebScreen(ctx);
 
-        return Dialog(
-          backgroundColor: Colors.black,
-          insetPadding: isWeb
-              ? const EdgeInsets.symmetric(horizontal: 60, vertical: 30)
-              : EdgeInsets.zero,
-          child: SizedBox(
-            width: isWeb ? screenWidth * 0.85 : screenWidth,
-            height: isWeb ? screenHeight * 0.9 : screenHeight,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  top: 60,
-                  bottom: 16,
-                  left: 16,
-                  right: 16,
-                  child: isPdf
-                      ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.picture_as_pdf,
-                                  size: 72, color: Colors.redAccent),
-                              const SizedBox(height: 16),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 24),
-                                child: Text(
-                                  fileName,
-                                  style: const TextStyle(
-                                      color: Colors.white, fontSize: 14),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              ElevatedButton.icon(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF1A7AE8),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
+        return StatefulBuilder(
+          builder: (ctx, setState) {
+            final currentDoc = docs[currentIndex];
+            final filePath = currentDoc.filePath;
+            final fileName = filePath.split('/').last;
+            final isPdf = filePath.toLowerCase().endsWith('.pdf') ||
+                filePath.toLowerCase().contains('.pdf');
+            final hasMultiple = docs.length > 1;
+
+            return Dialog(
+              backgroundColor: Colors.black,
+              insetPadding: isWeb
+                  ? const EdgeInsets.symmetric(horizontal: 60, vertical: 30)
+                  : EdgeInsets.zero,
+              child: SizedBox(
+                width: isWeb ? screenWidth * 0.85 : screenWidth,
+                height: isWeb ? screenHeight * 0.9 : screenHeight,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      key: ValueKey('net_preview_$currentIndex'),
+                      top: 60,
+                      bottom: 16,
+                      left: 16,
+                      right: 16,
+                      child: isPdf
+                          ? Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.picture_as_pdf,
+                                      size: 72, color: Colors.redAccent),
+                                  const SizedBox(height: 16),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 24),
+                                    child: Text(
+                                      fileName,
+                                      style: const TextStyle(
+                                          color: Colors.white, fontSize: 14),
+                                      textAlign: TextAlign.center,
+                                    ),
                                   ),
-                                ),
-                                onPressed: () async {
-                                  final uri = Uri.parse(filePath);
-                                  try {
-                                    await launchUrl(uri,
-                                        mode: LaunchMode.externalApplication);
-                                  } catch (e) {
-                                    Fluttertoast.showToast(
-                                        msg: "Could not open PDF: $e");
-                                  }
-                                },
-                                icon: const Icon(Icons.open_in_new, size: 18),
-                                label: const Text('Open PDF'),
-                              ),
-                            ],
-                          ),
-                        )
-                      : Center(
-                          child: InteractiveViewer(
-                            minScale: 0.5,
-                            maxScale: 4.0,
-                            child: Image.network(
-                              filePath,
-                              fit: BoxFit.contain,
-                              loadingBuilder: (ctx, child, progress) {
-                                if (progress == null) return child;
-                                return Center(
-                                  child: CircularProgressIndicator(
-                                    value: progress.expectedTotalBytes != null
-                                        ? progress.cumulativeBytesLoaded /
-                                            (progress.expectedTotalBytes ?? 1)
-                                        : null,
-                                    color: Colors.white,
+                                  const SizedBox(height: 20),
+                                  ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF1A7AE8),
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 20, vertical: 12),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                    ),
+                                    onPressed: () async {
+                                      final uri = Uri.parse(filePath);
+                                      try {
+                                        await launchUrl(uri,
+                                            mode:
+                                                LaunchMode.externalApplication);
+                                      } catch (e) {
+                                        Fluttertoast.showToast(
+                                            msg: "Could not open PDF: $e");
+                                      }
+                                    },
+                                    icon: const Icon(Icons.open_in_new,
+                                        size: 18),
+                                    label: const Text('Open PDF'),
                                   ),
-                                );
-                              },
-                              errorBuilder: (_, __, ___) => Center(
-                                child: InkWell(
-                                  onTap: () async {
-                                    final uri = Uri.parse(filePath);
-                                    try {
-                                      await launchUrl(uri,
-                                          mode: LaunchMode.externalApplication);
-                                    } catch (e) {
-                                      Fluttertoast.showToast(
-                                          msg: "Could not open PDF: $e");
-                                    }
+                                ],
+                              ),
+                            )
+                          : Center(
+                              child: InteractiveViewer(
+                                minScale: 0.5,
+                                maxScale: 4.0,
+                                child: Image.network(
+                                  filePath,
+                                  fit: BoxFit.contain,
+                                  loadingBuilder: (ctx, child, progress) {
+                                    if (progress == null) return child;
+                                    return Center(
+                                      child: CircularProgressIndicator(
+                                        value: progress.expectedTotalBytes !=
+                                                null
+                                            ? progress.cumulativeBytesLoaded /
+                                                (progress.expectedTotalBytes ??
+                                                    1)
+                                            : null,
+                                        color: Colors.white,
+                                      ),
+                                    );
                                   },
-                                  child: const Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.file_copy_outlined,
-                                          size: 64, color: Colors.white70),
-                                      SizedBox(height: 8),
-                                      Text('Open file/video',
-                                          style:
-                                              TextStyle(color: Colors.white70)),
-                                    ],
+                                  errorBuilder: (_, __, ___) => Center(
+                                    child: InkWell(
+                                      onTap: () async {
+                                        final uri = Uri.parse(filePath);
+                                        try {
+                                          await launchUrl(uri,
+                                              mode: LaunchMode
+                                                  .externalApplication);
+                                        } catch (e) {
+                                          Fluttertoast.showToast(
+                                              msg: "Could not open PDF: $e");
+                                        }
+                                      },
+                                      child: const Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(Icons.file_copy_outlined,
+                                              size: 64, color: Colors.white70),
+                                          SizedBox(height: 8),
+                                          Text('Open file/video',
+                                              style: TextStyle(
+                                                  color: Colors.white70)),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
+                    ),
+                    Positioned(
+                      top: 16,
+                      left: 16,
+                      right: 60,
+                      child: Row(
+                        children: [
+                          if (hasMultiple)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              margin: const EdgeInsets.only(right: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white24,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '${currentIndex + 1} / ${docs.length}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          Icon(
+                            isPdf ? Icons.picture_as_pdf : Icons.image,
+                            color: isPdf ? Colors.redAccent : Colors.white70,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              fileName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      right: 12,
+                      child: IconButton(
+                        icon: const Icon(Icons.close,
+                            color: Colors.white, size: 26),
+                        onPressed: () => Navigator.pop(ctx),
+                        tooltip: 'Close',
+                      ),
+                    ),
+                    if (hasMultiple && currentIndex > 0)
+                      Positioned(
+                        left: 12,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: Material(
+                            color: Colors.black54,
+                            shape: const CircleBorder(),
+                            child: IconButton(
+                              icon: const Icon(Icons.chevron_left,
+                                  color: Colors.white, size: 32),
+                              onPressed: () {
+                                setState(() {
+                                  currentIndex--;
+                                });
+                              },
+                            ),
                           ),
                         ),
-                ),
-                Positioned(
-                  top: 16,
-                  left: 16,
-                  right: 60,
-                  child: Row(
-                    children: [
-                      Icon(
-                        isPdf ? Icons.picture_as_pdf : Icons.image,
-                        color: isPdf ? Colors.redAccent : Colors.white70,
-                        size: 20,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          fileName,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
+                    if (hasMultiple && currentIndex < docs.length - 1)
+                      Positioned(
+                        right: 12,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: Material(
+                            color: Colors.black54,
+                            shape: const CircleBorder(),
+                            child: IconButton(
+                              icon: const Icon(Icons.chevron_right,
+                                  color: Colors.white, size: 32),
+                              onPressed: () {
+                                setState(() {
+                                  currentIndex++;
+                                });
+                              },
+                            ),
                           ),
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-                Positioned(
-                  top: 8,
-                  right: 12,
-                  child: IconButton(
-                    icon:
-                        const Icon(Icons.close, color: Colors.white, size: 26),
-                    onPressed: () => Navigator.pop(ctx),
-                    tooltip: 'Close',
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );

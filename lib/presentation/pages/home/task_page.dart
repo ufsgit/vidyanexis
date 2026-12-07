@@ -8863,12 +8863,21 @@ class _tasksPageReportState extends State<TaskPage> {
         .toList();
     if (pickedForThisDoc.isEmpty) return;
 
-    final file = pickedForThisDoc.first;
-    final shouldUpload = await showDocumentPreviewDialog(
+    final shouldUpload = await showMultiDocumentPreviewDialog(
       context: context,
-      fileName: file['name'] as String? ?? 'document',
-      bytes: file['data'] as Uint8List?,
-      mimeType: file['mimeType'] as String?,
+      files: pickedForThisDoc,
+      onAddMoreCamera: () async {
+        await imageProvider.addPhotoMobile(allowCamera: true);
+        return imageProvider.fileInfoList
+            .where((f) => f['docTypeId'] == docId)
+            .toList();
+      },
+      onAddMoreFiles: () async {
+        await imageProvider.addFileMobile();
+        return imageProvider.fileInfoList
+            .where((f) => f['docTypeId'] == docId)
+            .toList();
+      },
       onUpload: () async {
         // start progress
         _uploadingDocs.add(docId);

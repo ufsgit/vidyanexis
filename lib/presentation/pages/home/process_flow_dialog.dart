@@ -58,8 +58,8 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
   bool showDescription = false;
   bool showFollowUpDate = false;
   FocusNode staffFocusNode = FocusNode();
-  final Map<int, String> _uploadedDocUrls = {}; // docTypeId → url
-  final Map<int, String> _uploadedDocImageIds = {};
+  final Map<int, List<String>> _uploadedDocUrls = {}; // docTypeId → urls
+  final Map<int, List<String>> _uploadedDocImageIds = {};
   final Map<int, double> _uploadProgress = {}; // docTypeId → 0.0–1.0
   final Set<int> _uploadingDocs = {}; // currently uploading
   Set<String> userErrorTaskKeys = {};
@@ -1251,7 +1251,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                                 title:
                                                     doc.documentTypeName ?? '',
                                                 isMandatory: doc.isMandatory,
-                                                uploadedUrl:
+                                                uploadedUrls:
                                                     _uploadedDocUrls[docId],
                                                 isUploading: _uploadingDocs
                                                     .contains(docId),
@@ -1380,7 +1380,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                           return _buildDocumentTile(
                                             title: doc.documentTypeName ?? '',
                                             isMandatory: doc.isMandatory,
-                                            uploadedUrl:
+                                            uploadedUrls:
                                                 _uploadedDocUrls[docId],
                                             isUploading:
                                                 _uploadingDocs.contains(docId),
@@ -2561,16 +2561,21 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
         .toList();
     if (pickedForThisDoc.isEmpty) return;
 
-    final file = pickedForThisDoc.first;
-    final fileName = file['name'] as String? ?? 'document';
-    final bytes = file['data'] as Uint8List?;
-    final mime = file['mimeType'] as String?;
-
-    final shouldUpload = await showDocumentPreviewDialog(
+    final shouldUpload = await showMultiDocumentPreviewDialog(
       context: context,
-      fileName: fileName,
-      bytes: bytes,
-      mimeType: mime,
+      files: pickedForThisDoc,
+      onAddMoreCamera: () async {
+        await imageProvider.addPhotoMobile(allowCamera: true);
+        return imageProvider.fileInfoList
+            .where((f) => f['docTypeId'] == docId)
+            .toList();
+      },
+      onAddMoreFiles: () async {
+        await imageProvider.addFileMobile();
+        return imageProvider.fileInfoList
+            .where((f) => f['docTypeId'] == docId)
+            .toList();
+      },
       onUpload: () async {
         setState(() {
           _uploadingDocs.add(docId);
@@ -2611,18 +2616,20 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
             setState(() {
               _uploadingDocs.remove(docId);
               _uploadProgress.remove(docId);
-              _uploadedDocUrls[docId] = uploadedUrls.first;
+              _uploadedDocUrls.putIfAbsent(docId, () => []).addAll(uploadedUrls);
             });
-            // ADD
-            final imageId = await _findImageIdByUrl(
-              widget.task.customerId.toString(),
-              uploadedUrls.first,
-            );
-            if (imageId != null && imageId != '0' && mounted) {
-              setState(() {
-                _uploadedDocImageIds[docId] = imageId;
-              });
+            for (final url in uploadedUrls) {
+              final imageId = await _findImageIdByUrl(
+                widget.task.customerId.toString(),
+                url,
+              );
+              if (imageId != null && imageId != '0' && mounted) {
+                setState(() {
+                  _uploadedDocImageIds.putIfAbsent(docId, () => []).add(imageId);
+                });
+              }
             }
+            imageProvider.removeFilesForDocType(docId);
             return true;
           } else {
             setState(() {
@@ -2652,19 +2659,19 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
   Widget _buildDocumentTile({
     required String title,
     required VoidCallback onTap,
-    String? uploadedUrl,
+    List<String>? uploadedUrls,
     double? progress,
     bool isUploading = false,
     bool isMandatory = false,
     int? docId, // ADD
   }) {
-    final bool isUploaded = uploadedUrl != null && uploadedUrl.isNotEmpty;
+    final bool isUploaded = uploadedUrls != null && uploadedUrls.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ListTile(
-          onTap: (isUploaded || isUploading) ? null : onTap,
+          onTap: isUploading ? null : onTap,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
           title: Text.rich(
@@ -2692,10 +2699,30 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     InkWell(
-                      onTap: () => _openViewer(context, uploadedUrl, title),
-                      child: const Text(
-                        'View',
-                        style: TextStyle(
+                      onTap: onTap,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEFF6FF),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Icon(
+                          Icons.add_a_photo_outlined,
+                          size: 15,
+                          color: Color(0xFF1A7AE8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: () =>
+                          _openMultiViewer(context, uploadedUrls, title),
+                      child: Text(
+                        uploadedUrls.length > 1
+                            ? 'View (${uploadedUrls.length})'
+                            : 'View',
+                        style: const TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           color: Color(0xFF1A7AE8),
                           fontSize: 13,
@@ -2787,12 +2814,18 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
     );
     if (confirmed != true || !mounted) return;
 
-    String? imageId = _uploadedDocImageIds[docId];
-    if (imageId == null || imageId == '0') {
-      final url = _uploadedDocUrls[docId];
-      if (url != null) imageId = await _findImageIdByUrl(customerId, url);
+    final List<String> imageIds =
+        List<String>.from(_uploadedDocImageIds[docId] ?? []);
+    if (imageIds.isEmpty) {
+      final urls = _uploadedDocUrls[docId] ?? [];
+      for (final url in urls) {
+        final foundId = await _findImageIdByUrl(customerId, url);
+        if (foundId != null && foundId != '0') {
+          imageIds.add(foundId);
+        }
+      }
     }
-    if (imageId == null || imageId == '0') {
+    if (imageIds.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Cannot delete: image not found')),
@@ -2801,8 +2834,10 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
       return;
     }
 
-    await Provider.of<CustomerDetailsProvider>(context, listen: false)
-        .deleteImage(context, imageId, customerId);
+    final cd = Provider.of<CustomerDetailsProvider>(context, listen: false);
+    for (final imageId in imageIds) {
+      await cd.deleteImage(context, imageId, customerId);
+    }
 
     if (!mounted) return;
     setState(() {
@@ -2811,8 +2846,9 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
     });
   }
 
-  void _openViewer(BuildContext context, String url, String title) {
-    openDocumentViewer(context, url, title);
+  void _openMultiViewer(
+      BuildContext context, List<String> urls, String title) {
+    openMultiDocumentViewer(context, urls, title);
   }
 
   void _handleUploadedDocumentsResult({
@@ -2842,7 +2878,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
 
           if (docId != 0) {
             if (url.isNotEmpty) {
-              _uploadedDocUrls[docId] = url;
+              _uploadedDocUrls.putIfAbsent(docId, () => []).add(url);
             }
 
             if (docName.isEmpty) {
@@ -2875,7 +2911,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                 url,
               );
               if (imageId != null && imageId != '0' && mounted) {
-                _uploadedDocImageIds[docId] = imageId;
+                _uploadedDocImageIds.putIfAbsent(docId, () => []).add(imageId);
               }
             }
           }
