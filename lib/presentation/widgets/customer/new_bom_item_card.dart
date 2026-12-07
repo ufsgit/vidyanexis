@@ -161,6 +161,10 @@ class NewBomItemCard extends StatelessWidget {
                       ? item.specificationName
                       : '-'),
               const SizedBox(height: 8),
+              _buildDetailRow(
+                  'Rating',
+                  item.ratingName.isNotEmpty ? item.ratingName : '-'),
+              const SizedBox(height: 8),
               _buildDetailRow('Quantity', item.quantity.isNotEmpty ? item.quantity : '-'),
             ],
           ),

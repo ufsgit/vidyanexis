@@ -1498,6 +1498,20 @@ class CustomerDetailsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  int? _selectedNewBomRatingId;
+  int? get selectedNewBomRatingId => _selectedNewBomRatingId;
+  set selectedNewBomRatingId(int? value) {
+    _selectedNewBomRatingId = value;
+    notifyListeners();
+  }
+
+  String _selectedNewBomRatingName = '';
+  String get selectedNewBomRatingName => _selectedNewBomRatingName;
+  set selectedNewBomRatingName(String value) {
+    _selectedNewBomRatingName = value;
+    notifyListeners();
+  }
+
   final TextEditingController newBomQuantityController =
       TextEditingController();
   int? _editNewBomIndex;
@@ -1842,9 +1856,12 @@ class CustomerDetailsProvider extends ChangeNotifier {
             }
           }
 
-          // Filter Brand (335) + Specification (336)
+          // Filter Brand (335) + Specification (336) + Rating (400)
           _bomCustomFields = allFields
-              .where((f) => f.customFieldId == 335 || f.customFieldId == 336)
+              .where((f) =>
+                  f.customFieldId == 335 ||
+                  f.customFieldId == 336 ||
+                  f.customFieldId == 400)
               .toList();
 
           debugPrint('========== BOM FIELDS AFTER FILTER ==========');
@@ -2947,6 +2964,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
     _selectedNewBomBrandName = '';
     _selectedNewBomSpecId = null;
     _selectedNewBomSpecName = '';
+    _selectedNewBomRatingId = null;
+    _selectedNewBomRatingName = '';
     newBomQuantityController.clear();
     _editNewBomIndex = null;
     notifyListeners();
@@ -2961,6 +2980,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
       _selectedNewBomBrandName = item.brandName;
       _selectedNewBomSpecId = item.specificationId;
       _selectedNewBomSpecName = item.specificationName;
+      _selectedNewBomRatingId = item.ratingId;
+      _selectedNewBomRatingName = item.ratingName;
       newBomQuantityController.text = item.quantity;
       _editNewBomIndex = index;
       notifyListeners();
@@ -2975,6 +2996,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
       brandName: _selectedNewBomBrandName,
       specificationId: _selectedNewBomSpecId ?? 0,
       specificationName: _selectedNewBomSpecName,
+      ratingId: _selectedNewBomRatingId ?? 0,
+      ratingName: _selectedNewBomRatingName,
       quantity: newBomQuantityController.text.trim(),
       deleteStatus: 0,
     );

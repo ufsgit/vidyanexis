@@ -5,6 +5,8 @@ class NewBillOfMaterialItem {
   String brandName;
   int? specificationId;
   String specificationName;
+  int? ratingId;
+  String ratingName;
   String quantity;
   int deleteStatus;
 
@@ -15,6 +17,8 @@ class NewBillOfMaterialItem {
     required this.brandName,
     this.specificationId,
     required this.specificationName,
+    this.ratingId,
+    this.ratingName = '',
     required this.quantity,
     this.deleteStatus = 0,
   });
@@ -27,6 +31,8 @@ class NewBillOfMaterialItem {
       'Brand_Name': brandName,
       'Specification_Id': specificationId ?? 0,
       'Specification_Name': specificationName,
+      'Rating_Id': ratingId ?? 0,
+      'Rating_Name': ratingName,
       'Quantity': quantity,
       'DeleteStatus': deleteStatus,
     };
@@ -55,6 +61,12 @@ class NewBillOfMaterialItem {
               json['specification_name'] ??
               '')
           .toString(),
+      ratingId: json['Rating_Id'] is int
+          ? json['Rating_Id']
+          : int.tryParse(json['Rating_Id']?.toString() ??
+              json['rating_id']?.toString() ??
+              ''),
+      ratingName: (json['Rating_Name'] ?? json['rating_name'] ?? '').toString(),
       quantity: (json['Quantity'] ?? json['quantity'] ?? '').toString(),
       deleteStatus: json['DeleteStatus'] is int
           ? json['DeleteStatus']
@@ -72,6 +84,8 @@ class NewBillOfMaterialItem {
     String? brandName,
     int? specificationId,
     String? specificationName,
+    int? ratingId,
+    String? ratingName,
     String? quantity,
     int? deleteStatus,
   }) {
@@ -82,6 +96,8 @@ class NewBillOfMaterialItem {
       brandName: brandName ?? this.brandName,
       specificationId: specificationId ?? this.specificationId,
       specificationName: specificationName ?? this.specificationName,
+      ratingId: ratingId ?? this.ratingId,
+      ratingName: ratingName ?? this.ratingName,
       quantity: quantity ?? this.quantity,
       deleteStatus: deleteStatus ?? this.deleteStatus,
     );

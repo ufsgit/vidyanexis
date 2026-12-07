@@ -27,6 +27,7 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
   final TextEditingController _itemSearchController = TextEditingController();
   final TextEditingController _brandController = TextEditingController();
   final TextEditingController _specController = TextEditingController();
+  final TextEditingController _ratingController = TextEditingController();
 
   int? _selectedItemId;
   String _selectedItemName = '';
@@ -34,6 +35,8 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
   String _selectedBrandName = '';
   int? _selectedSpecId;
   String _selectedSpecName = '';
+  int? _selectedRatingId;
+  String _selectedRatingName = '';
 
   bool _isInitializing = true;
 
@@ -57,6 +60,10 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
       _selectedSpecId = provider.selectedNewBomSpecId;
       _selectedSpecName = provider.selectedNewBomSpecName;
       _specController.text = _selectedSpecName;
+
+      _selectedRatingId = provider.selectedNewBomRatingId;
+      _selectedRatingName = provider.selectedNewBomRatingName;
+      _ratingController.text = _selectedRatingName;
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -86,6 +93,7 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
     _itemSearchController.dispose();
     _brandController.dispose();
     _specController.dispose();
+    _ratingController.dispose();
     super.dispose();
   }
 
@@ -160,15 +168,18 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
             ))
         .toList();
 
-    // Find Brand (335) and Spec (336)
+    // Find Brand (335), Spec (336) and Rating (400)
     CustomFieldByStatusId? brandField;
     CustomFieldByStatusId? specField;
+    CustomFieldByStatusId? ratingField;
 
     for (var field in provider.bomCustomFields) {
       if (field.customFieldId == 335) {
         brandField = field;
       } else if (field.customFieldId == 336) {
         specField = field;
+      } else if (field.customFieldId == 400) {
+        ratingField = field;
       }
     }
 
@@ -183,6 +194,15 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
 
     final List<DropdownItem<int>> specDropdownList =
         (specField?.dropdownValues ?? [])
+            .where((dv) => (dv.dropdownValue?.trim().isNotEmpty ?? false))
+            .map((dv) => DropdownItem<int>(
+                  id: dv.dropdownId ?? dv.slno ?? 0,
+                  name: dv.dropdownValue ?? '',
+                ))
+            .toList();
+
+    final List<DropdownItem<int>> ratingDropdownList =
+        (ratingField?.dropdownValues ?? [])
             .where((dv) => (dv.dropdownValue?.trim().isNotEmpty ?? false))
             .map((dv) => DropdownItem<int>(
                   id: dv.dropdownId ?? dv.slno ?? 0,
@@ -242,6 +262,7 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
               const Divider(height: 24),
 
               // 1. Item
+              if (!provider.isQuotationFieldVisible(106))
               Text(
                 _selectedItemName,
                 style: GoogleFonts.plusJakartaSans(
@@ -251,30 +272,40 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
                 ),
               ),
               const SizedBox(height: 8),
-              // CommonDropdown<int>(
-              //   hintText: 'Select Item',
-              //   items: itemDropdownList,
-              //   selectedValue: _selectedItemId,
-              //   controller: _itemSearchController,
-              //   onItemSelected: (itemId) {
-              //     setState(() {
-              //       _selectedItemId = itemId;
-              //       final matched = expenseProvider.itemList.firstWhere(
-              //         (i) => i.itemId == itemId,
-              //         orElse: () => expenseProvider.itemList.first,
-              //       );
-              //       _selectedItemName = matched.itemName;
-              //       _itemSearchController.text = matched.itemName;
-              //     });
-              //   },
-              // ),
-              // const SizedBox(height: 16),
+              // 1. Item
+              if (provider.isQuotationFieldVisible(106)) ...[
+                Text(
+                  'Item',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textBlack,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                CommonDropdown<int>(
+                  hintText: 'Select Item',
+                  items: itemDropdownList,
+                  selectedValue: _selectedItemId,
+                  controller: _itemSearchController,
+                  onItemSelected: (itemId) {
+                    setState(() {
+                      _selectedItemId = itemId;
+                      final matched = expenseProvider.itemList.firstWhere(
+                        (i) => i.itemId == itemId,
+                        orElse: () => expenseProvider.itemList.first,
+                      );
+                      _selectedItemName = matched.itemName;
+                      _itemSearchController.text = matched.itemName;
+                    });
+                  },
+                ),
+                const SizedBox(height: 16),
+              ],
 
               // 2. Brand
-              Text(
-                brandField?.customFieldName?.isNotEmpty == true
-                    ? brandField!.customFieldName!
-                    : 'Brand',
+              if (provider.isQuotationFieldVisible(107)) ...[
+              Text(provider.getQuotationFieldName(107, "Brand"),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -284,8 +315,8 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
               const SizedBox(height: 8),
               CommonDropdown<int>(
                 hintText: brandDropdownList.isEmpty
-                    ? 'No brands available'
-                    : 'Select Brand',
+                    ? 'No ${provider.getQuotationFieldName(107, "Brand")} available'
+                    : 'Select ${provider.getQuotationFieldName(107, "Brand")}',
                 items: brandDropdownList,
                 selectedValue: _selectedBrandId,
                 controller: _brandController,
@@ -305,17 +336,16 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
-                    'No brand options found',
+                    'No ${provider.getQuotationFieldName(107, "Brand")} options found',
                     style: TextStyle(color: Colors.red[400], fontSize: 12),
                   ),
                 ),
               const SizedBox(height: 16),
+              ],
 
               // 3. Specification
-              Text(
-                specField?.customFieldName?.isNotEmpty == true
-                    ? specField!.customFieldName!
-                    : 'Specification',
+              if (provider.isQuotationFieldVisible(108)) ...[
+              Text(provider.getQuotationFieldName(108, "Specification"),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -325,8 +355,8 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
               const SizedBox(height: 8),
               CommonDropdown<int>(
                 hintText: specDropdownList.isEmpty
-                    ? 'No specifications available'
-                    : 'Select Specification',
+                    ? 'No ${provider.getQuotationFieldName(108, "Specification")} available'
+                    : 'Select ${provider.getQuotationFieldName(108, "Specification")}',
                 items: specDropdownList,
                 selectedValue: _selectedSpecId,
                 controller: _specController,
@@ -346,15 +376,57 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
-                    'No specification options found',
+                    'No ${provider.getQuotationFieldName(108, "Specification")} options found',
                     style: TextStyle(color: Colors.red[400], fontSize: 12),
                   ),
                 ),
               const SizedBox(height: 16),
+              ],
 
-              // 4. Quantity
+              // 4. Rating
+              if (provider.isQuotationFieldVisible(109)) ...[
+                Text(provider.getQuotationFieldName(109, "Rating"),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textBlack,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                CommonDropdown<int>(
+                  hintText: ratingDropdownList.isEmpty
+                      ? 'No ${provider.getQuotationFieldName(109, "Rating")} available'
+                      : 'Select ${provider.getQuotationFieldName(109, "Rating")}',
+                  items: ratingDropdownList,
+                  selectedValue: _selectedRatingId,
+                  controller: _ratingController,
+                  onItemSelected: (rId) {
+                    setState(() {
+                      _selectedRatingId = rId;
+                      try {
+                        final matched =
+                            ratingDropdownList.firstWhere((r) => r.id == rId);
+                        _selectedRatingName = matched.name;
+                        _ratingController.text = matched.name;
+                      } catch (_) {}
+                    });
+                  },
+                ),
+                if (ratingDropdownList.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'No ${provider.getQuotationFieldName(109, "Rating")} options found',
+                      style: TextStyle(color: Colors.red[400], fontSize: 12),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+              ],
+
+              // 5. Quantity
+              if (provider.isQuotationFieldVisible(110)) ...[
               Text(
-                'Quantity',
+                provider.getQuotationFieldName(110, "Quantity"),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -364,14 +436,15 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
               const SizedBox(height: 8),
               CustomTextField(
                 controller: provider.newBomQuantityController,
-                labelText: 'Quantity',
-                hintText: 'Enter Quantity',
+                labelText: provider.getQuotationFieldName(110, "Quantity"),
+                hintText: 'Enter ${provider.getQuotationFieldName(110, "Quantity")}',
                 height: 54,
                 borderRadius: 12,
                 borderColor: const Color(0xFFD0D5DD),
                 focusedBorderColor: AppColors.bluebutton,
               ),
               const SizedBox(height: 24),
+              ],
 
               // Buttons
               Row(
@@ -403,12 +476,14 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
                           return;
                         }
 
-                        provider.selectedNewBomItemId = _selectedItemId;
+                        provider.selectedNewBomItemId = _selectedItemId ?? 0;
                         provider.selectedNewBomItemName = _selectedItemName;
-                        provider.selectedNewBomBrandId = _selectedBrandId;
+                        provider.selectedNewBomBrandId = _selectedBrandId ?? 0;
                         provider.selectedNewBomBrandName = _selectedBrandName;
-                        provider.selectedNewBomSpecId = _selectedSpecId;
+                        provider.selectedNewBomSpecId = _selectedSpecId ?? 0;
                         provider.selectedNewBomSpecName = _selectedSpecName;
+                        provider.selectedNewBomRatingId = _selectedRatingId ?? 0;
+                        provider.selectedNewBomRatingName = _selectedRatingName;
 
                         provider.addOrEditNewBillOfMaterialItem();
                         Navigator.pop(context);
