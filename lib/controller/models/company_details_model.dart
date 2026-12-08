@@ -51,6 +51,8 @@ class CompanyPermission {
         return "Hide form from status change";
       case 67:
         return "Status Wise Count";
+      case 83:
+        return "Lucid periodic service";
       default:
         return "Permission $companyPermissionId";
     }
@@ -128,6 +130,9 @@ class CompanyPermission {
           break;
         case 67:
           cap = "Status Wise Count";
+          break;
+        case 83:
+          cap = "Lucid periodic service";
           break;
       }
     }

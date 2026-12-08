@@ -2403,18 +2403,30 @@ class CustomerDetailsProvider extends ChangeNotifier {
     _maintenanceDates[idx] = MaintenanceDate(
       date: ymd,
       completed: old.completed,
+      imagePath: old.imagePath,
+      technicianName: old.technicianName,
+      serviceName: old.serviceName,
     );
     nextServiceDateController.text = newDisplayDate;
     notifyListeners();
   }
 
   /// Marks a service period completed / incomplete and refreshes next-service date.
-  void updateMaintenanceCompleted(int index, bool completed) {
+  void updateMaintenanceCompleted(
+    int index,
+    bool completed, {
+    String? technicianName,
+    String? serviceName,
+  }) {
     if (index < 0 || index >= _maintenanceDates.length) return;
     final old = _maintenanceDates[index];
     _maintenanceDates[index] = MaintenanceDate(
       date: old.date,
       completed: completed ? 1 : 0,
+      imagePath: old.imagePath,
+      technicianName:
+          completed ? (technicianName ?? old.technicianName) : null,
+      serviceName: completed ? (serviceName ?? old.serviceName) : null,
     );
     updateNextServiceDateFromList();
   }

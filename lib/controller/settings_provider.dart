@@ -1058,6 +1058,43 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Lucid Periodic Service (Company Permission ID: 83)
+  /// Value = 1 -> Show Technician Name & Service Name popup on interval completion.
+  /// Value = 0 or absent -> Existing direct checkbox toggle behavior.
+  int _lucidPeriodicService = 0;
+  int get lucidPeriodicService {
+    if (_companyDetails.isNotEmpty &&
+        _companyDetails[0].permissions.isNotEmpty) {
+      for (var p in _companyDetails[0].permissions) {
+        if (p.companyPermissionId == 83 ||
+            p.companyPermissionId.toString() == '83') {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+      for (var p in _companyDetails[0].permissions) {
+        final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+            .trim()
+            .toLowerCase();
+        if (cap.contains('lucid periodic service') ||
+            cap.contains('lucid_periodic_service')) {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+    }
+    return (_lucidPeriodicService == 1 ||
+            _lucidPeriodicService.toString() == '1')
+        ? 1
+        : 0;
+  }
+
+  bool get isLucidPeriodicServiceEnabled => lucidPeriodicService == 1;
+
+  void setLucidPeriodicService(int value) {
+    _lucidPeriodicService = value;
+    _syncStateToPermissionsList(83, value);
+    notifyListeners();
+  }
+
   int _recordVoiceNote = 0;
   int get recordVoiceNote => _recordVoiceNote;
 
@@ -1502,6 +1539,11 @@ class SettingsProvider extends ChangeNotifier {
             (caption.toLowerCase().contains('process flow combination') ||
                 caption.toLowerCase().contains('process_flow_combination')))) {
       _processFlowCombination = value;
+    } else if (permissionId == 83 ||
+        (caption != null &&
+            (caption.toLowerCase().contains('lucid periodic service') ||
+                caption.toLowerCase().contains('lucid_periodic_service')))) {
+      _lucidPeriodicService = value;
     } else if (caption != null &&
         (caption.toLowerCase().contains('quotation product name') ||
             caption.toLowerCase().contains('quotation_product_name'))) {
@@ -1870,6 +1912,17 @@ class SettingsProvider extends ChangeNotifier {
               cap.contains('process_flow_combination');
         });
       }
+      if (index == -1 && permissionId == 83) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 83 ||
+              p.companyPermissionId.toString() == '83') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('lucid periodic service') ||
+              cap.contains('lucid_periodic_service');
+        });
+      }
       if (index != -1) {
         final old = _companyDetails[0].permissions[index];
         _companyDetails[0].permissions[index] = CompanyPermission(
@@ -2025,6 +2078,17 @@ class SettingsProvider extends ChangeNotifier {
               .toLowerCase();
           return cap.contains('process flow combination') ||
               cap.contains('process_flow_combination');
+        });
+      }
+      if (index == -1 && permissionId == 83) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 83 ||
+              p.companyPermissionId.toString() == '83') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('lucid periodic service') ||
+              cap.contains('lucid_periodic_service');
         });
       }
       if (index != -1) {

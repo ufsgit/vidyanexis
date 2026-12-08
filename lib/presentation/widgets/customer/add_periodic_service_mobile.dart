@@ -7,6 +7,7 @@ import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/lead_details_provider.dart';
 import 'package:vidyanexis/controller/models/amc_report_model.dart';
 import 'package:vidyanexis/controller/models/maintenance_model.dart';
+import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/presentation/widgets/customer/custom_app_bar_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_textfield_widget_mobile.dart';
@@ -209,6 +210,7 @@ class _AddPeriodicServiceMobileState extends State<AddPeriodicServiceMobile> {
     final dropDownProvider = Provider.of<DropDownProvider>(context);
     final customerDetailsProvider =
         Provider.of<CustomerDetailsProvider>(context);
+    final settingsProvider = Provider.of<SettingsProvider>(context);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -387,8 +389,10 @@ class _AddPeriodicServiceMobileState extends State<AddPeriodicServiceMobile> {
                   focusNode: FocusNode(),
                   readOnly: false,
                   controller: customerDetailsProvider.amcProductNameController,
-                  labelText: customerDetailsProvider
-                      .getPeriodicServiceFieldName(2, 'Technician Name *'),
+                  labelText: settingsProvider.isLucidPeriodicServiceEnabled
+                      ? 'Product Name *'
+                      : customerDetailsProvider.getPeriodicServiceFieldName(
+                          2, 'Technician Name *'),
                 ),
                 const SizedBox(height: 16.0),
               ],

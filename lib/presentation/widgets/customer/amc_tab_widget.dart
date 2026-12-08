@@ -279,8 +279,10 @@ class _AmcTabWidgetState extends State<AmcTabWidget> {
                       flex: 2),
                 if (provider.isPeriodicServiceFieldVisible(2))
                   _buildHeaderCell(
-                      provider.getPeriodicServiceFieldName(
-                          2, 'Technician Name'),
+                      settingsprovider.isLucidPeriodicServiceEnabled
+                          ? 'Product Name'
+                          : provider.getPeriodicServiceFieldName(
+                              2, 'Technician Name'),
                       flex: 2),
                 if (provider.isPeriodicServiceFieldVisible(4))
                   _buildHeaderCell(
@@ -455,6 +457,11 @@ class _AmcTabWidgetState extends State<AmcTabWidget> {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
+                                if (settingsprovider
+                                    .isLucidPeriodicServiceEnabled) ...[
+                                  _buildHeaderCell('Service Name', flex: 2),
+                                  _buildHeaderCell('Technician Name', flex: 2),
+                                ],
                                 _buildHeaderCell('Date', flex: 2),
                                 _buildHeaderCell('Status', flex: 2),
                                 _buildHeaderCell('Image', flex: 2),
@@ -471,6 +478,24 @@ class _AmcTabWidgetState extends State<AmcTabWidget> {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
+                                  if (settingsprovider
+                                      .isLucidPeriodicServiceEnabled) ...[
+                                    _buildDataCell(
+                                      (interval.serviceName != null &&
+                                              interval.serviceName!.isNotEmpty)
+                                          ? interval.serviceName!
+                                          : '-',
+                                      flex: 2,
+                                    ),
+                                    _buildDataCell(
+                                      (interval.technicianName != null &&
+                                              interval
+                                                  .technicianName!.isNotEmpty)
+                                          ? interval.technicianName!
+                                          : '-',
+                                      flex: 2,
+                                    ),
+                                  ],
                                   _buildDataCell(_formatDate(dateStr), flex: 2),
                                   _buildWidgetCell(
                                     flex: 2,

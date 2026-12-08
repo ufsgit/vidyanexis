@@ -9,7 +9,7 @@ import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/lead_details_provider.dart';
 import 'package:vidyanexis/controller/models/amc_report_model.dart';
-import 'package:vidyanexis/controller/models/maintenance_model.dart';
+import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_button_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
@@ -221,6 +221,7 @@ class _AmcCreationWidgetState extends State<AmcCreationWidget> {
     final dropDownProvider = Provider.of<DropDownProvider>(context);
     final customerDetailsProvider =
         Provider.of<CustomerDetailsProvider>(context);
+    final settingsProvider = Provider.of<SettingsProvider>(context);
 
     return AlertDialog(
       backgroundColor: Colors.white,
@@ -360,9 +361,11 @@ class _AmcCreationWidgetState extends State<AmcCreationWidget> {
                         height: 54,
                         controller:
                             customerDetailsProvider.amcProductNameController,
-                        hintText:
-                            customerDetailsProvider.getPeriodicServiceFieldName(
-                                2, 'Technician Name *'),
+                        hintText: settingsProvider.isLucidPeriodicServiceEnabled
+                            ? 'Product Name *'
+                            : customerDetailsProvider
+                                .getPeriodicServiceFieldName(
+                                    2, 'Technician Name *'),
                         labelText: '',
                       ),
                     ),
@@ -810,16 +813,51 @@ class _AmcCreationWidgetState extends State<AmcCreationWidget> {
                                       color: AppColors.primaryBlue, size: 18),
                                   const SizedBox(width: 8.0),
                                   Expanded(
-                                    child: Text(
-                                      dateString.date
-                                          .toString()
-                                          .toDayMonthYearFormat(),
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.primaryBlue,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          dateString.date
+                                              .toString()
+                                              .toDayMonthYearFormat(),
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.primaryBlue,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        if ((dateString.technicianName
+                                                    ?.isNotEmpty ??
+                                                false) ||
+                                            (dateString.serviceName
+                                                    ?.isNotEmpty ??
+                                                false))
+                                          Padding(
+                                            padding:
+                                                const EdgeInsets.only(top: 2.0),
+                                            child: Text(
+                                              [
+                                                if (dateString.technicianName
+                                                        ?.isNotEmpty ??
+                                                    false)
+                                                  'Technician: ${dateString.technicianName}',
+                                                if (dateString.serviceName
+                                                        ?.isNotEmpty ??
+                                                    false)
+                                                  'Service: ${dateString.serviceName}',
+                                              ].join('  •  '),
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w400,
+                                                color: AppColors.textGrey3,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                   const SizedBox(width: 8.0),
@@ -832,11 +870,49 @@ class _AmcCreationWidgetState extends State<AmcCreationWidget> {
                                   ),
                                   Checkbox(
                                     value: (dateString.completed == 1),
-                                    onChanged: (bool? value) {
-                                      customerDetailsProvider
-                                          .updateMaintenanceCompleted(
-                                              index, value ?? false);
-                                      setState(() {});
+                                    onChanged: (bool? value) async {
+                                      final isChecking = value ?? false;
+                                      final settingsProvider =
+                                          Provider.of<SettingsProvider>(context,
+                                              listen: false);
+
+                                      if (isChecking &&
+                                          settingsProvider
+                                              .isLucidPeriodicServiceEnabled) {
+                                        final result =
+                                            await showDialog<Map<String, String>>(
+                                          barrierDismissible: false,
+                                          context: context,
+                                          builder: (dialogContext) {
+                                            return _CompleteIntervalDialog(
+                                              intervalDate: dateString.date
+                                                  .toString()
+                                                  .toDayMonthYearFormat(),
+                                              initialTechnicianName:
+                                                  dateString.technicianName ??
+                                                      '',
+                                              initialServiceName:
+                                                  dateString.serviceName ?? '',
+                                            );
+                                          },
+                                        );
+                                        if (result != null && mounted) {
+                                          customerDetailsProvider
+                                              .updateMaintenanceCompleted(
+                                            index,
+                                            true,
+                                            technicianName:
+                                                result['technicianName'],
+                                            serviceName: result['serviceName'],
+                                          );
+                                          setState(() {});
+                                        }
+                                      } else {
+                                        customerDetailsProvider
+                                            .updateMaintenanceCompleted(
+                                                index, isChecking);
+                                        setState(() {});
+                                      }
                                     },
                                     activeColor: AppColors.primaryBlue,
                                   ),
@@ -999,6 +1075,141 @@ class _AmcCreationWidgetState extends State<AmcCreationWidget> {
       provider.updateNextServiceDateInList(formattedDate);
       setState(() {}); // refresh the service-periods list UI
     }
+  }
+}
+
+class _CompleteIntervalDialog extends StatefulWidget {
+  final String intervalDate;
+  final String initialTechnicianName;
+  final String initialServiceName;
+
+  const _CompleteIntervalDialog({
+    required this.intervalDate,
+    this.initialTechnicianName = '',
+    this.initialServiceName = '',
+  });
+
+  @override
+  State<_CompleteIntervalDialog> createState() =>
+      _CompleteIntervalDialogState();
+}
+
+class _CompleteIntervalDialogState extends State<_CompleteIntervalDialog> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  late final TextEditingController _technicianController;
+  late final TextEditingController _serviceController;
+
+  @override
+  void initState() {
+    super.initState();
+    _technicianController =
+        TextEditingController(text: widget.initialTechnicianName);
+    _serviceController = TextEditingController(text: widget.initialServiceName);
+  }
+
+  @override
+  void dispose() {
+    _technicianController.dispose();
+    _serviceController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      title: Row(
+        children: [
+          Text(
+            'Service Completion Details',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textBlack,
+            ),
+          ),
+          const Spacer(),
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.close),
+          ),
+        ],
+      ),
+      content: SizedBox(
+        width: AppStyles.isWebScreen(context) ? 420 : double.maxFinite,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.intervalDate.isNotEmpty) ...[
+                Text(
+                  'Date: ${widget.intervalDate}',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.primaryBlue,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              CustomTextField(
+                controller: _technicianController,
+                hintText: 'Technician Name *',
+                labelText: '',
+                height: 54,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter technician name';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                controller: _serviceController,
+                hintText: 'Service Name *',
+                labelText: '',
+                height: 54,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter service name';
+                  }
+                  return null;
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        CustomElevatedButton(
+          buttonText: 'Cancel',
+          onPressed: () => Navigator.pop(context),
+          backgroundColor: AppColors.whiteColor,
+          borderColor: AppColors.appViolet,
+          textColor: AppColors.appViolet,
+        ),
+        CustomElevatedButton(
+          buttonText: 'Save',
+          onPressed: () {
+            if (_formKey.currentState?.validate() ?? false) {
+              Navigator.pop(context, {
+                'technicianName': _technicianController.text.trim(),
+                'serviceName': _serviceController.text.trim(),
+              });
+            }
+          },
+          backgroundColor: AppColors.appViolet,
+          borderColor: AppColors.appViolet,
+          textColor: AppColors.whiteColor,
+        ),
+      ],
+    );
   }
 }
 
