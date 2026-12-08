@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/image_upload_provider.dart';
+import 'package:vidyanexis/presentation/widgets/common/document_preview_dialog.dart';
 import 'package:vidyanexis/presentation/widgets/customer/custom_app_bar_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_widget.dart';
@@ -355,30 +356,54 @@ class _AddDocumentPhoneState extends State<AddDocumentPhone> {
     );
   }
 
-  void _showPickOptions(BuildContext context, ImageUploadProvider provider) {
+  void _showPickOptions(BuildContext rootContext, ImageUploadProvider provider) {
     showModalBottomSheet(
-      context: context,
+      context: rootContext,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => SafeArea(
+      builder: (sheetCtx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             ListTile(
               leading: Icon(Icons.camera_alt, color: AppColors.appViolet),
               title: const Text('Take Photo'),
-              onTap: () {
-                Navigator.pop(context);
-                provider.addPhotoMobile(allowCamera: true);
+              onTap: () async {
+                Navigator.pop(sheetCtx);
+                final beforeCount = provider.fileInfoList.length;
+                await provider.addPhotoMobile(allowCamera: true);
+                if (!rootContext.mounted ||
+                    provider.fileInfoList.length <= beforeCount) {
+                  return;
+                }
+                final newPhotos = provider.fileInfoList.sublist(beforeCount);
+                final confirmed = await showMultiDocumentPreviewDialog(
+                  context: rootContext,
+                  files: newPhotos,
+                  onAddMoreCamera: () async {
+                    final prevCount = provider.fileInfoList.length;
+                    await provider.addPhotoMobile(allowCamera: true);
+                    if (provider.fileInfoList.length > prevCount) {
+                      return provider.fileInfoList.sublist(beforeCount);
+                    }
+                    return null;
+                  },
+                );
+                if (confirmed != true) {
+                  for (int i = provider.fileInfoList.length - 1;
+                      i >= beforeCount;
+                      i--) {
+                    provider.removeFileAt(i);
+                  }
+                }
               },
             ),
             ListTile(
               leading: Icon(Icons.videocam, color: AppColors.appViolet),
               title: const Text('Record Video'),
               onTap: () {
-                Navigator.pop(context);
+                Navigator.pop(sheetCtx);
                 provider.addVideoFromCamera();
               },
             ),
@@ -386,7 +411,7 @@ class _AddDocumentPhoneState extends State<AddDocumentPhone> {
               leading: Icon(Icons.description, color: AppColors.appViolet),
               title: const Text('Upload Document'),
               onTap: () {
-                Navigator.pop(context);
+                Navigator.pop(sheetCtx);
                 provider.addFileMobile();
               },
             ),
