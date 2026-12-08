@@ -1725,7 +1725,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
       _customFieldQuotation.clear();
       final response = await HttpRequest.httpGetRequest(
           endPoint:
-              "${HttpUrls.getCustomFieldQuotation}/$_selectedQuotationType");
+              "${HttpUrls.getCustomFieldQuotation}/$_selectedQuotationType/$customerId");
 
       if (response.statusCode == 200) {
         _isLoadingQuotationCustomFields = false;
@@ -1740,6 +1740,14 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
         if (_savedMasterCustomFields.isNotEmpty) {
           populateCustomFieldsFromMaster(_savedMasterCustomFields);
+        } else {
+          for (final field in _customFieldQuotation) {
+            if (field.customFieldId != null &&
+                (field.datavalue?.isNotEmpty ?? false)) {
+              customFieldQuotationKey.currentState
+                  ?.updateFieldValue(field.customFieldId!, field.datavalue);
+            }
+          }
         }
 
         notifyListeners();
