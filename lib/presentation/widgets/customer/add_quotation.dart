@@ -82,6 +82,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
         settingsProvider.clearTermsFields();
         customerDetailsProvider.clearQuotationDetails();
+        customerDetailsProvider.customerId = widget.customerId;
 
         final initialFutures = <Future>[
           if (settingsProvider.companyDetails.isEmpty)
@@ -199,6 +200,10 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
         await customerDetailsProvider.getCustomFieldsByQuotationId(context);
 
         if (!mounted) return;
+
+        if (settingsProvider.quotationProductName == 1) {
+          customerDetailsProvider.updateAutoProductName();
+        }
 
         await customerDetailsProvider.getQuotationFieldsApi();
 
