@@ -6027,36 +6027,23 @@ class CustomerDetailsProvider extends ChangeNotifier {
   ) async {
     try {
       // ---------------------------------------------
-      // 1. Get custom field values
+      // 1. Get custom field values (only quotation custom fields)
       // ---------------------------------------------
       final quotationCustomFieldsRaw =
           customFieldQuotationKey.currentState?.getFieldValuesAsJson() ?? [];
 
-      final commercialCustomFieldsRaw =
-          customFieldCommercialKey.currentState?.getFieldValuesAsJson() ?? [];
-
-      final allEnteredFields = [
-        ...quotationCustomFieldsRaw,
-        ...commercialCustomFieldsRaw,
-      ];
-
-      final filteredCustomFields = allEnteredFields.where((field) {
+      final filteredCustomFields = quotationCustomFieldsRaw.where((field) {
         final fieldId = int.tryParse(
           field['custom_field_id']?.toString() ?? '',
         );
 
         if (fieldId == null) return false;
 
-        if (_customFieldQuotation.isEmpty && _commercialCustomFields.isEmpty) {
-          return true;
-        }
-
         return _customFieldQuotation.any(
-              (element) => element.customFieldId == fieldId,
-            ) ||
-            _commercialCustomFields.any(
-              (element) => element.customFieldId == fieldId,
-            );
+          (element) =>
+              element.customFieldId == fieldId &&
+              element.isQuotationCustom == 1,
+        );
       }).toList();
 
       log('========== LOAD QUOTATION REQUEST ==========');
