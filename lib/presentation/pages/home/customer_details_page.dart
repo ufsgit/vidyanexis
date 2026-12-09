@@ -3000,1035 +3000,12 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                       .all(
                                                                       16.0),
                                                               children: [
-                                                                // Additional Details
-                                                                Wrap(
-                                                                  spacing: 10,
-                                                                  runSpacing:
-                                                                      10,
-                                                                  crossAxisAlignment:
-                                                                      WrapCrossAlignment
-                                                                          .center,
-                                                                  children: [
-                                                                    if (sideprovider
-                                                                            .name !=
-                                                                        'Lead /')
-                                                                      if (settingsprovider
-                                                                              .menuIsDeleteMap[4] ==
-                                                                          1)
-                                                                        CustomElevatedButton(
-                                                                          radius:
-                                                                              4,
-                                                                          backgroundColor:
-                                                                              AppColors.whiteColor,
-                                                                          borderColor:
-                                                                              AppColors.textRed,
-                                                                          textColor:
-                                                                              AppColors.textRed,
-                                                                          buttonText:
-                                                                              'Remove Registration',
-                                                                          onPressed:
-                                                                              () {
-                                                                            showDialog(
-                                                                              context: context,
-                                                                              builder: (BuildContext context) {
-                                                                                return AlertDialog(
-                                                                                  title: const Text('Remove Registration'),
-                                                                                  content: const Text('Are you sure you want to Remove Registration '),
-                                                                                  actions: <Widget>[
-                                                                                    TextButton(
-                                                                                      child: const Text('Cancel'),
-                                                                                      onPressed: () {
-                                                                                        Navigator.of(context).pop(); // Close the dialog
-                                                                                      },
-                                                                                    ),
-                                                                                    TextButton(
-                                                                                      child: const Text('Remove Registration'),
-                                                                                      onPressed: () {
-                                                                                        customerDetailsProvider.removeRegister(widget.customerId, context);
-                                                                                      },
-                                                                                    ),
-                                                                                  ],
-                                                                                );
-                                                                              },
-                                                                            );
-                                                                          },
-                                                                        ),
-                                                                    if ((settingsprovider.menuIsViewMap[61] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[61] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'KSEB',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'KSEB PDF',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              return await generateKsebPdfBytes(
-                                                                                    customerDetails: customerDetailsProvider.leadDetails!.first,
-                                                                                    context: context,
-                                                                                  ) ??
-                                                                                  Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[63] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[63] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Vendor Agreement',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Vendor Agreement',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              return await generateVendorAgreementPdfBytes(
-                                                                                    customerDetails: customerDetailsProvider.leadDetails!.first,
-                                                                                    context: context,
-                                                                                  ) ??
-                                                                                  Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[62] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[62] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Vendor Feasibility',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Vendor Feasibility',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              return await generateRtsFeasibilityReportPdfBytes(
-                                                                                    customerDetails: customerDetailsProvider.leadDetails!.first,
-                                                                                    context: context,
-                                                                                  ) ??
-                                                                                  Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[101] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[101] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Annexture1',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Annexture1',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfAnnexure1}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfAnnexure1}${widget.customerId}');
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[102] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[102] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Annexture2',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Annexture 2',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfAnnexure2}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfAnnexure2}${widget.customerId}');
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[103] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[103] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Annexture3',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Annexture 3',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfAnnexure3}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfAnnexure3}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[105] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[105] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Net meter Agreement',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Net meter Agreement',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfNetMeterAgreement}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfNetMeterAgreement}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[106] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[106] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'MNRE Agreement',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'MNRE Agreement',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfMnreAgreement}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfMnreAgreement}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[107] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[107] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Loan Agreement',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Loan Agreement',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfLoanAgreement}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfLoanAgreement}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[108] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[108] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Schedule',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Schedule',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfSchedule}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfSchedule}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[109] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[109] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Completion Report',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Completion Report',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfCompletionReport}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfCompletionReport}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[110] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[110] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'KSEB Net Meter',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'KSEB Net Meter',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfKsebNetMeter}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfKsebNetMeter}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[111] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[111] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Vendor Agreement A3s',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Vendor Agreement A3s',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfVendorAgreement}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfVendorAgreement}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[184] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[184] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Rts Vender feasibility',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Rts Vender feasibility',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfVendorFeasibilityReport}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfVendorFeasibilityReport}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[112] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[112] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Warranty',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Warranty',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfWarranty}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfWarranty}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[163] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[163] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Work Completion Report',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Work Completion Report',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfWorkCompletionReport}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfWorkCompletionReport}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[164] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[164] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Checklist',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Checklist',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfChecklist}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfChecklist}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[175] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[175] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Status Image',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Status Image',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.generateStatusImage}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getStatusImageBytes(widget.customerId);
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[185] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[185] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Margin Voucher',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Margin Voucher',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfMarginVoucher}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfMarginVoucher}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[222] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[222] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Vendor Feasibility Report',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Vendor Feasibility Report',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfVendorFeasibilityReport}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfVendorFeasibilityReport}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if (settingsprovider
-                                                                            .menuIsViewMap[224] ==
-                                                                        1)
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.darkGreen,
-                                                                        textColor:
-                                                                            AppColors.darkGreen,
-                                                                        buttonText:
-                                                                            'Download Document',
-                                                                        onPressed:
-                                                                            () {
-                                                                          showDialog(
-                                                                            context:
-                                                                                context,
-                                                                            builder: (context) =>
-                                                                                DocumentCategoryDownloadDialog(
-                                                                              customerId: widget.customerId,
-                                                                            ),
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[210] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[210] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Vendor Feasibility',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Vendor Feasibility',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfVendorFeasibilityReport}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfVendorFeasibilityReport}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[211] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[211] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Work Completion Report 1',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Work Completion Report 1',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfWorkCompletionReportSunfix}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfWorkCompletionReportSunfix}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if ((settingsprovider.menuIsViewMap[212] ==
-                                                                                1 ||
-                                                                            settingsprovider.menuIsViewMapPrint[212] ==
-                                                                                1) &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Checklist 1',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Checklist 1',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfChecklistSunfix}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfChecklistSunfix}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if (settingsprovider.menuIsViewMap[255] ==
-                                                                            1 &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Admax Vendor Feasibility',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Admax Vendor Feasibility',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfadmaxvendorfeasibilityreport}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfadmaxvendorfeasibilityreport}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if (settingsprovider.menuIsViewMap[253] ==
-                                                                            1 &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Admax Onepage Quotation',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Admax Onepage Quotation',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfonepagequotationadmax}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfonepagequotationadmax}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    if (settingsprovider.menuIsViewMap[254] ==
-                                                                            1 &&
-                                                                        sideprovider.name !=
-                                                                            'Lead /')
-                                                                      CustomElevatedButton(
-                                                                        radius:
-                                                                            4,
-                                                                        backgroundColor:
-                                                                            AppColors.whiteColor,
-                                                                        borderColor:
-                                                                            AppColors.bluebutton,
-                                                                        textColor:
-                                                                            AppColors.bluebutton,
-                                                                        buttonText:
-                                                                            'Admax Refund Request',
-                                                                        onPressed:
-                                                                            () async {
-                                                                          PdfActionHelper
-                                                                              .showPdfOptions(
-                                                                            context:
-                                                                                context,
-                                                                            title:
-                                                                                'Admax Refund Request',
-                                                                            pdfUrl:
-                                                                                '${HttpUrls.getPdfrefundrequestadmax}${widget.customerId}',
-                                                                            onGenerate:
-                                                                                () async {
-                                                                              await Loader.showLoader(context);
-                                                                              final bytes = await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfrefundrequestadmax}${widget.customerId}');
-                                                                              Loader.stopLoader(context);
-                                                                              return bytes ?? Uint8List(0);
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                  ],
+                                                                // Document Tabs & Actions
+                                                                _buildRightDocumentActionsSection(
+                                                                  context: context,
+                                                                  settingsprovider: settingsprovider,
+                                                                  sideprovider: sideprovider,
+                                                                  customerDetailsProvider: customerDetailsProvider,
                                                                 ),
                                                                 const SizedBox(
                                                                     height: 20),
@@ -8143,6 +7120,533 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPdfUrlActionButton({
+    required BuildContext context,
+    required CustomerDetailsProvider customerDetailsProvider,
+    required String buttonText,
+    required String urlEndpoint,
+    String? dialogTitle,
+    bool showLoader = true,
+  }) {
+    final fullUrl = '$urlEndpoint${widget.customerId}';
+    return CustomElevatedButton(
+      radius: 4,
+      backgroundColor: AppColors.whiteColor,
+      borderColor: AppColors.bluebutton,
+      textColor: AppColors.bluebutton,
+      buttonText: buttonText,
+      onPressed: () async {
+        PdfActionHelper.showPdfOptions(
+          context: context,
+          title: dialogTitle ?? buttonText,
+          pdfUrl: fullUrl,
+          onGenerate: () async {
+            if (showLoader) await Loader.showLoader(context);
+            final bytes =
+                await customerDetailsProvider.getAnnexurePdfBytes(fullUrl);
+            if (showLoader) Loader.stopLoader(context);
+            return bytes ?? Uint8List(0);
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildRightDocumentActionsSection({
+    required BuildContext context,
+    required SettingsProvider settingsprovider,
+    required SidebarProvider sideprovider,
+    required CustomerDetailsProvider customerDetailsProvider,
+  }) {
+    final bool isNotLead = sideprovider.name != 'Lead /';
+    bool hasMenuPerm(int id) =>
+        isNotLead &&
+        (settingsprovider.menuIsViewMap[id] == 1 ||
+            settingsprovider.menuIsViewMapPrint[id] == 1);
+
+    final List<Widget> topActions = [
+      if (isNotLead && settingsprovider.menuIsDeleteMap[4] == 1)
+        CustomElevatedButton(
+          radius: 4,
+          backgroundColor: AppColors.whiteColor,
+          borderColor: AppColors.textRed,
+          textColor: AppColors.textRed,
+          buttonText: 'Remove Registration',
+          onPressed: () {
+            showDialog(
+              context: context,
+              builder: (BuildContext dialogContext) {
+                return AlertDialog(
+                  title: const Text('Remove Registration'),
+                  content: const Text(
+                      'Are you sure you want to Remove Registration '),
+                  actions: <Widget>[
+                    TextButton(
+                      child: const Text('Cancel'),
+                      onPressed: () {
+                        Navigator.of(dialogContext).pop();
+                      },
+                    ),
+                    TextButton(
+                      child: const Text('Remove Registration'),
+                      onPressed: () {
+                        customerDetailsProvider.removeRegister(
+                            widget.customerId, context);
+                      },
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+      if (settingsprovider.menuIsViewMap[224] == 1)
+        CustomElevatedButton(
+          radius: 4,
+          backgroundColor: AppColors.whiteColor,
+          borderColor: AppColors.darkGreen,
+          textColor: AppColors.darkGreen,
+          buttonText: 'Download Document',
+          onPressed: () {
+            showDialog(
+              context: context,
+              builder: (context) => DocumentCategoryDownloadDialog(
+                customerId: widget.customerId,
+              ),
+            );
+          },
+        ),
+    ];
+
+    final List<Widget> bankDocuments = [
+      if (settingsprovider.menuIsViewMap[255] == 1 && isNotLead)
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Admax Vendor Feasibility',
+          urlEndpoint: HttpUrls.getPdfadmaxvendorfeasibilityreport,
+        ),
+      if (settingsprovider.menuIsViewMap[253] == 1 && isNotLead)
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Admax Onepage Quotation',
+          urlEndpoint: HttpUrls.getPdfonepagequotationadmax,
+        ),
+      if (hasMenuPerm(63))
+        CustomElevatedButton(
+          radius: 4,
+          backgroundColor: AppColors.whiteColor,
+          borderColor: AppColors.bluebutton,
+          textColor: AppColors.bluebutton,
+          buttonText: 'Vendor Agreement',
+          onPressed: () async {
+            PdfActionHelper.showPdfOptions(
+              context: context,
+              title: 'Vendor Agreement',
+              onGenerate: () async {
+                return await generateVendorAgreementPdfBytes(
+                      customerDetails:
+                          customerDetailsProvider.leadDetails!.first,
+                      context: context,
+                    ) ??
+                    Uint8List(0);
+              },
+            );
+          },
+        ),
+      if (hasMenuPerm(105))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Net meter Agreement',
+          urlEndpoint: HttpUrls.getPdfNetMeterAgreement,
+        ),
+      if (hasMenuPerm(106))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'MNRE Agreement',
+          urlEndpoint: HttpUrls.getPdfMnreAgreement,
+        ),
+      if (hasMenuPerm(107))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Loan Agreement',
+          urlEndpoint: HttpUrls.getPdfLoanAgreement,
+        ),
+      if (hasMenuPerm(111))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Vendor Agreement A3s',
+          urlEndpoint: HttpUrls.getPdfVendorAgreement,
+        ),
+      if (hasMenuPerm(62))
+        CustomElevatedButton(
+          radius: 4,
+          backgroundColor: AppColors.whiteColor,
+          borderColor: AppColors.bluebutton,
+          textColor: AppColors.bluebutton,
+          buttonText: 'Vendor Feasibility',
+          onPressed: () async {
+            PdfActionHelper.showPdfOptions(
+              context: context,
+              title: 'Vendor Feasibility',
+              onGenerate: () async {
+                return await generateRtsFeasibilityReportPdfBytes(
+                      customerDetails:
+                          customerDetailsProvider.leadDetails!.first,
+                      context: context,
+                    ) ??
+                    Uint8List(0);
+              },
+            );
+          },
+        ),
+      if (hasMenuPerm(184))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Rts Vender feasibility',
+          urlEndpoint: HttpUrls.getPdfVendorFeasibilityReport,
+        ),
+      if (hasMenuPerm(222))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Vendor Feasibility Report',
+          urlEndpoint: HttpUrls.getPdfVendorFeasibilityReport,
+        ),
+      if (hasMenuPerm(210))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Vendor Feasibility',
+          urlEndpoint: HttpUrls.getPdfVendorFeasibilityReport,
+        ),
+    ];
+
+    final List<Widget> annexure1Documents = [
+      if (hasMenuPerm(101))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Annexture1',
+          urlEndpoint: HttpUrls.getPdfAnnexure1,
+          showLoader: false,
+        ),
+    ];
+
+    final List<Widget> ksebDocuments = [
+      if (hasMenuPerm(102))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Annexture2',
+          dialogTitle: 'Annexture 2',
+          urlEndpoint: HttpUrls.getPdfAnnexure2,
+          showLoader: false,
+        ),
+      if (hasMenuPerm(103))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Annexture3',
+          dialogTitle: 'Annexture 3',
+          urlEndpoint: HttpUrls.getPdfAnnexure3,
+        ),
+      if (hasMenuPerm(110))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'KSEB Net Meter',
+          urlEndpoint: HttpUrls.getPdfKsebNetMeter,
+        ),
+      if (hasMenuPerm(163))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Work Completion Report',
+          urlEndpoint: HttpUrls.getPdfWorkCompletionReport,
+        ),
+      if (hasMenuPerm(211))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Work Completion Report 1',
+          urlEndpoint: HttpUrls.getPdfWorkCompletionReportSunfix,
+        ),
+      if (hasMenuPerm(164))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Checklist',
+          urlEndpoint: HttpUrls.getPdfChecklist,
+        ),
+      if (hasMenuPerm(212))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Checklist 1',
+          urlEndpoint: HttpUrls.getPdfChecklistSunfix,
+        ),
+      if (settingsprovider.menuIsViewMap[254] == 1 && isNotLead)
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Admax Refund Request',
+          urlEndpoint: HttpUrls.getPdfrefundrequestadmax,
+        ),
+      if (hasMenuPerm(61))
+        CustomElevatedButton(
+          radius: 4,
+          backgroundColor: AppColors.whiteColor,
+          borderColor: AppColors.bluebutton,
+          textColor: AppColors.bluebutton,
+          buttonText: 'KSEB',
+          onPressed: () async {
+            PdfActionHelper.showPdfOptions(
+              context: context,
+              title: 'KSEB PDF',
+              onGenerate: () async {
+                return await generateKsebPdfBytes(
+                      customerDetails:
+                          customerDetailsProvider.leadDetails!.first,
+                      context: context,
+                    ) ??
+                    Uint8List(0);
+              },
+            );
+          },
+        ),
+      if (hasMenuPerm(108))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Schedule',
+          urlEndpoint: HttpUrls.getPdfSchedule,
+        ),
+      if (hasMenuPerm(109))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Completion Report',
+          urlEndpoint: HttpUrls.getPdfCompletionReport,
+        ),
+      if (hasMenuPerm(112))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Warranty',
+          urlEndpoint: HttpUrls.getPdfWarranty,
+        ),
+      if (hasMenuPerm(175))
+        CustomElevatedButton(
+          radius: 4,
+          backgroundColor: AppColors.whiteColor,
+          borderColor: AppColors.bluebutton,
+          textColor: AppColors.bluebutton,
+          buttonText: 'Status Image',
+          onPressed: () async {
+            PdfActionHelper.showPdfOptions(
+              context: context,
+              title: 'Status Image',
+              pdfUrl: '${HttpUrls.generateStatusImage}${widget.customerId}',
+              onGenerate: () async {
+                await Loader.showLoader(context);
+                final bytes = await customerDetailsProvider
+                    .getStatusImageBytes(widget.customerId);
+                Loader.stopLoader(context);
+                return bytes ?? Uint8List(0);
+              },
+            );
+          },
+        ),
+      if (hasMenuPerm(185))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Margin Voucher',
+          urlEndpoint: HttpUrls.getPdfMarginVoucher,
+        ),
+    ];
+
+    final List<_DocumentTabItem> tabs = [
+      if (bankDocuments.isNotEmpty)
+        _DocumentTabItem(title: 'Bank Documents', children: bankDocuments),
+      if (annexure1Documents.isNotEmpty)
+        _DocumentTabItem(title: 'Annexure 1', children: annexure1Documents),
+      if (ksebDocuments.isNotEmpty)
+        _DocumentTabItem(title: 'KSEB Documents', children: ksebDocuments),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (topActions.isNotEmpty) ...[
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: topActions,
+          ),
+          if (tabs.isNotEmpty) const SizedBox(height: 12),
+        ],
+        if (tabs.isNotEmpty) _DocumentTabsCard(tabs: tabs),
+      ],
+    );
+  }
+}
+
+class _DocumentTabItem {
+  final String title;
+  final List<Widget> children;
+
+  const _DocumentTabItem({required this.title, required this.children});
+}
+
+class _DocumentTabsCard extends StatefulWidget {
+  final List<_DocumentTabItem> tabs;
+
+  const _DocumentTabsCard({required this.tabs});
+
+  @override
+  State<_DocumentTabsCard> createState() => _DocumentTabsCardState();
+}
+
+class _DocumentTabsCardState extends State<_DocumentTabsCard> {
+  int _selectedIndex = 0;
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final safeIndex = _selectedIndex.clamp(0, widget.tabs.length - 1);
+    final activeTab = widget.tabs[safeIndex];
+    final double screenWidth = MediaQuery.sizeOf(context).width;
+    final int columns = screenWidth >= 1550
+        ? 3
+        : screenWidth >= 1150
+            ? 2
+            : 1;
+    final double spacing = screenWidth >= 1200 ? 10.0 : 8.0;
+    final double contentPadding = screenWidth >= 1200 ? 12.0 : 8.0;
+    final double tabHorizontalPadding = screenWidth >= 1200 ? 16.0 : 12.0;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: _isExpanded
+                  ? const BorderRadius.only(
+                      topLeft: Radius.circular(8),
+                      topRight: Radius.circular(8),
+                    )
+                  : BorderRadius.circular(8),
+              border: _isExpanded
+                  ? Border(
+                      bottom: BorderSide(color: Colors.grey.shade300),
+                    )
+                  : null,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List.generate(widget.tabs.length, (index) {
+                  final isSelected = _isExpanded && index == safeIndex;
+                  return InkWell(
+                    onTap: () => setState(() {
+                      if (_isExpanded && _selectedIndex == index) {
+                        _isExpanded = false;
+                      } else {
+                        _selectedIndex = index;
+                        _isExpanded = true;
+                      }
+                    }),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: tabHorizontalPadding, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border(
+                          bottom: BorderSide(
+                            color: isSelected
+                                ? AppColors.bluebutton
+                                : Colors.transparent,
+                            width: 2.5,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.tabs[index].title,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: screenWidth >= 1200 ? 13 : 12,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: AppColors.textBlack,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            isSelected
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            color: AppColors.textBlack,
+                            size: 18,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ),
+          if (_isExpanded)
+            Padding(
+              padding: EdgeInsets.all(contentPadding),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final double boxWidth =
+                      (constraints.maxWidth - (spacing * (columns - 1))) /
+                          columns;
+                  return Wrap(
+                    spacing: spacing,
+                    runSpacing: spacing,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: activeTab.children
+                        .map((child) => ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minWidth: boxWidth,
+                                maxWidth: constraints.maxWidth,
+                              ),
+                              child: child,
+                            ))
+                        .toList(),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
