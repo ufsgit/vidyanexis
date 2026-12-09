@@ -30,29 +30,36 @@ class AddItemWidget extends StatefulWidget {
 class _AddItemWidgetState extends State<AddItemWidget> {
   String? validateInputs(
       BuildContext context, ExpenseProvider expenseProvider) {
-    if (expenseProvider.itemNameController.text.trim().isEmpty) {
-      return 'Please enter Item name';
+    if (expenseProvider.isItemFieldVisible(1) &&
+        expenseProvider.itemNameController.text.trim().isEmpty) {
+      return 'Please enter ${expenseProvider.getItemFieldName(1, 'Item name')}';
     }
-    if (expenseProvider.itemCategoryController.text.trim().isEmpty) {
-      return 'Please select Category';
+    if (expenseProvider.isItemFieldVisible(3) &&
+        expenseProvider.itemCategoryController.text.trim().isEmpty) {
+      return 'Please select ${expenseProvider.getItemFieldName(3, 'Category')}';
     }
-    if (expenseProvider.itemUnitController.text.trim().isEmpty) {
-      return 'Please select Unit';
+    if (expenseProvider.isItemFieldVisible(4) &&
+        expenseProvider.itemUnitController.text.trim().isEmpty) {
+      return 'Please select ${expenseProvider.getItemFieldName(4, 'Unit')}';
     }
     // if (expenseProvider.itemUnitPriceController.text.trim().isEmpty) {
     //   return 'Please enter Unit Price';
     // }
-    if (expenseProvider.cgstController.text.trim().isEmpty) {
-      return 'Please enter CGST %';
+    if (expenseProvider.isItemFieldVisible(10) &&
+        expenseProvider.cgstController.text.trim().isEmpty) {
+      return 'Please enter ${expenseProvider.getItemFieldName(10, 'CGST %')}';
     }
-    if (expenseProvider.sgstController.text.trim().isEmpty) {
-      return 'Please enter SGST %';
+    if (expenseProvider.isItemFieldVisible(11) &&
+        expenseProvider.sgstController.text.trim().isEmpty) {
+      return 'Please enter ${expenseProvider.getItemFieldName(11, 'SGST %')}';
     }
-    if (expenseProvider.igstController.text.trim().isEmpty) {
-      return 'Please enter IGST %';
+    if (expenseProvider.isItemFieldVisible(12) &&
+        expenseProvider.igstController.text.trim().isEmpty) {
+      return 'Please enter ${expenseProvider.getItemFieldName(12, 'IGST %')}';
     }
-    if (expenseProvider.gstController.text.trim().isEmpty) {
-      return 'Please enter GST %';
+    if (expenseProvider.isItemFieldVisible(13) &&
+        expenseProvider.gstController.text.trim().isEmpty) {
+      return 'Please enter ${expenseProvider.getItemFieldName(13, 'GST %')}';
     }
     return null;
   }
@@ -107,6 +114,7 @@ class _AddItemWidgetState extends State<AddItemWidget> {
           Provider.of<ExpenseProvider>(context, listen: false);
       final settingsProvider =
           Provider.of<SettingsProvider>(context, listen: false);
+      expenseProvider.getItemFieldsApi();
       expenseProvider.clearItemAdd();
       expenseProvider.togglePrimaryCheckbox(false);
 
@@ -188,243 +196,293 @@ class _AddItemWidgetState extends State<AddItemWidget> {
                     children: [
                       _buildSectionTitle('Basic Information'),
                       const SizedBox(height: 16),
-                      CustomTextField(
-                        readOnly: false,
-                        height: 56,
-                        controller: expenseProvider.itemNameController,
-                        hintText: 'Item Name*',
-                        labelText: '',
-                      ),
-                      const SizedBox(height: 16),
-                      CustomTextField(
-                        readOnly: false,
-                        height: 56,
-                        controller: expenseProvider.itemDescriptionController,
-                        hintText: 'Description',
-                        labelText: '',
-                      ),
-                      const SizedBox(height: 16),
+                      if (expenseProvider.isItemFieldVisible(1))
+                        CustomTextField(
+                          readOnly: false,
+                          height: 56,
+                          controller: expenseProvider.itemNameController,
+                          hintText: expenseProvider.getItemFieldName(1, 'Item Name*'),
+                          labelText: '',
+                        ),
+                      if (expenseProvider.isItemFieldVisible(1))
+                        const SizedBox(height: 16),
+                      if (expenseProvider.isItemFieldVisible(2))
+                        CustomTextField(
+                          readOnly: false,
+                          height: 56,
+                          controller: expenseProvider.itemDescriptionController,
+                          hintText: expenseProvider.getItemFieldName(2, 'Description'),
+                          labelText: '',
+                        ),
+                      if (expenseProvider.isItemFieldVisible(2))
+                        const SizedBox(height: 16),
                       Row(
                         children: [
-                          Expanded(
-                            child: CommonDropdown<int>(
-                              hintText: 'Category*',
-                              selectedValue: widget.isEdit
-                                  ? expenseProvider.selectedItemCategory
-                                  : null,
-                              items: provider.searchCategory
-                                  .map((status) => DropdownItem<int>(
-                                        id: status.categoryId,
-                                        name: status.categoryName ?? '',
-                                      ))
-                                  .toList(),
-                              controller:
-                                  expenseProvider.itemCategoryController,
-                              onItemSelected: (selectedId) {
-                                expenseProvider.setItemCategory(selectedId);
-                              },
+                          if (expenseProvider.isItemFieldVisible(3))
+                            Expanded(
+                              child: CommonDropdown<int>(
+                                hintText: expenseProvider.getItemFieldName(3, 'Category*'),
+                                selectedValue: widget.isEdit
+                                    ? expenseProvider.selectedItemCategory
+                                    : null,
+                                items: provider.searchCategory
+                                    .map((status) => DropdownItem<int>(
+                                          id: status.categoryId,
+                                          name: status.categoryName ?? '',
+                                        ))
+                                    .toList(),
+                                controller:
+                                    expenseProvider.itemCategoryController,
+                                onItemSelected: (selectedId) {
+                                  expenseProvider.setItemCategory(selectedId);
+                                },
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: CommonDropdown<int>(
-                              hintText: 'Unit*',
-                              selectedValue: widget.isEdit
-                                  ? expenseProvider.selectedItemUnit
-                                  : null,
-                              items: provider.searchUnit
-                                  .map((status) => DropdownItem<int>(
-                                        id: status.unitId,
-                                        name: status.unitName ?? '',
-                                      ))
-                                  .toList(),
-                              controller: expenseProvider.itemUnitController,
-                              onItemSelected: (selectedId) {
-                                expenseProvider.setItemUnit(selectedId);
-                              },
+                          if (expenseProvider.isItemFieldVisible(3) &&
+                              (expenseProvider.isItemFieldVisible(4) ||
+                                  expenseProvider.isItemFieldVisible(5)))
+                            const SizedBox(width: 12),
+                          if (expenseProvider.isItemFieldVisible(4))
+                            Expanded(
+                              child: CommonDropdown<int>(
+                                hintText: expenseProvider.getItemFieldName(4, 'Unit*'),
+                                selectedValue: widget.isEdit
+                                    ? expenseProvider.selectedItemUnit
+                                    : null,
+                                items: provider.searchUnit
+                                    .map((status) => DropdownItem<int>(
+                                          id: status.unitId,
+                                          name: status.unitName ?? '',
+                                        ))
+                                    .toList(),
+                                controller: expenseProvider.itemUnitController,
+                                onItemSelected: (selectedId) {
+                                  expenseProvider.setItemUnit(selectedId);
+                                },
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: CommonDropdown<int>(
-                              hintText: 'Is Active',
-                              selectedValue: expenseProvider.selectedIsActive,
-                              items: expenseProvider.activeStatusList,
-                              controller: expenseProvider.isActiveController,
-                              onItemSelected: (selectedId) {
-                                expenseProvider.selectedIsActive = selectedId;
-                              },
+                          if (expenseProvider.isItemFieldVisible(4) &&
+                              expenseProvider.isItemFieldVisible(5))
+                            const SizedBox(width: 12),
+                          if (expenseProvider.isItemFieldVisible(5))
+                            Expanded(
+                              child: CommonDropdown<int>(
+                                hintText: expenseProvider.getItemFieldName(5, 'Is Active'),
+                                selectedValue: expenseProvider.selectedIsActive,
+                                items: expenseProvider.activeStatusList,
+                                controller: expenseProvider.isActiveController,
+                                onItemSelected: (selectedId) {
+                                  expenseProvider.selectedIsActive = selectedId;
+                                },
+                              ),
                             ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          Expanded(
-                            child: CustomTextField(
-                              readOnly: false,
-                              height: 56,
-                              controller:
-                                  expenseProvider.itemUnitPriceController,
-                              hintText: 'Unit Price*',
-                              labelText: '',
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d{0,2}')),
-                              ],
+                          if (expenseProvider.isItemFieldVisible(6))
+                            Expanded(
+                              child: CustomTextField(
+                                readOnly: false,
+                                height: 56,
+                                controller:
+                                    expenseProvider.itemUnitPriceController,
+                                hintText: expenseProvider.getItemFieldName(6, 'Unit Price*'),
+                                labelText: '',
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}')),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: CustomTextField(
-                              readOnly: false,
-                              height: 56,
-                              controller: expenseProvider.itemHSNController,
-                              hintText: 'Make',
-                              labelText: '',
+                          if (expenseProvider.isItemFieldVisible(6) &&
+                              (expenseProvider.isItemFieldVisible(7) ||
+                                  expenseProvider.isItemFieldVisible(8)))
+                            const SizedBox(width: 12),
+                          if (expenseProvider.isItemFieldVisible(7))
+                            Expanded(
+                              child: CustomTextField(
+                                readOnly: false,
+                                height: 56,
+                                controller: expenseProvider.itemHSNController,
+                                hintText: expenseProvider.getItemFieldName(7, 'Make'),
+                                labelText: '',
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: CustomTextField(
-                              readOnly: false,
-                              height: 56,
-                              controller: expenseProvider.itemTotalController,
-                              hintText: 'Total Quantity',
-                              labelText: '',
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d{0,2}')),
-                              ],
+                          if (expenseProvider.isItemFieldVisible(7) &&
+                              expenseProvider.isItemFieldVisible(8))
+                            const SizedBox(width: 12),
+                          if (expenseProvider.isItemFieldVisible(8))
+                            Expanded(
+                              child: CustomTextField(
+                                readOnly: false,
+                                height: 56,
+                                controller: expenseProvider.itemTotalController,
+                                hintText: expenseProvider.getItemFieldName(8, 'Total Quantity'),
+                                labelText: '',
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}')),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 32),
-                      _buildSectionTitle('Tax Information'),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: CustomTextField(
-                              readOnly: false,
-                              height: 56,
-                              controller: expenseProvider.cgstController,
-                              hintText: 'CGST %*',
-                              labelText: '',
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d{0,2}')),
-                              ],
-                              onChanged: (p0) {
-                                double gst = (double.tryParse(expenseProvider
-                                            .cgstController.text) ??
-                                        0.0) +
-                                    (double.tryParse(expenseProvider
-                                            .sgstController.text) ??
-                                        0.0);
-                                expenseProvider.igstController.text =
-                                    gst.toString();
-                                expenseProvider.gstController.text =
-                                    gst.toString();
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: CustomTextField(
-                              readOnly: false,
-                              height: 56,
-                              controller: expenseProvider.sgstController,
-                              hintText: 'SGST %*',
-                              labelText: '',
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d{0,2}')),
-                              ],
-                              onChanged: (p0) {
-                                double gst = (double.tryParse(expenseProvider
-                                            .cgstController.text) ??
-                                        0.0) +
-                                    (double.tryParse(expenseProvider
-                                            .sgstController.text) ??
-                                        0.0);
-                                expenseProvider.igstController.text =
-                                    gst.toString();
-                                expenseProvider.gstController.text =
-                                    gst.toString();
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: CustomTextField(
-                              readOnly: true,
-                              height: 56,
-                              controller: expenseProvider.igstController,
-                              hintText: 'IGST %*',
-                              labelText: '',
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d{0,2}')),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: CustomTextField(
-                              readOnly: true,
-                              height: 56,
-                              controller: expenseProvider.gstController,
-                              hintText: 'GST %*',
-                              labelText: '',
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d{0,2}')),
-                              ],
-                            ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 32),
-                      _buildSectionTitle('Price Range'),
+                      if (expenseProvider.isItemFieldVisible(9) ||
+                          expenseProvider.isItemFieldVisible(10) ||
+                          expenseProvider.isItemFieldVisible(11) ||
+                          expenseProvider.isItemFieldVisible(12) ||
+                          expenseProvider.isItemFieldVisible(13))
+                        _buildSectionTitle(
+                            expenseProvider.getItemFieldName(9, 'Tax Information')),
+                      if (expenseProvider.isItemFieldVisible(9) ||
+                          expenseProvider.isItemFieldVisible(10) ||
+                          expenseProvider.isItemFieldVisible(11) ||
+                          expenseProvider.isItemFieldVisible(12) ||
+                          expenseProvider.isItemFieldVisible(13))
+                        const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          if (expenseProvider.isItemFieldVisible(10))
+                            Expanded(
+                              child: CustomTextField(
+                                readOnly: false,
+                                height: 56,
+                                controller: expenseProvider.cgstController,
+                                hintText: expenseProvider.getItemFieldName(10, 'CGST %*'),
+                                labelText: '',
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}')),
+                                ],
+                                onChanged: (p0) {
+                                  double gst = (double.tryParse(expenseProvider
+                                              .cgstController.text) ??
+                                          0.0) +
+                                      (double.tryParse(expenseProvider
+                                              .sgstController.text) ??
+                                          0.0);
+                                  expenseProvider.igstController.text =
+                                      gst.toString();
+                                  expenseProvider.gstController.text =
+                                      gst.toString();
+                                },
+                              ),
+                            ),
+                          if (expenseProvider.isItemFieldVisible(10) &&
+                              expenseProvider.isItemFieldVisible(11))
+                            const SizedBox(width: 12),
+                          if (expenseProvider.isItemFieldVisible(11))
+                            Expanded(
+                              child: CustomTextField(
+                                readOnly: false,
+                                height: 56,
+                                controller: expenseProvider.sgstController,
+                                hintText: expenseProvider.getItemFieldName(11, 'SGST %*'),
+                                labelText: '',
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}')),
+                                ],
+                                onChanged: (p0) {
+                                  double gst = (double.tryParse(expenseProvider
+                                              .cgstController.text) ??
+                                          0.0) +
+                                      (double.tryParse(expenseProvider
+                                              .sgstController.text) ??
+                                          0.0);
+                                  expenseProvider.igstController.text =
+                                      gst.toString();
+                                  expenseProvider.gstController.text =
+                                      gst.toString();
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          Expanded(
-                            child: CustomTextField(
-                              readOnly: false,
-                              height: 56,
-                              controller:
-                                  expenseProvider.priceRangeFromController,
-                              hintText: 'From Price',
-                              labelText: '',
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d{0,2}')),
-                              ],
+                          if (expenseProvider.isItemFieldVisible(12))
+                            Expanded(
+                              child: CustomTextField(
+                                readOnly: true,
+                                height: 56,
+                                controller: expenseProvider.igstController,
+                                hintText: expenseProvider.getItemFieldName(12, 'IGST %*'),
+                                labelText: '',
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}')),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: CustomTextField(
-                              readOnly: false,
-                              height: 56,
-                              controller:
-                                  expenseProvider.priceRangeToController,
-                              hintText: 'To Price',
-                              labelText: '',
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d{0,2}')),
-                              ],
+                          if (expenseProvider.isItemFieldVisible(12) &&
+                              expenseProvider.isItemFieldVisible(13))
+                            const SizedBox(width: 12),
+                          if (expenseProvider.isItemFieldVisible(13))
+                            Expanded(
+                              child: CustomTextField(
+                                readOnly: true,
+                                height: 56,
+                                controller: expenseProvider.gstController,
+                                hintText: expenseProvider.getItemFieldName(13, 'GST %*'),
+                                labelText: '',
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}')),
+                                ],
+                              ),
                             ),
-                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 32),
+                      if (expenseProvider.isItemFieldVisible(14) ||
+                          expenseProvider.isItemFieldVisible(15) ||
+                          expenseProvider.isItemFieldVisible(16))
+                        _buildSectionTitle(
+                            expenseProvider.getItemFieldName(14, 'Price Range')),
+                      if (expenseProvider.isItemFieldVisible(14) ||
+                          expenseProvider.isItemFieldVisible(15) ||
+                          expenseProvider.isItemFieldVisible(16))
+                        const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          if (expenseProvider.isItemFieldVisible(15))
+                            Expanded(
+                              child: CustomTextField(
+                                readOnly: false,
+                                height: 56,
+                                controller:
+                                    expenseProvider.priceRangeFromController,
+                                hintText: expenseProvider.getItemFieldName(15, 'From Price'),
+                                labelText: '',
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}')),
+                                ],
+                              ),
+                            ),
+                          if (expenseProvider.isItemFieldVisible(15) &&
+                              expenseProvider.isItemFieldVisible(16))
+                            const SizedBox(width: 12),
+                          if (expenseProvider.isItemFieldVisible(16))
+                            Expanded(
+                              child: CustomTextField(
+                                readOnly: false,
+                                height: 56,
+                                controller:
+                                    expenseProvider.priceRangeToController,
+                                hintText: expenseProvider.getItemFieldName(16, 'To Price'),
+                                labelText: '',
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}')),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -444,38 +502,39 @@ class _AddItemWidgetState extends State<AddItemWidget> {
                       //     expenseProvider.togglePrimaryCheckbox(p0 ?? false);
                       //   },
                       // ),
-                      CommonDropdown(
-                        hintText: "Select Item Type",
-                        items: expenseProvider.itemTypeDropdownList
-                            .map((status) {
-                              Color? textColor;
-                              final lowerName = status.itemTypeName.toLowerCase();
-                              if (lowerName.contains('primary')) {
-                                textColor = Colors.red;
-                              } else if (lowerName.contains('secondary')) {
-                                textColor = Colors.green;
-                              } else if (lowerName.contains('individual')) {
-                                textColor = Colors.blue;
-                              }
-                              return DropdownItem<int>(
-                                id: status.itemTypeId,
-                                name: status.itemTypeName,
-                                textColor: textColor,
-                              );
-                            })
-                            .toList(),
-                        controller: expenseProvider.itemTypeController,
-                        onItemSelected: (selectedItem) {
-                          final selectedData =
-                              expenseProvider.itemTypeDropdownList.firstWhere(
-                                  (item) => item.itemTypeId == selectedItem);
-                          expenseProvider.selectedItemTypeId =
-                              selectedData.itemTypeId;
-                          expenseProvider.searchItemDropdownList(
-                              context: context, itemTypeId: selectedItem);
-                        },
-                        selectedValue: expenseProvider.selectedItemTypeId,
-                      ),
+                      if (expenseProvider.isItemFieldVisible(17))
+                        CommonDropdown(
+                          hintText: expenseProvider.getItemFieldName(17, "Select Item Type"),
+                          items: expenseProvider.itemTypeDropdownList
+                              .map((status) {
+                                Color? textColor;
+                                final lowerName = status.itemTypeName.toLowerCase();
+                                if (lowerName.contains('primary')) {
+                                  textColor = Colors.red;
+                                } else if (lowerName.contains('secondary')) {
+                                  textColor = Colors.green;
+                                } else if (lowerName.contains('individual')) {
+                                  textColor = Colors.blue;
+                                }
+                                return DropdownItem<int>(
+                                  id: status.itemTypeId,
+                                  name: status.itemTypeName,
+                                  textColor: textColor,
+                                );
+                              })
+                              .toList(),
+                          controller: expenseProvider.itemTypeController,
+                          onItemSelected: (selectedItem) {
+                            final selectedData =
+                                expenseProvider.itemTypeDropdownList.firstWhere(
+                                    (item) => item.itemTypeId == selectedItem);
+                            expenseProvider.selectedItemTypeId =
+                                selectedData.itemTypeId;
+                            expenseProvider.searchItemDropdownList(
+                                context: context, itemTypeId: selectedItem);
+                          },
+                          selectedValue: expenseProvider.selectedItemTypeId,
+                        ),
                       //show only for primary and secondary
                       if (expenseProvider.selectedItemTypeId != 0 &&
                           expenseProvider.selectedItemTypeId != 3) ...[
