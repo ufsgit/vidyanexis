@@ -322,8 +322,24 @@ class AttendanceReportProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getLocation(
+  String _locationError = '';
+  String get locationError => _locationError;
+
+  bool _isLocationPermanentlyDenied = false;
+  bool get isLocationPermanentlyDenied => _isLocationPermanentlyDenied;
+
+  bool _isLocationServiceDisabled = false;
+  bool get isLocationServiceDisabled => _isLocationServiceDisabled;
+
+  Future<bool> getLocation(
       {required BuildContext context, bool showLoading = true}) async {
+    _locationError = '';
+    _isLocationPermanentlyDenied = false;
+    _isLocationServiceDisabled = false;
+    latitude = '';
+    longitude = '';
+    location = '';
+
     if (showLoading) {
       Loader.showLoader(context);
     }
@@ -331,37 +347,34 @@ class AttendanceReportProvider extends ChangeNotifier {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        if (showLoading) {
-          Loader.stopLoader(context);
-        }
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Location services are disabled.')),
-        );
-        return;
+        _isLocationServiceDisabled = true;
+        _locationError =
+            'Location services are disabled. Please enable GPS/Location to check in or check out.';
+        return false;
       }
 
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          if (showLoading) {
-            Loader.stopLoader(context);
-          }
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location permission denied')),
-          );
-          return;
+          _locationError =
+              'Location permission is required to check in or check out. Please allow location access and try again.';
+          return false;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        if (showLoading) {
-          Loader.stopLoader(context);
-        }
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Location permissions are permanently denied.')),
-        );
-        return;
+        _isLocationPermanentlyDenied = true;
+        _locationError =
+            'Location permission is permanently denied. Please enable location permission in settings to check in or check out.';
+        return false;
+      }
+
+      if (permission != LocationPermission.always &&
+          permission != LocationPermission.whileInUse) {
+        _locationError =
+            'Location permission is required to check in or check out. Please allow location access in your browser/app settings.';
+        return false;
       }
 
       // High precision settings
@@ -378,35 +391,28 @@ class AttendanceReportProvider extends ChangeNotifier {
         );
       }
 
-      Position position;
+      Position? position;
       try {
         position = await Geolocator.getCurrentPosition(
           locationSettings: locationSettings,
-        ).timeout(kIsWeb ? const Duration(seconds: 4) : const Duration(seconds: 15));
+        ).timeout(
+            kIsWeb ? const Duration(seconds: 8) : const Duration(seconds: 15));
       } catch (e) {
         log('Timeout or error getting current position: $e');
-        
-        Position fallbackPosition = Position(
-            longitude: 0,
-            latitude: 0,
-            timestamp: DateTime.now(),
-            accuracy: 0,
-            altitude: 0,
-            heading: 0,
-            speed: 0,
-            speedAccuracy: 0,
-            altitudeAccuracy: 0,
-            headingAccuracy: 0);
-
-        if (kIsWeb) {
-          position = fallbackPosition;
-        } else {
+        if (!kIsWeb) {
           try {
-            position = await Geolocator.getLastKnownPosition() ?? fallbackPosition;
+            position = await Geolocator.getLastKnownPosition();
           } catch (_) {
-            position = fallbackPosition;
+            position = null;
           }
         }
+      }
+
+      if (position == null ||
+          (position.latitude == 0.0 && position.longitude == 0.0)) {
+        _locationError =
+            'Unable to fetch your current location. Please check your GPS/location permission and try again.';
+        return false;
       }
 
       double latVal = position.latitude;
@@ -414,17 +420,17 @@ class AttendanceReportProvider extends ChangeNotifier {
 
       latitude = latVal.toString();
       longitude = lonVal.toString();
-      
-      if (latVal != 0.0 && lonVal != 0.0) {
-        String addr = await getAddressFromCoordinates(latVal, lonVal);
-        location = addr.isNotEmpty ? addr : "Lat: $latitude, Long: $longitude";
-      } else {
-        location = "Lat: $latitude, Long: $longitude";
-      }
-      
+
+      String addr = await getAddressFromCoordinates(latVal, lonVal);
+      location = addr.isNotEmpty ? addr : "Lat: $latitude, Long: $longitude";
+
       print('Captured Location: $location, Lat: $latitude, Long: $longitude');
+      return true;
     } catch (e) {
       print('Exception in getLocation: $e');
+      _locationError =
+          'Unable to fetch your current location. Please allow location access and try again.';
+      return false;
     } finally {
       if (showLoading) {
         Loader.stopLoader(context);
