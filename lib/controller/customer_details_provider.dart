@@ -2713,15 +2713,15 @@ class CustomerDetailsProvider extends ChangeNotifier {
     // GST should be calculated on the total price (unitPrice * quantity)
     double gst = 0.0;
     if (isQuotationFieldVisible(6)) {
-      if (_isVastaFirstItemCalculation()) {
-        final partAt5 = baseAmount * 0.70;
-        final partAt18 = baseAmount * 0.30;
-        gst = (partAt5 * 5 / 100) + (partAt18 * 18 / 100);
-        itemGstPercentController.text =
-            _vastaFirstItemBlendedGstPercent.toStringAsFixed(2);
-      } else {
+      // if (_isVastaFirstItemCalculation()) {
+      //   final partAt5 = baseAmount * 0.70;
+      //   final partAt18 = baseAmount * 0.30;
+      //   gst = (partAt5 * 5 / 100) + (partAt18 * 18 / 100);
+      //   itemGstPercentController.text =
+      //       _vastaFirstItemBlendedGstPercent.toStringAsFixed(2);
+      // } else {
         gst = (baseAmount * gstPercent) / 100;
-      }
+      // } // hide for now
     }
     itemGstController.text = gst.toStringAsFixed(2);
     final total = baseAmount + gst + otherTax;

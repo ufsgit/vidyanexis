@@ -140,10 +140,11 @@ class _QuotationItemCardState extends State<QuotationItemCard> {
             if (provider.isQuotationFieldVisible(9)) 
             _buildDetailRow('Total', '₹${widget.item.Amount.toStringAsFixed(2)}'),
             // UI-only Vasta split (first item only) – not saved to API
-            if (showVastaSplit) ...[
-              const SizedBox(height: 12),
-              _buildVastaSplit(widget.item),
-            ],
+            // if (showVastaSplit) ...[
+            //   const SizedBox(height: 12),
+            //   _buildVastaSplit(widget.item),
+            // ],
+            // hide for now
           ],
         ),
       ),
