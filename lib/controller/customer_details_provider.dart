@@ -2692,21 +2692,39 @@ class CustomerDetailsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const double _vastaFirstItemBlendedGstPercent = 8.9;
+
+  bool _isVastaFirstItemCalculation({int? editIndex}) {
+    final settingsProvider = SettingsProvider();
+    if (settingsProvider.newBillOfMaterialsVasta != 1) return false;
+    if (editIndex != null) return editIndex == 0;
+    if (_editIndex != null) return _editIndex == 0;
+    return _items.isEmpty;
+  }
+  
   // Common function to calculate total amount
   void calculateTotalAmount() {
     final unitPrice = double.tryParse(itemPriceController.text) ?? 0.0;
     final quantity = int.tryParse(itemQuantityController.text) ?? 1;
     final gstPercent = double.tryParse(itemGstPercentController.text) ?? 0.0;
     final otherTax = double.tryParse(itemAdCessController.text) ?? 0.0;
+    final baseAmount = unitPrice * quantity;
 
     // GST should be calculated on the total price (unitPrice * quantity)
     double gst = 0.0;
     if (isQuotationFieldVisible(6)) {
-      gst = ((unitPrice * quantity) * gstPercent) / 100;
+      if (_isVastaFirstItemCalculation()) {
+        final partAt5 = baseAmount * 0.70;
+        final partAt18 = baseAmount * 0.30;
+        gst = (partAt5 * 5 / 100) + (partAt18 * 18 / 100);
+        itemGstPercentController.text =
+            _vastaFirstItemBlendedGstPercent.toStringAsFixed(2);
+      } else {
+        gst = (baseAmount * gstPercent) / 100;
+      }
     }
     itemGstController.text = gst.toStringAsFixed(2);
-
-    final total = (unitPrice * quantity) + gst + otherTax;
+    final total = baseAmount + gst + otherTax;
     itemTotalController.text = total.toStringAsFixed(2);
   }
 

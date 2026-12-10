@@ -2451,6 +2451,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                 itemBuilder: (context, index) {
                   final item = customerDetailsProvider.items[index];
                   return QuotationItemCard(
+                    isFirstItem: index == 0,
                     showActions: !companyQuotationItems,
                     item: item,
                     onEdit: () {
