@@ -484,6 +484,80 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: 16),
+                          CustomText(
+                            'Department',
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textBlack,
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8.0,
+                            runSpacing: 8.0,
+                            children: [
+                              FilterChipWidget(
+                                label: 'All',
+                                isSelected: customerProvider
+                                    .selectedDepartmentIds
+                                    .contains(0),
+                                onTap: () {
+                                  customerProvider.toggleDepartmentFilter(0);
+                                },
+                              ),
+                              ...settingsProvider.departmentModel.map((dept) {
+                                return FilterChipWidget(
+                                  label: dept.departmentName,
+                                  isSelected: customerProvider
+                                      .selectedDepartmentIds
+                                      .contains(dept.departmentId),
+                                  onTap: () {
+                                    customerProvider.toggleDepartmentFilter(
+                                        dept.departmentId);
+                                  },
+                                );
+                              }),
+                            ],
+                          ),
+                          if (settingsProvider.isBranchFilterEnabled) ...[
+                            const SizedBox(height: 16),
+                            CustomText(
+                              'Branch',
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textBlack,
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8.0,
+                              runSpacing: 8.0,
+                              children: [
+                                FilterChipWidget(
+                                  label: 'All',
+                                  isSelected: customerProvider
+                                      .selectedBranchIds
+                                      .contains(0),
+                                  onTap: () {
+                                    customerProvider.toggleBranchFilter(0);
+                                  },
+                                ),
+                                ...settingsProvider.branchModel
+                                    .where((b) => b.branchId != null)
+                                    .map((branch) {
+                                  return FilterChipWidget(
+                                    label: branch.branchName ?? '',
+                                    isSelected: customerProvider
+                                        .selectedBranchIds
+                                        .contains(branch.branchId),
+                                    onTap: () {
+                                      customerProvider.toggleBranchFilter(
+                                          branch.branchId ?? 0);
+                                    },
+                                  );
+                                }),
+                              ],
+                            ),
+                          ],
                           const SizedBox(height: 24),
                           if (customerProvider.fromDate != null ||
                               customerProvider.toDate != null ||
@@ -492,6 +566,10 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
                               customerProvider.wcFromDate != null ||
                               customerProvider.wcToDate != null ||
                               !customerProvider.selectedStatusIds
+                                  .every((id) => id == 0) ||
+                              !customerProvider.selectedDepartmentIds
+                                  .every((id) => id == 0) ||
+                              !customerProvider.selectedBranchIds
                                   .every((id) => id == 0) ||
                               customerProvider.search.isNotEmpty)
                             SizedBox(

@@ -260,12 +260,14 @@ class LeadsProvider extends ChangeNotifier {
   List<int> _selectedEnquiryForIds = [0];
   List<int> _selectedEnquirySourceIds = [0];
   List<int> _selectedBranchIds = [0];
+  List<int> _selectedDepartmentIds = [0];
 
   int? _selectedStatus;
   int? _selectedUser;
   int? _selectedEnquiryFor;
   int? _selectedEnquirySource;
   int? _selectedBranch;
+  int? _selectedDepartment;
   DateTime? _fromDate;
   DateTime? _toDate;
   String _formattedFromDate = '';
@@ -300,12 +302,14 @@ class LeadsProvider extends ChangeNotifier {
   List<int> get selectedUserIds => _selectedUserIds;
   List<int> get selectedEnquiryForIds => _selectedEnquiryForIds;
   List<int> get selectedBranchIds => _selectedBranchIds;
+  List<int> get selectedDepartmentIds => _selectedDepartmentIds;
 
   int? get selectedStatus => _selectedStatus;
   int? get selectedUser => _selectedUser;
   int? get selectedEnquiryFor => _selectedEnquiryFor;
   int? get selectedEnquirySource => _selectedEnquirySource;
   int? get selectedBranch => _selectedBranch;
+  int? get selectedDepartment => _selectedDepartment;
   bool get isFilter => _isFilter;
   List<SearchLeadModel> get leadData => _leadData;
   List<LeadReportModel> get leadReportData => _leadReportData;
@@ -415,6 +419,44 @@ class LeadsProvider extends ChangeNotifier {
   void setBranchFilter(int? value) {
     _selectedBranch = value;
     _selectedBranchIds = [value ?? 0];
+    notifyListeners();
+  }
+
+  void setDepartmentFilter(int? value) {
+    _selectedDepartment = value;
+    _selectedDepartmentIds = [value ?? 0];
+    notifyListeners();
+  }
+
+  void toggleBranchFilter(int value) {
+    if (value == 0) {
+      _selectedBranchIds = [0];
+    } else {
+      if (_selectedBranchIds.contains(value) &&
+          _selectedBranchIds.length == 1) {
+        _selectedBranchIds = [0];
+      } else {
+        _selectedBranchIds = [value];
+      }
+    }
+    _selectedBranch =
+        _selectedBranchIds.isNotEmpty ? _selectedBranchIds.first : null;
+    notifyListeners();
+  }
+
+  void toggleDepartmentFilter(int value) {
+    if (value == 0) {
+      _selectedDepartmentIds = [0];
+    } else {
+      if (_selectedDepartmentIds.contains(value) &&
+          _selectedDepartmentIds.length == 1) {
+        _selectedDepartmentIds = [0];
+      } else {
+        _selectedDepartmentIds = [value];
+      }
+    }
+    _selectedDepartment =
+        _selectedDepartmentIds.isNotEmpty ? _selectedDepartmentIds.first : null;
     notifyListeners();
   }
 
@@ -854,11 +896,13 @@ class LeadsProvider extends ChangeNotifier {
     _selectedEnquiryFor = null;
     _selectedEnquirySource = null;
     _selectedBranch = null;
+    _selectedDepartment = null;
     _selectedStatusIds = [0];
     _selectedUserIds = [0];
     _selectedEnquiryForIds = [0];
     _selectedEnquirySourceIds = [0];
     _selectedBranchIds = [0];
+    _selectedDepartmentIds = [0];
     _fromDate = null;
     _toDate = null;
     _formattedFromDate = '';
@@ -1093,6 +1137,7 @@ class LeadsProvider extends ChangeNotifier {
       String toUserId = _selectedUserIds.join(',');
       String enquirySourceIds = _selectedEnquirySourceIds.join(',');
       String branchIds = _selectedBranchIds.join(',');
+      String departmentIds = _selectedDepartmentIds.join(',');
 
       if (!isSilent && !isPagination && !isWebPagination) {
         Loader.showLoader(context);
@@ -1102,7 +1147,7 @@ class LeadsProvider extends ChangeNotifier {
 
       final response = await HttpRequest.httpGetRequest(
           endPoint:
-              '${HttpUrls.searchLead}?Customer_Name_=$_search&Phone_Number_=$_search&Consumer_Number_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&To_User_Id_=$toUserId&Login_User_Id_=$_loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$_enquiryForS&Enquiry_Source_Id_=$enquirySourceIds&Branch_Id_=$branchIds&User_Details_Id_=$_loginUserId&Lead_Id_=$_leadId&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType&Priority_Id_=$_selectedPriority');
+              '${HttpUrls.searchLead}?Customer_Name_=$_search&Phone_Number_=$_search&Consumer_Number_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&To_User_Id_=$toUserId&Login_User_Id_=$_loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$_enquiryForS&Enquiry_Source_Id_=$enquirySourceIds&Branch_Id_=$branchIds&Department_Id_=$departmentIds&User_Details_Id_=$_loginUserId&Lead_Id_=$_leadId&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType&Priority_Id_=$_selectedPriority');
 
       if (response.statusCode == 200) {
         final data = response.data;
@@ -1197,6 +1242,7 @@ class LeadsProvider extends ChangeNotifier {
       String toUserId = _selectedUserIds.join(',');
       String enquirySourceIds = _selectedEnquirySourceIds.join(',');
       String branchIds = _selectedBranchIds.join(',');
+      String departmentIds = _selectedDepartmentIds.join(',');
       String statusStr = _selectedStatusIds.join(',');
       if (statusStr.isEmpty || statusStr == 'null') statusStr = '0';
       String enquiryForStr = _selectedEnquiryForIds.join(',');
@@ -1209,7 +1255,7 @@ class LeadsProvider extends ChangeNotifier {
 
       final response = await HttpRequest.httpGetRequest(
           endPoint:
-              '${HttpUrls.searchLead}?Customer_Name_=$query&Phone_Number_=$query&Consumer_Number_=$query&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&To_User_Id_=$toUserId&Login_User_Id_=$loginUserId&Status_Id_=$statusStr&Page_Index1_=1&Page_Index2_=10&Enquiry_For_Id_=$enquiryForStr&Enquiry_Source_Id_=$enquirySourceIds&Branch_Id_=$branchIds&User_Details_Id_=$loginUserId&Lead_Id_=0&Order_By_=0&Order_Type_=DESC&Entry_Type_=$_entryType');
+              '${HttpUrls.searchLead}?Customer_Name_=$query&Phone_Number_=$query&Consumer_Number_=$query&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&To_User_Id_=$toUserId&Login_User_Id_=$loginUserId&Status_Id_=$statusStr&Page_Index1_=1&Page_Index2_=10&Enquiry_For_Id_=$enquiryForStr&Enquiry_Source_Id_=$enquirySourceIds&Branch_Id_=$branchIds&Department_Id_=$departmentIds&User_Details_Id_=$loginUserId&Lead_Id_=0&Order_By_=0&Order_Type_=DESC&Entry_Type_=$_entryType');
 
       if (response.statusCode == 200) {
         final data = response.data;
@@ -2335,11 +2381,13 @@ class LeadsProvider extends ChangeNotifier {
     _selectedEnquiryFor = null;
     _selectedEnquirySource = null;
     _selectedBranch = null;
+    _selectedDepartment = null;
     _selectedStatusIds = [0];
     _selectedUserIds = [0];
     _selectedEnquiryForIds = [0];
     _selectedEnquirySourceIds = [0];
     _selectedBranchIds = [0];
+    _selectedDepartmentIds = [0];
     notifyListeners();
   }
 

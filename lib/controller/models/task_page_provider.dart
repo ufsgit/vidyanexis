@@ -329,6 +329,7 @@ class TaskPageProvider extends ChangeNotifier {
   String _TaskType = '';
   String _enquiryForS = '';
   String _Department_Id = '';
+  String _Branch_Id = '';
 
   String get Search => _Search;
   String get fromDateS => _fromDateS;
@@ -338,6 +339,7 @@ class TaskPageProvider extends ChangeNotifier {
   String get TaskType => _TaskType;
   String get enquiryForS => _enquiryForS;
   String get Department_Id => _Department_Id;
+  String get Branch_Id => _Branch_Id;
 
   String _entryType = 'myown';
   String get entryType => _entryType;
@@ -359,6 +361,7 @@ class TaskPageProvider extends ChangeNotifier {
   int? _selectedTaskType;
   int? _selectedEnquiryFor;
   int? _selectedDepartment;
+  int? _selectedBranch;
   int _selectedSortOption = 0;
   int get selectedSortOption => _selectedSortOption;
 
@@ -370,12 +373,14 @@ class TaskPageProvider extends ChangeNotifier {
   int? get selectedTaskType => _selectedTaskType;
   int? get selectedEnquiryFor => _selectedEnquiryFor;
   int? get selectedDepartment => _selectedDepartment;
+  int? get selectedBranch => _selectedBranch;
 
   List<int> _selectedStatusIds = [0];
   List<int> _selectedUserIds = [0];
   List<int> _selectedTaskTypeFilterIds = [0];
   List<int> _selectedEnquiryForIds = [0];
   List<int> _selectedDepartmentIds = [0];
+  List<int> _selectedBranchIds = [0];
 
   String _lastFetchPayload = "";
 
@@ -384,6 +389,7 @@ class TaskPageProvider extends ChangeNotifier {
   List<int> get selectedTaskTypeFilterIds => _selectedTaskTypeFilterIds;
   List<int> get selectedEnquiryForIds => _selectedEnquiryForIds;
   List<int> get selectedDepartmentIds => _selectedDepartmentIds;
+  List<int> get selectedBranchIds => _selectedBranchIds;
   int? _expandedIndex;
   int? get expandedIndex => _expandedIndex;
   int _flowId = 0;
@@ -838,6 +844,12 @@ class TaskPageProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setBranchFilter(int newId) {
+    _selectedBranch = newId;
+    _selectedBranchIds = [newId];
+    notifyListeners();
+  }
+
   void toggleStatus(int value) {
     if (value == 0) {
       _selectedStatusIds = [0];
@@ -930,6 +942,25 @@ class TaskPageProvider extends ChangeNotifier {
     }
     _selectedDepartment =
         _selectedDepartmentIds.isNotEmpty ? _selectedDepartmentIds.first : null;
+    notifyListeners();
+  }
+
+  void toggleBranchFilter(int value) {
+    if (value == 0) {
+      _selectedBranchIds = [0];
+    } else {
+      _selectedBranchIds.remove(0);
+      if (_selectedBranchIds.contains(value)) {
+        _selectedBranchIds.remove(value);
+      } else {
+        _selectedBranchIds.add(value);
+      }
+      if (_selectedBranchIds.isEmpty) {
+        _selectedBranchIds = [0];
+      }
+    }
+    _selectedBranch =
+        _selectedBranchIds.isNotEmpty ? _selectedBranchIds.first : null;
     notifyListeners();
   }
 
@@ -1065,11 +1096,13 @@ class TaskPageProvider extends ChangeNotifier {
     _selectedTaskType = null;
     _selectedEnquiryFor = null;
     _selectedDepartment = null;
+    _selectedBranch = null;
     _selectedStatusIds = [0];
     _selectedUserIds = [0];
     _selectedTaskTypeFilterIds = [0];
     _selectedEnquiryForIds = [0];
     _selectedDepartmentIds = [0];
+    _selectedBranchIds = [0];
     _fromDate = null;
     _toDate = null;
     _formattedFromDate = '';
@@ -1082,6 +1115,7 @@ class TaskPageProvider extends ChangeNotifier {
     _TaskType = '';
     _enquiryForS = '';
     _Department_Id = '';
+    _Branch_Id = '';
     _entryType = 'myown';
     _customerTypeId = 0;
     _isFilter = false;
@@ -1099,7 +1133,7 @@ class TaskPageProvider extends ChangeNotifier {
 
   void setTaskSearchCriteria(String search, String fromDate, String toDate,
       String status, String assignedTo, String taskType, String enquiryFor,
-      [String branchId = '']) {
+      [String departmentId = '', String branchId = '']) {
     _Search = search;
     _fromDateS = fromDate;
     _toDateS = toDate;
@@ -1107,7 +1141,8 @@ class TaskPageProvider extends ChangeNotifier {
     _AssignedTo = assignedTo;
     _TaskType = taskType;
     _enquiryForS = enquiryFor;
-    _Department_Id = branchId;
+    _Department_Id = departmentId;
+    _Branch_Id = branchId;
     _pageIndex = 1;
     _pageSize = 20;
     notifyListeners(); // Notify listeners so that UI can rebuild
@@ -1153,6 +1188,7 @@ class TaskPageProvider extends ChangeNotifier {
       _TaskType = _selectedTaskTypeFilterIds.join(',');
       _enquiryForS = _selectedEnquiryForIds.join(',');
       _Department_Id = _selectedDepartmentIds.join(',');
+      _Branch_Id = _selectedBranchIds.join(',');
 
       if (_Status.isEmpty || _Status == 'null') {
         _Status = '0';
@@ -1170,12 +1206,16 @@ class TaskPageProvider extends ChangeNotifier {
         _Department_Id = '0';
       }
 
+      if (_Branch_Id.isEmpty || _Branch_Id == 'null') {
+        _Branch_Id = '0';
+      }
+
       int apiSortOption = _selectedSortOption;
       int apiPageIndex = _pageIndex;
 
       var response = await HttpRequest.httpGetRequest(
           endPoint:
-              '${HttpUrls.searchTaskByCustomer}?Customer_Name=$_Search&Phone_Number=$_Search&Consumer_Number=$_Search&Task_Status_Id=$_Status&To_User=$toUserId&Is_Date=$isDate&Fromdate=$_fromDateS&Todate=$_toDateS&Task_Type_Id=$_TaskType&Enquiry_For_Id=$_enquiryForS&Department_Id=$_Department_Id&Page_Index=$apiPageIndex&PageSize=$_pageSize&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType&Priority_Id_=$_selectedPriority&Customer_Type_Id_=$_customerTypeId&Is_Task_Date=$isTaskDate&Task_Fromdate=$_taskFromDateS&Task_Todate=$_taskToDateS');
+              '${HttpUrls.searchTaskByCustomer}?Customer_Name=$_Search&Phone_Number=$_Search&Consumer_Number=$_Search&Task_Status_Id=$_Status&To_User=$toUserId&Is_Date=$isDate&Fromdate=$_fromDateS&Todate=$_toDateS&Task_Type_Id=$_TaskType&Enquiry_For_Id=$_enquiryForS&Department_Id=$_Department_Id&Branch_Id=$_Branch_Id&Page_Index=$apiPageIndex&PageSize=$_pageSize&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType&Priority_Id_=$_selectedPriority&Customer_Type_Id_=$_customerTypeId&Is_Task_Date=$isTaskDate&Task_Fromdate=$_taskFromDateS&Task_Todate=$_taskToDateS');
 
       if (response.statusCode == 200) {
         var data = response.data;
@@ -1297,16 +1337,18 @@ class TaskPageProvider extends ChangeNotifier {
       _TaskType = _selectedTaskTypeFilterIds.join(',');
       _enquiryForS = _selectedEnquiryForIds.join(',');
       _Department_Id = _selectedDepartmentIds.join(',');
+      _Branch_Id = _selectedBranchIds.join(',');
 
       if (_Status.isEmpty || _Status == 'null') _Status = '0';
       if (_TaskType.isEmpty || _TaskType == 'null') _TaskType = '0';
       if (_enquiryForS.isEmpty || _enquiryForS == 'null') _enquiryForS = '0';
       if (_Department_Id.isEmpty || _Department_Id == 'null')
         _Department_Id = '0';
+      if (_Branch_Id.isEmpty || _Branch_Id == 'null') _Branch_Id = '0';
 
       final response = await HttpRequest.httpGetRequest(
           endPoint:
-              '${HttpUrls.exportTaskByCustomer}?Customer_Name=$_Search&Task_Status_Id=$_Status&To_User=$toUserId&Is_Date=$isDate&Fromdate=$_fromDateS&Todate=$_toDateS&Task_Type_Id=$_TaskType&Enquiry_For_Id=$_enquiryForS&Department_Id=$_Department_Id&Entry_Type_=$_entryType',
+              '${HttpUrls.exportTaskByCustomer}?Customer_Name=$_Search&Task_Status_Id=$_Status&To_User=$toUserId&Is_Date=$isDate&Fromdate=$_fromDateS&Todate=$_toDateS&Task_Type_Id=$_TaskType&Enquiry_For_Id=$_enquiryForS&Department_Id=$_Department_Id&Branch_Id=$_Branch_Id&Entry_Type_=$_entryType',
           returnBytes: true);
 
       Loader.stopLoader(context);

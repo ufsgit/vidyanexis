@@ -53,6 +53,8 @@ class CompanyPermission {
         return "Status Wise Count";
       case 83:
         return "Lucid periodic service";
+      case 84:
+        return "Branch Filter";
       default:
         return "Permission $companyPermissionId";
     }
@@ -133,6 +135,9 @@ class CompanyPermission {
           break;
         case 83:
           cap = "Lucid periodic service";
+          break;
+        case 84:
+          cap = "Branch Filter";
           break;
       }
     }

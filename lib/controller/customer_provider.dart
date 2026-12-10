@@ -41,10 +41,12 @@ class CustomerProvider extends ChangeNotifier {
   int? _selectedEnquiryFor;
   int? _selectedEnquirySource;
   int? _selectedBranch;
+  int? _selectedDepartment;
   List<int> _selectedUserIds = [0];
   List<int> _selectedEnquiryForIds = [0];
   List<int> _selectedEnquirySourceIds = [0];
   List<int> _selectedBranchIds = [0];
+  List<int> _selectedDepartmentIds = [0];
   int _customerId = 0;
   int _startLimit = 1;
   int _endLimit = 20;
@@ -60,10 +62,12 @@ class CustomerProvider extends ChangeNotifier {
   int? get selectedEnquiryFor => _selectedEnquiryFor;
   int? get selectedEnquirySource => _selectedEnquirySource;
   int? get selectedBranch => _selectedBranch;
+  int? get selectedDepartment => _selectedDepartment;
   List<int> get selectedUserIds => _selectedUserIds;
   List<int> get selectedEnquiryForIds => _selectedEnquiryForIds;
   List<int> get selectedEnquirySourceIds => _selectedEnquirySourceIds;
   List<int> get selectedBranchIds => _selectedBranchIds;
+  List<int> get selectedDepartmentIds => _selectedDepartmentIds;
 
   int get startLimit => _startLimit;
   int get endLimit => _endLimit;
@@ -341,6 +345,7 @@ class CustomerProvider extends ChangeNotifier {
       String enquiryForId = _selectedEnquiryForIds.join(',');
       String enquirySourceId = _selectedEnquirySourceIds.join(',');
       String branchIds = _selectedBranchIds.join(',');
+      String departmentIds = _selectedDepartmentIds.join(',');
 
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userIdPref = preferences.getString('userId') ?? "0";
@@ -350,7 +355,7 @@ class CustomerProvider extends ChangeNotifier {
 
       final response = await HttpRequest.httpGetRequest(
           endPoint:
-              '${HttpUrls.searchCustomer}?Customer_Name_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&Is_AMC_Date_=$isAmcDate&AMC_Fromdate_=$_amcFromDateS&AMC_Todate_=$_amcToDateS&Is_Work_Completion_Date_=$isWcDate&Work_Completion_Fromdate_=$_wcFromDateS&Work_Completion_Todate_=$_wcToDateS&To_User_Id_=$toUserId&Login_User_Id_=$loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$enquiryForId&Enquiry_Source_Id_=$enquirySourceId&Branch_Id_=$branchIds&User_Details_Id_=$loginUserId&Lead_Id_=0&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType');
+              '${HttpUrls.searchCustomer}?Customer_Name_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&Is_AMC_Date_=$isAmcDate&AMC_Fromdate_=$_amcFromDateS&AMC_Todate_=$_amcToDateS&Is_Work_Completion_Date_=$isWcDate&Work_Completion_Fromdate_=$_wcFromDateS&Work_Completion_Todate_=$_wcToDateS&To_User_Id_=$toUserId&Login_User_Id_=$loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$enquiryForId&Enquiry_Source_Id_=$enquirySourceId&Branch_Id_=$branchIds&Department_Id_=$departmentIds&User_Details_Id_=$loginUserId&Lead_Id_=0&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType');
 
       if (response.statusCode == 200) {
         var data = response.data;
@@ -460,10 +465,12 @@ class CustomerProvider extends ChangeNotifier {
     _selectedEnquiryFor = null;
     _selectedEnquirySource = null;
     _selectedBranch = null;
+    _selectedDepartment = null;
     _selectedUserIds = [0];
     _selectedEnquiryForIds = [0];
     _selectedEnquirySourceIds = [0];
     _selectedBranchIds = [0];
+    _selectedDepartmentIds = [0];
     notifyListeners();
   }
 
@@ -478,11 +485,13 @@ class CustomerProvider extends ChangeNotifier {
     _selectedEnquiryFor = null;
     _selectedEnquirySource = null;
     _selectedBranch = null;
+    _selectedDepartment = null;
     _selectedStatusIds = [0];
     _selectedUserIds = [0];
     _selectedEnquiryForIds = [0];
     _selectedEnquirySourceIds = [0];
     _selectedBranchIds = [0];
+    _selectedDepartmentIds = [0];
     _fromDate = null;
     _toDate = null;
     _formattedFromDate = '';
@@ -567,6 +576,45 @@ class CustomerProvider extends ChangeNotifier {
     _selectedBranch = value;
     _selectedBranchIds = [value ?? 0];
     _isFilter = true;
+    notifyListeners();
+  }
+
+  void setDepartmentFilter(int? value) {
+    _selectedDepartment = value;
+    _selectedDepartmentIds = [value ?? 0];
+    _isFilter = true;
+    notifyListeners();
+  }
+
+  void toggleBranchFilter(int value) {
+    if (value == 0) {
+      _selectedBranchIds = [0];
+    } else {
+      if (_selectedBranchIds.contains(value) &&
+          _selectedBranchIds.length == 1) {
+        _selectedBranchIds = [0];
+      } else {
+        _selectedBranchIds = [value];
+      }
+    }
+    _selectedBranch =
+        _selectedBranchIds.isNotEmpty ? _selectedBranchIds.first : null;
+    notifyListeners();
+  }
+
+  void toggleDepartmentFilter(int value) {
+    if (value == 0) {
+      _selectedDepartmentIds = [0];
+    } else {
+      if (_selectedDepartmentIds.contains(value) &&
+          _selectedDepartmentIds.length == 1) {
+        _selectedDepartmentIds = [0];
+      } else {
+        _selectedDepartmentIds = [value];
+      }
+    }
+    _selectedDepartment =
+        _selectedDepartmentIds.isNotEmpty ? _selectedDepartmentIds.first : null;
     notifyListeners();
   }
 
@@ -922,6 +970,7 @@ class CustomerProvider extends ChangeNotifier {
       String enquiryForId = _selectedEnquiryForIds.join(',');
       String enquirySourceId = _selectedEnquirySourceIds.join(',');
       String branchIds = _selectedBranchIds.join(',');
+      String departmentIds = _selectedDepartmentIds.join(',');
 
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userIdPref = preferences.getString('userId') ?? "0";
@@ -935,7 +984,7 @@ class CustomerProvider extends ChangeNotifier {
 
       final response = await HttpRequest.httpGetRequest(
           endPoint:
-              '${HttpUrls.searchCustomer}?Customer_Name_=$_search&Phone_Number_=$_search&Consumer_Number_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&Is_AMC_Date_=$isAmcDate&AMC_Fromdate_=$_amcFromDateS&AMC_Todate_=$_amcToDateS&Is_Work_Completion_Date_=$isWcDate&Work_Completion_Fromdate_=$_wcFromDateS&Work_Completion_Todate_=$_wcToDateS&To_User_Id_=$toUserId&Login_User_Id_=$loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$enquiryForId&Enquiry_Source_Id_=$enquirySourceId&Branch_Id_=$branchIds&User_Details_Id_=$loginUserId&Lead_Id_=0&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType');
+              '${HttpUrls.searchCustomer}?Customer_Name_=$_search&Phone_Number_=$_search&Consumer_Number_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&Is_AMC_Date_=$isAmcDate&AMC_Fromdate_=$_amcFromDateS&AMC_Todate_=$_amcToDateS&Is_Work_Completion_Date_=$isWcDate&Work_Completion_Fromdate_=$_wcFromDateS&Work_Completion_Todate_=$_wcToDateS&To_User_Id_=$toUserId&Login_User_Id_=$loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$enquiryForId&Enquiry_Source_Id_=$enquirySourceId&Branch_Id_=$branchIds&Department_Id_=$departmentIds&User_Details_Id_=$loginUserId&Lead_Id_=0&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType');
 
       if (response.statusCode == 200) {
         var data = response.data;
@@ -1013,6 +1062,7 @@ class CustomerProvider extends ChangeNotifier {
       final enquiryForId = _selectedEnquiryForIds.join(',');
       final enquirySourceId = _selectedEnquirySourceIds.join(',');
       final branchIds = _selectedBranchIds.join(',');
+      final departmentIds = _selectedDepartmentIds.join(',');
 
       final preferences = await SharedPreferences.getInstance();
       final loginUserId = int.parse(preferences.getString('userId') ?? "0");
@@ -1039,6 +1089,7 @@ class CustomerProvider extends ChangeNotifier {
             '&Enquiry_For_Id_=$enquiryForId'
             '&Enquiry_Source_Id_=$enquirySourceId'
             '&Branch_Id_=$branchIds'
+            '&Department_Id_=$departmentIds'
             '&User_Details_Id_=$loginUserId'
             '&Lead_Id_=0'
             '&Order_By_=$apiSortOption'
@@ -1096,6 +1147,7 @@ class CustomerProvider extends ChangeNotifier {
       String enquiryForId = _selectedEnquiryForIds.join(',');
       String enquirySourceId = _selectedEnquirySourceIds.join(',');
       String branchIds = _selectedBranchIds.join(',');
+      String departmentIds = _selectedDepartmentIds.join(',');
 
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userIdPref = preferences.getString('userId') ?? "0";
@@ -1105,7 +1157,7 @@ class CustomerProvider extends ChangeNotifier {
 
       final response = await HttpRequest.httpGetRequest(
           endPoint:
-              '${HttpUrls.searchCustomer}?Customer_Name_=$_search&Phone_Number_=$_search&Consumer_Number_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&Is_AMC_Date_=$isAmcDate&AMC_Fromdate_=$_amcFromDateS&AMC_Todate_=$_amcToDateS&Is_Work_Completion_Date_=$isWcDate&Work_Completion_Fromdate_=$_wcFromDateS&Work_Completion_Todate_=$_wcToDateS&To_User_Id_=$toUserId&Login_User_Id_=$loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$enquiryForId&Enquiry_Source_Id_=$enquirySourceId&Branch_Id_=$branchIds&User_Details_Id_=$loginUserId&Lead_Id_=0&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType');
+              '${HttpUrls.searchCustomer}?Customer_Name_=$_search&Phone_Number_=$_search&Consumer_Number_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&Is_AMC_Date_=$isAmcDate&AMC_Fromdate_=$_amcFromDateS&AMC_Todate_=$_amcToDateS&Is_Work_Completion_Date_=$isWcDate&Work_Completion_Fromdate_=$_wcFromDateS&Work_Completion_Todate_=$_wcToDateS&To_User_Id_=$toUserId&Login_User_Id_=$loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$enquiryForId&Enquiry_Source_Id_=$enquirySourceId&Branch_Id_=$branchIds&Department_Id_=$departmentIds&User_Details_Id_=$loginUserId&Lead_Id_=0&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType');
 
       if (response.statusCode == 200) {
         var data = response.data;
@@ -1162,10 +1214,12 @@ class CustomerProvider extends ChangeNotifier {
     _selectedEnquiryFor = null;
     _selectedEnquirySource = null;
     _selectedBranch = null;
+    _selectedDepartment = null;
     _selectedUserIds = [0];
     _selectedEnquiryForIds = [0];
     _selectedEnquirySourceIds = [0];
     _selectedBranchIds = [0];
+    _selectedDepartmentIds = [0];
     notifyListeners();
   }
 

@@ -83,6 +83,7 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
     leadProvider.selectedEnquiryForIds.add(0);
     leadProvider.selectedEnquirySourceIds.clear();
     leadProvider.selectedEnquirySourceIds.add(0);
+    leadProvider.removeStatus();
 
     leadProvider.setSearchCriteria(
       '',
@@ -139,6 +140,7 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
       leadProvider.selectedEnquiryForIds.add(0);
       leadProvider.selectedEnquirySourceIds.clear();
       leadProvider.selectedEnquirySourceIds.add(0);
+      leadProvider.removeStatus();
 
       leadProvider.setSearchCriteria(
         '',
@@ -635,6 +637,76 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
                               }),
                             ],
                           ),
+                          const SizedBox(height: 16),
+                          CustomText(
+                            'Department',
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textBlack,
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8.0,
+                            runSpacing: 8.0,
+                            children: [
+                              FilterChipWidget(
+                                label: 'All',
+                                isSelected: leadProvider.selectedDepartmentIds
+                                    .contains(0),
+                                onTap: () {
+                                  leadProvider.toggleDepartmentFilter(0);
+                                },
+                              ),
+                              ...settingsProvider.departmentModel.map((dept) {
+                                return FilterChipWidget(
+                                  label: dept.departmentName,
+                                  isSelected: leadProvider.selectedDepartmentIds
+                                      .contains(dept.departmentId),
+                                  onTap: () {
+                                    leadProvider.toggleDepartmentFilter(
+                                        dept.departmentId);
+                                  },
+                                );
+                              }),
+                            ],
+                          ),
+                          if (settingsProvider.isBranchFilterEnabled) ...[
+                            const SizedBox(height: 16),
+                            CustomText(
+                              'Branch',
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textBlack,
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8.0,
+                              runSpacing: 8.0,
+                              children: [
+                                FilterChipWidget(
+                                  label: 'All',
+                                  isSelected: leadProvider.selectedBranchIds
+                                      .contains(0),
+                                  onTap: () {
+                                    leadProvider.toggleBranchFilter(0);
+                                  },
+                                ),
+                                ...settingsProvider.branchModel
+                                    .where((b) => b.branchId != null)
+                                    .map((branch) {
+                                  return FilterChipWidget(
+                                    label: branch.branchName ?? '',
+                                    isSelected: leadProvider.selectedBranchIds
+                                        .contains(branch.branchId),
+                                    onTap: () {
+                                      leadProvider.toggleBranchFilter(
+                                          branch.branchId ?? 0);
+                                    },
+                                  );
+                                }),
+                              ],
+                            ),
+                          ],
                           const SizedBox(height: 24),
                           if (leadProvider.fromDate != null ||
                               leadProvider.toDate != null ||
@@ -645,6 +717,10 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
                               !leadProvider.selectedEnquiryForIds
                                   .every((id) => id == 0) ||
                               !leadProvider.selectedEnquirySourceIds
+                                  .every((id) => id == 0) ||
+                              !leadProvider.selectedDepartmentIds
+                                  .every((id) => id == 0) ||
+                              !leadProvider.selectedBranchIds
                                   .every((id) => id == 0) ||
                               leadProvider.search.isNotEmpty)
                             SizedBox(

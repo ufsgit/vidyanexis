@@ -78,6 +78,13 @@ class CustomerDepartmentFilterOption {
   const CustomerDepartmentFilterOption({required this.id, required this.name});
 }
 
+class CustomerBranchFilterOption {
+  final int id;
+  final String name;
+
+  const CustomerBranchFilterOption({required this.id, required this.name});
+}
+
 class CustomerPage extends StatefulWidget {
   final bool fromDashBoard;
   const CustomerPage({super.key, this.fromDashBoard = false});
@@ -116,6 +123,10 @@ class _CustomerPageState extends State<CustomerPage> {
   final TextEditingController _departmentFilterController =
       TextEditingController(text: 'All');
   final FocusNode _departmentFilterFocusNode = FocusNode();
+
+  final TextEditingController _branchFilterController =
+      TextEditingController(text: 'All');
+  final FocusNode _branchFilterFocusNode = FocusNode();
 
   final _horizontalScrollController = ScrollController();
   late final ScrollController _fixedVerticalController;
@@ -235,6 +246,8 @@ class _CustomerPageState extends State<CustomerPage> {
     _enquirySourceFilterFocusNode.dispose();
     _departmentFilterController.dispose();
     _departmentFilterFocusNode.dispose();
+    _branchFilterController.dispose();
+    _branchFilterFocusNode.dispose();
     _hoveredRowNotifier.dispose();
     super.dispose();
   }
@@ -1051,7 +1064,9 @@ class _CustomerPageState extends State<CustomerPage> {
                       ],
                       _buildEnquiryForFilter(customerProvider, provider),
                       _buildEnquirySourceFilter(customerProvider, provider),
-                      _buildBranchFilter(customerProvider, settingsProvider),
+                      _buildDepartmentFilter(customerProvider, settingsProvider),
+                      if (settingsProvider.isBranchFilterEnabled)
+                        _buildBranchFilter(customerProvider, settingsProvider),
                       if (customerProvider.fromDate != null ||
                           customerProvider.toDate != null ||
                           customerProvider.amcFromDate != null ||
@@ -1066,6 +1081,8 @@ class _CustomerPageState extends State<CustomerPage> {
                               customerProvider.selectedEnquiryFor != 0) ||
                           (customerProvider.selectedEnquirySource != null &&
                               customerProvider.selectedEnquirySource != 0) ||
+                          (customerProvider.selectedDepartment != null &&
+                              customerProvider.selectedDepartment != 0) ||
                           (customerProvider.selectedBranch != null &&
                               customerProvider.selectedBranch != 0) ||
                           customerProvider.search.isNotEmpty)
@@ -1078,6 +1095,7 @@ class _CustomerPageState extends State<CustomerPage> {
                             _enquiryForFilterController.text = 'All';
                             _enquirySourceFilterController.text = 'All';
                             _departmentFilterController.text = 'All';
+                            _branchFilterController.text = 'All';
                             customerProvider.getSearchCustomers(context,
                                 isSilent: true);
                           },
@@ -3493,45 +3511,43 @@ class _CustomerPageState extends State<CustomerPage> {
     );
   }
 
-  Widget _buildBranchFilter(
+  Widget _buildDepartmentFilter(
       CustomerProvider customerProvider, SettingsProvider settingsProvider) {
     final departmentOptions = [
       const CustomerDepartmentFilterOption(id: 0, name: 'All'),
-      ...settingsProvider.branchModel
-          .where((branch) => branch.branchId != null)
-          .map(
-            (branch) => CustomerDepartmentFilterOption(
-              id: branch.branchId!,
-              name: branch.branchName ?? '',
-            ),
-          ),
+      ...settingsProvider.departmentModel.map(
+        (dept) => CustomerDepartmentFilterOption(
+          id: dept.departmentId,
+          name: dept.departmentName,
+        ),
+      ),
     ];
 
-    final currentBranchId = customerProvider.selectedBranch ?? 0;
-    String currentBranchName = 'All';
-    if (currentBranchId != 0) {
-      for (final b in settingsProvider.branchModel) {
-        if (b.branchId == currentBranchId) {
-          currentBranchName = b.branchName ?? '';
+    final currentDeptId = customerProvider.selectedDepartment ?? 0;
+    String currentDeptName = 'All';
+    if (currentDeptId != 0) {
+      for (final d in settingsProvider.departmentModel) {
+        if (d.departmentId == currentDeptId) {
+          currentDeptName = d.departmentName;
           break;
         }
       }
     }
 
     if (!_departmentFilterFocusNode.hasFocus &&
-        _departmentFilterController.text != currentBranchName) {
-      _departmentFilterController.text = currentBranchName;
+        _departmentFilterController.text != currentDeptName) {
+      _departmentFilterController.text = currentDeptName;
     }
 
-    final bool isFilterActive = customerProvider.selectedBranch != null &&
-        customerProvider.selectedBranch != 0;
+    final bool isFilterActive = customerProvider.selectedDepartment != null &&
+        customerProvider.selectedDepartment != 0;
 
     return SizedBox(
       width: 230,
       child: CustomAutocompleteSearch<CustomerDepartmentFilterOption>(
         items: departmentOptions,
         displayStringFunction: (item) => item.name,
-        defaultText: currentBranchName,
+        defaultText: currentDeptName,
         controller: _departmentFilterController,
         focusNode: _departmentFilterFocusNode,
         labelText: 'Department',
@@ -3557,6 +3573,105 @@ class _CustomerPageState extends State<CustomerPage> {
         },
         onSelected: (CustomerDepartmentFilterOption selected) {
           _departmentFilterController.text = selected.name;
+          customerProvider.setDepartmentFilter(selected.id);
+          customerProvider.getSearchCustomers(context, isSilent: true);
+        },
+        onChanged: (value) {
+          final query = value.toLowerCase().trim();
+          if (query.isEmpty) {
+            if (customerProvider.selectedDepartment != null &&
+                customerProvider.selectedDepartment != 0) {
+              customerProvider.setDepartmentFilter(0);
+              customerProvider.getSearchCustomers(context, isSilent: true);
+            }
+          }
+        },
+        onSubmitted: (value) {
+          final query = value.toLowerCase().trim();
+          if (query.isEmpty || query == 'all') {
+            customerProvider.setDepartmentFilter(0);
+            customerProvider.getSearchCustomers(context, isSilent: true);
+          } else {
+            final match = departmentOptions.firstWhere(
+              (item) => item.name.toLowerCase().trim() == query,
+              orElse: () =>
+                  const CustomerDepartmentFilterOption(id: -1, name: ''),
+            );
+            if (match.id != -1) {
+              _departmentFilterController.text = match.name;
+              customerProvider.setDepartmentFilter(match.id);
+              customerProvider.getSearchCustomers(context, isSilent: true);
+            }
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _buildBranchFilter(
+      CustomerProvider customerProvider, SettingsProvider settingsProvider) {
+    final branchOptions = [
+      const CustomerBranchFilterOption(id: 0, name: 'All'),
+      ...settingsProvider.branchModel
+          .where((branch) => branch.branchId != null)
+          .map(
+            (branch) => CustomerBranchFilterOption(
+              id: branch.branchId!,
+              name: branch.branchName ?? '',
+            ),
+          ),
+    ];
+
+    final currentBranchId = customerProvider.selectedBranch ?? 0;
+    String currentBranchName = 'All';
+    if (currentBranchId != 0) {
+      for (final b in settingsProvider.branchModel) {
+        if (b.branchId == currentBranchId) {
+          currentBranchName = b.branchName ?? '';
+          break;
+        }
+      }
+    }
+
+    if (!_branchFilterFocusNode.hasFocus &&
+        _branchFilterController.text != currentBranchName) {
+      _branchFilterController.text = currentBranchName;
+    }
+
+    final bool isFilterActive = customerProvider.selectedBranch != null &&
+        customerProvider.selectedBranch != 0;
+
+    return SizedBox(
+      width: 230,
+      child: CustomAutocompleteSearch<CustomerBranchFilterOption>(
+        items: branchOptions,
+        displayStringFunction: (item) => item.name,
+        defaultText: currentBranchName,
+        controller: _branchFilterController,
+        focusNode: _branchFilterFocusNode,
+        labelText: 'Branch',
+        suffixIcon:
+            const Icon(Icons.search, size: 20, color: AppColors.textGrey2),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        borderColor: isFilterActive ? AppColors.primaryBlue : Colors.grey[300]!,
+        focusedBorderColor: AppColors.primaryBlue,
+        showOptionsOnTap: true,
+        maxHeight: 300,
+        customOptionsBuilder: (TextEditingValue textEditingValue) {
+          final query = textEditingValue.text.toLowerCase().trim();
+          if (query.isEmpty || query == 'all') {
+            return branchOptions;
+          }
+          final matches = branchOptions
+              .where((item) => item.name.toLowerCase().contains(query));
+          if (matches.isEmpty) {
+            return branchOptions;
+          }
+          return matches;
+        },
+        onSelected: (CustomerBranchFilterOption selected) {
+          _branchFilterController.text = selected.name;
           customerProvider.setBranchFilter(selected.id);
           customerProvider.getSearchCustomers(context, isSilent: true);
         },
@@ -3576,13 +3691,13 @@ class _CustomerPageState extends State<CustomerPage> {
             customerProvider.setBranchFilter(0);
             customerProvider.getSearchCustomers(context, isSilent: true);
           } else {
-            final match = departmentOptions.firstWhere(
+            final match = branchOptions.firstWhere(
               (item) => item.name.toLowerCase().trim() == query,
               orElse: () =>
-                  const CustomerDepartmentFilterOption(id: -1, name: ''),
+                  const CustomerBranchFilterOption(id: -1, name: ''),
             );
             if (match.id != -1) {
-              _departmentFilterController.text = match.name;
+              _branchFilterController.text = match.name;
               customerProvider.setBranchFilter(match.id);
               customerProvider.getSearchCustomers(context, isSilent: true);
             }
