@@ -2019,11 +2019,11 @@ class _LeadsPageState extends State<LeadPage> {
                                             TableWidget(
                                               width: 120,
                                               padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
+                                                  vertical: 0.0,
                                                   horizontal: 12.0),
                                               alignment: Alignment.centerLeft,
                                               data: Text(
-                                                'Sub Source',
+                                                'Reference Name',
                                                 style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                                   fontSize: 13,
                                                   color: Colors.white,
@@ -2040,7 +2040,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                   horizontal: 12.0),
                                               alignment: Alignment.centerLeft,
                                               data: Text(
-                                                'Source',
+                                                'Enquiry Source',
                                                 style: TextStyle(fontFamily: 'PlusJakartaSans', 
                                                   fontSize: 13,
                                                   color: Colors.white,
@@ -2091,13 +2091,13 @@ class _LeadsPageState extends State<LeadPage> {
                                                 width: 150,
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                        vertical: 4.0,
+                                                        vertical: 0.0,
                                                         horizontal: 12.0),
                                                 alignment: Alignment.centerLeft,
                                                 data: Text(
                                                   settingsProvider
                                                       .getPermissionCaption(
-                                                          "Contact No",
+                                                          7,
                                                           "Contact No"),
                                                   style: const TextStyle(fontFamily: 'PlusJakartaSans', 
                                                     fontSize: 13,
@@ -2772,14 +2772,17 @@ class _LeadsPageState extends State<LeadPage> {
                                                         width: 120,
                                                         alignment: Alignment
                                                             .centerLeft,
-                                                        data: Text(
-                                                          lead.referenceName,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          maxLines: 1,
-                                                          style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
-                                                            fontSize: 13,
+                                                        data: Tooltip(
+                                                          message: lead.referenceName,
+                                                          child: Text(
+                                                            lead.referenceName,
+                                                            overflow: TextOverflow
+                                                                .ellipsis,
+                                                            maxLines: 1,
+                                                            style:
+                                                                const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              fontSize: 13,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -2796,7 +2799,8 @@ class _LeadsPageState extends State<LeadPage> {
                                                                 horizontal:
                                                                     12.0),
                                                         data: Text(
-                                                          '${dropDownProvider.getEnquirySourceNameById(lead.enquirySourceId, lead.enquirySourceName)}${lead.referenceName.isNotEmpty ? ' - ${lead.referenceName}' : ''}',
+                                                          lead.enquirySourceName,
+                                                          // '${dropDownProvider.getEnquirySourceNameById(lead.enquirySourceId, lead.enquirySourceName)}${lead.referenceName.isNotEmpty ? ' - ${lead.referenceName}' : ''}',
                                                           maxLines: 1,
                                                           overflow: TextOverflow
                                                               .ellipsis,
