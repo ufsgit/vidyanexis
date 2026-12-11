@@ -3643,6 +3643,7 @@ class SettingsProvider extends ChangeNotifier {
             221: 'Task Permission All',
             233: 'Task Count Summary',
             245: 'Agency Payment',
+            256: 'admax agreement',
           };
 
           for (var entry in customPermissions.entries) {

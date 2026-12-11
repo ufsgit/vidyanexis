@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:dio/dio.dart' as dio;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -101,55 +101,15 @@ class PdfActionHelper {
               ListTile(
                 leading: const Icon(Icons.download, color: Colors.blue),
                 title: const Text('Download PDF'),
-                onTap: () async {
+                onTap: () {
                   Navigator.pop(ctx);
-                  await Loader.showLoader(context);
-                  try {
-                    Uint8List? bytes;
-                    if (onGenerate != null) {
-                      bytes = await onGenerate();
-                    } else if (pdfUrl != null) {
-                      final fullUrl = pdfUrl.startsWith('http')
-                          ? pdfUrl
-                          : '${HttpUrls.baseUrl}$pdfUrl';
-                      final response = await dio.Dio().get<Uint8List>(
-                        fullUrl,
-                        options:
-                            dio.Options(responseType: dio.ResponseType.bytes),
-                      );
-                      bytes = response.data;
-                    }
-
-                    if (bytes != null && bytes.isNotEmpty) {
-                      final fileName = '${title.replaceAll(' ', '_')}.pdf';
-
-                      if (Platform.isAndroid) {
-                        try {
-                          await FileDownloader.saveFile(bytes, fileName);
-                          Loader.stopLoader(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Downloaded to Downloads folder'),
-                              backgroundColor: Colors.green,
-                            ),
-                          );
-                        } catch (e) {
-                          Loader.stopLoader(context);
-                          await Printing.sharePdf(
-                              bytes: bytes, filename: fileName);
-                        }
-                      } else {
-                        Loader.stopLoader(context);
-                        await Printing.sharePdf(
-                            bytes: bytes, filename: fileName);
-                      }
-                    } else {
-                      Loader.stopLoader(context);
-                    }
-                  } catch (e) {
-                    Loader.stopLoader(context);
-                    debugPrint('Error downloading PDF: $e');
-                  }
+                  _downloadPdf(
+                    context: context,
+                    title: title,
+                    onGenerate: onGenerate,
+                    pdfUrl: pdfUrl,
+                    fileName: fileName,
+                  );
                 },
               ),
             ],
@@ -231,54 +191,15 @@ class PdfActionHelper {
                 leading: const Icon(Icons.download, color: Colors.blue),
                 title: const Text('Download PDF'),
                 subtitle: const Text('Save to device'),
-                onTap: () async {
+                onTap: () {
                   Navigator.pop(ctx);
-                  await Loader.showLoader(context);
-                  try {
-                    Uint8List? bytes;
-                    if (onGenerate != null) {
-                      bytes = await onGenerate();
-                    } else if (pdfUrl != null) {
-                      final fullUrl = pdfUrl.startsWith('http')
-                          ? pdfUrl
-                          : '${HttpUrls.baseUrl}$pdfUrl';
-                      final response = await dio.Dio().get<Uint8List>(
-                        fullUrl,
-                        options:
-                            dio.Options(responseType: dio.ResponseType.bytes),
-                      );
-                      bytes = response.data;
-                    }
-
-                    if (bytes != null && bytes.isNotEmpty) {
-                      final fileName = '${title.replaceAll(' ', '_')}.pdf';
-                      if (Platform.isAndroid) {
-                        try {
-                          await FileDownloader.saveFile(bytes, fileName);
-                          Loader.stopLoader(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Downloaded to Downloads folder'),
-                              backgroundColor: Colors.green,
-                            ),
-                          );
-                        } catch (e) {
-                          Loader.stopLoader(context);
-                          await Printing.sharePdf(
-                              bytes: bytes, filename: fileName);
-                        }
-                      } else {
-                        Loader.stopLoader(context);
-                        await Printing.sharePdf(
-                            bytes: bytes, filename: fileName);
-                      }
-                    } else {
-                      Loader.stopLoader(context);
-                    }
-                  } catch (e) {
-                    Loader.stopLoader(context);
-                    debugPrint('Error downloading PDF: $e');
-                  }
+                  _downloadPdf(
+                    context: context,
+                    title: title,
+                    onGenerate: onGenerate,
+                    pdfUrl: pdfUrl,
+                    fileName: fileName,
+                  );
                 },
               ),
               const SizedBox(height: 16),
@@ -287,5 +208,59 @@ class PdfActionHelper {
         );
       },
     );
+  }
+
+  static Future<void> _downloadPdf({
+    required BuildContext context,
+    required String title,
+    Future<Uint8List> Function()? onGenerate,
+    String? pdfUrl,
+    String? fileName,
+  }) async {
+    await Loader.showLoader(context);
+    try {
+      Uint8List? bytes;
+      if (onGenerate != null) {
+        bytes = await onGenerate();
+      } else if (pdfUrl != null) {
+        final fullUrl =
+            pdfUrl.startsWith('http') ? pdfUrl : '${HttpUrls.baseUrl}$pdfUrl';
+        final response = await dio.Dio().get<Uint8List>(
+          fullUrl,
+          options: dio.Options(responseType: dio.ResponseType.bytes),
+        );
+        bytes = response.data;
+      }
+
+      if (bytes != null && bytes.isNotEmpty) {
+        final resolvedName = fileName ?? '${title.replaceAll(' ', '_')}.pdf';
+
+        if (kIsWeb || Platform.isAndroid) {
+          try {
+            await FileDownloader.saveFile(bytes, resolvedName);
+            Loader.stopLoader(context);
+            if (!kIsWeb && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Downloaded to Downloads folder'),
+                  backgroundColor: Colors.green,
+                ),
+              );
+            }
+          } catch (e) {
+            Loader.stopLoader(context);
+            await Printing.sharePdf(bytes: bytes, filename: resolvedName);
+          }
+        } else {
+          Loader.stopLoader(context);
+          await Printing.sharePdf(bytes: bytes, filename: resolvedName);
+        }
+      } else {
+        Loader.stopLoader(context);
+      }
+    } catch (e) {
+      Loader.stopLoader(context);
+      debugPrint('Error downloading PDF: $e');
+    }
   }
 }

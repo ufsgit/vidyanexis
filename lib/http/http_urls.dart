@@ -38,6 +38,7 @@ class HttpUrls {
   // static String baseUrl = 'https://coopaenergyapi.ufstech.net.in/';
   // static String baseUrl = 'https://bodhieapi.ufstech.net.in/';
   static String baseUrl = 'https://solarisapi.ufstech.net.in/';
+  //anusree - static String baseUrl = 'https://28tzz0hf-3512.inc1.devtunnels.ms/';
 //dev
 
   // Local Backend Server
@@ -565,4 +566,5 @@ class HttpUrls {
   static String getPdfonepagequotationadmax = "lead/get_pdf_onepagequotationadmax/";
   static String getPdfrefundrequestadmax = "lead/get_pdf_refundrequestadmax/";
   static String getPdfadmaxvendorfeasibilityreport = "lead/get_pdf_admax_vendor_feasibility_report/";
+  static String getadmaxPdf = "lead/get_pdf_admax_vendor_agreement/";
 }

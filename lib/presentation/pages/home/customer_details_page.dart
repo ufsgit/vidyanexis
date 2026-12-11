@@ -7236,6 +7236,13 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           buttonText: 'Admax Onepage Quotation',
           urlEndpoint: HttpUrls.getPdfonepagequotationadmax,
         ),
+      if (settingsprovider.menuIsViewMap[256] == 1 && isNotLead)
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Admax agreement',
+          urlEndpoint: HttpUrls.getadmaxPdf,
+        ),
       if (hasMenuPerm(63))
         CustomElevatedButton(
           radius: 4,
