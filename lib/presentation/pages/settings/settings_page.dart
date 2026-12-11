@@ -1026,7 +1026,7 @@ class _SettingsPageBodyState extends State<SettingsPageBody> {
       if (settingsProvider.menuIsViewMap[85].toString() == '1')
         _buildMenuItem(context, 'Forms', Icons.format_list_bulleted,
             isMobile: isMobile),
-      if (settingsProvider.menuIsViewMap[253].toString() == '1')
+      if (settingsProvider.menuIsViewMap[257].toString() == '1')
         _buildMenuItem(context, 'Campaign', Icons.campaign, isMobile: isMobile),
       if (settingsProvider.menuIsViewMap[170].toString() == '1')
         _buildMenuItem(context, 'Priority Management', Icons.low_priority,
