@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,6 +50,93 @@ class _AddAttendanceWidgetState extends State<AddAttendanceWidget> {
     }
 
     return null;
+  }
+
+  void _showLocationRequiredDialog(
+    BuildContext context,
+    String message, {
+    bool isPermanentlyDenied = false,
+    bool isServiceDisabled = false,
+  }) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.location_off_rounded,
+                  color: Colors.red.shade600,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Location Required',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            message.isNotEmpty
+                ? message
+                : 'Location permission is required to check in or check out. Attendance cannot be marked without your location.',
+            style: const TextStyle(
+              color: Color(0xFF475569),
+              fontSize: 14,
+              height: 1.4,
+            ),
+          ),
+          actions: [
+            if (!kIsWeb && (isPermanentlyDenied || isServiceDisabled))
+              TextButton(
+                onPressed: () async {
+                  Navigator.pop(dialogContext);
+                  if (isServiceDisabled) {
+                    await Geolocator.openLocationSettings();
+                  } else {
+                    await Geolocator.openAppSettings();
+                  }
+                },
+                child: Text(
+                  'Open Settings',
+                  style: TextStyle(
+                    color: AppColors.appViolet,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.appViolet,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void showErrorDialog(BuildContext context, String message) {
@@ -419,8 +508,23 @@ class _AddAttendanceWidgetState extends State<AddAttendanceWidget> {
                   }
                 } catch (_) {}
 
-                await attendanceProvider.getLocation(
+                final locationFetched = await attendanceProvider.getLocation(
                     context: context, showLoading: false);
+                if (!locationFetched) {
+                  Loader.stopLoader(context);
+                  loaderShown = false;
+                  if (context.mounted) {
+                    _showLocationRequiredDialog(
+                      context,
+                      attendanceProvider.locationError,
+                      isPermanentlyDenied:
+                          attendanceProvider.isLocationPermanentlyDenied,
+                      isServiceDisabled:
+                          attendanceProvider.isLocationServiceDisabled,
+                    );
+                  }
+                  return;
+                }
 
                 bool success = false;
                 if (isCheckedIn) {

@@ -1986,13 +1986,13 @@ class _tasksPageReportState extends State<TaskPage> {
                                   ),
                                 ] +
                                 settingsProvider.departmentModel
-                                    .map((branch) => DropdownMenuItem<int>(
-                                          value: branch.departmentId,
+                                    .map((dept) => DropdownMenuItem<int>(
+                                          value: dept.departmentId,
                                           child: ConstrainedBox(
                                             constraints: const BoxConstraints(
                                                 maxWidth: 150),
                                             child: Text(
-                                              branch.departmentName ?? '',
+                                              dept.departmentName ?? '',
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
                                                   fontFamily: 'PlusJakartaSans',
@@ -2017,6 +2017,79 @@ class _tasksPageReportState extends State<TaskPage> {
                       ),
                     ),
 
+                    if (settingsProvider.isBranchFilterEnabled)
+                      // Branch Filter
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                              color: reportsProvider.selectedBranch != null &&
+                                      reportsProvider.selectedBranch != 0
+                                  ? AppColors.primaryBlue
+                                  : Colors.grey[300]!),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Branch: ',
+                                style: TextStyle(
+                                    fontFamily: 'PlusJakartaSans',
+                                    color: Colors.black,
+                                    fontSize: 14)),
+                            DropdownButton<int>(
+                              value: reportsProvider.selectedBranch,
+                              hint: const Text('All',
+                                  style: TextStyle(
+                                      fontFamily: 'PlusJakartaSans',
+                                      color: Colors.black,
+                                      fontSize: 14)),
+                              items: [
+                                    const DropdownMenuItem<int>(
+                                      value: 0,
+                                      child: Text('All',
+                                          style: TextStyle(
+                                              fontFamily: 'PlusJakartaSans',
+                                              color: Colors.black,
+                                              fontSize: 14)),
+                                    ),
+                                  ] +
+                                  settingsProvider.branchModel
+                                      .where((branch) => branch.branchId != null)
+                                      .map((branch) => DropdownMenuItem<int>(
+                                            value: branch.branchId,
+                                            child: ConstrainedBox(
+                                              constraints: const BoxConstraints(
+                                                  maxWidth: 150),
+                                              child: Text(
+                                                branch.branchName ?? '',
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                    fontFamily:
+                                                        'PlusJakartaSans',
+                                                    color: Colors.black,
+                                                    fontSize: 14),
+                                              ),
+                                            ),
+                                          ))
+                                      .toList(),
+                              onChanged: (int? newValue) {
+                                if (newValue != null) {
+                                  reportsProvider.setBranchFilter(newValue);
+                                  reportsProvider.goToPage(1);
+                                  reportsProvider.searchTaskByCustomer(context);
+                                }
+                              },
+                              underline: Container(),
+                              isDense: true,
+                              iconSize: 18,
+                            ),
+                          ],
+                        ),
+                      ),
+
                     //Priority Filter
                     _buildPriorityFilter(reportsProvider),
 
@@ -2035,6 +2108,8 @@ class _tasksPageReportState extends State<TaskPage> {
                             reportsProvider.selectedEnquiryFor != 0) ||
                         (reportsProvider.selectedDepartment != null &&
                             reportsProvider.selectedDepartment != 0) ||
+                        (reportsProvider.selectedBranch != null &&
+                            reportsProvider.selectedBranch != 0) ||
                         (reportsProvider.selectedPriority != 0) ||
                         reportsProvider.Search.isNotEmpty)
                       ElevatedButton(
@@ -2339,6 +2414,63 @@ class _tasksPageReportState extends State<TaskPage> {
                                   )),
                         ],
                       ),
+                      const SizedBox(height: 16),
+                      const CustomText('Department',
+                          fontSize: 16, fontWeight: FontWeight.bold),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          FilterChipWidget(
+                            label: 'All',
+                            isSelected: reportsProvider.selectedDepartmentIds
+                                .contains(0),
+                            onTap: () =>
+                                reportsProvider.toggleDepartmentFilter(0),
+                          ),
+                          ...settingsProvider.departmentModel
+                              .map((dept) => FilterChipWidget(
+                                    label: dept.departmentName,
+                                    isSelected: reportsProvider
+                                        .selectedDepartmentIds
+                                        .contains(dept.departmentId),
+                                    onTap: () =>
+                                        reportsProvider.toggleDepartmentFilter(
+                                            dept.departmentId),
+                                  )),
+                        ],
+                      ),
+                      if (settingsProvider.isBranchFilterEnabled) ...[
+                        const SizedBox(height: 16),
+                        const CustomText('Branch',
+                            fontSize: 16, fontWeight: FontWeight.bold),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            FilterChipWidget(
+                              label: 'All',
+                              isSelected:
+                                  reportsProvider.selectedBranchIds.contains(0),
+                              onTap: () =>
+                                  reportsProvider.toggleBranchFilter(0),
+                            ),
+                            ...settingsProvider.branchModel
+                                .where((b) => b.branchId != null)
+                                .map((branch) => FilterChipWidget(
+                                      label: branch.branchName ?? '',
+                                      isSelected: reportsProvider
+                                          .selectedBranchIds
+                                          .contains(branch.branchId),
+                                      onTap: () =>
+                                          reportsProvider.toggleBranchFilter(
+                                              branch.branchId!),
+                                    )),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 24),
                       if (reportsProvider.fromDate != null ||
                           reportsProvider.toDate != null ||
@@ -2351,6 +2483,10 @@ class _tasksPageReportState extends State<TaskPage> {
                           !reportsProvider.selectedTaskTypeFilterIds
                               .every((id) => id == 0) ||
                           !reportsProvider.selectedEnquiryForIds
+                              .every((id) => id == 0) ||
+                          !reportsProvider.selectedDepartmentIds
+                              .every((id) => id == 0) ||
+                          !reportsProvider.selectedBranchIds
                               .every((id) => id == 0) ||
                           reportsProvider.Search.isNotEmpty)
                         SizedBox(

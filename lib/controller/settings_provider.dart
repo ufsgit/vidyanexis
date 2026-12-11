@@ -1095,6 +1095,39 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Branch Filter (Company Permission ID: 84)
+  /// Value = 1 -> Display separate Branch and Department filters on Lead, Customer, and Task pages.
+  /// Value = 0 or absent -> Display only Department filter (same as before without Branch filter).
+  int _branchFilter = 0;
+  int get branchFilter {
+    if (_companyDetails.isNotEmpty &&
+        _companyDetails[0].permissions.isNotEmpty) {
+      for (var p in _companyDetails[0].permissions) {
+        if (p.companyPermissionId == 84 ||
+            p.companyPermissionId.toString() == '84') {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+      for (var p in _companyDetails[0].permissions) {
+        final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+            .trim()
+            .toLowerCase();
+        if (cap.contains('branch filter') || cap.contains('branch_filter')) {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+    }
+    return (_branchFilter == 1 || _branchFilter.toString() == '1') ? 1 : 0;
+  }
+
+  bool get isBranchFilterEnabled => branchFilter == 1;
+
+  void setBranchFilter(int value) {
+    _branchFilter = value;
+    _syncStateToPermissionsList(84, value);
+    notifyListeners();
+  }
+
   int _recordVoiceNote = 0;
   int get recordVoiceNote => _recordVoiceNote;
 
@@ -1544,6 +1577,11 @@ class SettingsProvider extends ChangeNotifier {
             (caption.toLowerCase().contains('lucid periodic service') ||
                 caption.toLowerCase().contains('lucid_periodic_service')))) {
       _lucidPeriodicService = value;
+    } else if (permissionId == 84 ||
+        (caption != null &&
+            (caption.toLowerCase().contains('branch filter') ||
+                caption.toLowerCase().contains('branch_filter')))) {
+      _branchFilter = value;
     } else if (caption != null &&
         (caption.toLowerCase().contains('quotation product name') ||
             caption.toLowerCase().contains('quotation_product_name'))) {
@@ -1923,6 +1961,16 @@ class SettingsProvider extends ChangeNotifier {
               cap.contains('lucid_periodic_service');
         });
       }
+      if (index == -1 && permissionId == 84) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 84 ||
+              p.companyPermissionId.toString() == '84') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('branch filter') || cap.contains('branch_filter');
+        });
+      }
       if (index != -1) {
         final old = _companyDetails[0].permissions[index];
         _companyDetails[0].permissions[index] = CompanyPermission(
@@ -2089,6 +2137,16 @@ class SettingsProvider extends ChangeNotifier {
               .toLowerCase();
           return cap.contains('lucid periodic service') ||
               cap.contains('lucid_periodic_service');
+        });
+      }
+      if (index == -1 && permissionId == 84) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 84 ||
+              p.companyPermissionId.toString() == '84') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('branch filter') || cap.contains('branch_filter');
         });
       }
       if (index != -1) {
@@ -6482,6 +6540,7 @@ class SettingsProvider extends ChangeNotifier {
     _c9xchecklist = 0;
     _esatchecklist = 0;
     _departmentMenu = 0;
+    _branchFilter = 0;
     _quotationProductName = 0;
     _estaNewLeadPosition = 0;
     _jbDefault = 0;

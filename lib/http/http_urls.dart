@@ -232,6 +232,7 @@ class HttpUrls {
   static String searchAdminDashboard = "attendance/Search_Admin_Dashboard";
   static String saveItem = "item/create_Item";
   static String getItemList = "item/get_all_items";
+  static String getItemFields = "item/Get_Item_Fields";
   static String getItemsDropdown = "item/get_Items_Dropdown";
   static String getItemMaterials = "item/get_item_details";
   static String deleteItem = "item/delete_item_details";

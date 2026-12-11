@@ -77,6 +77,13 @@ class LeadDepartmentFilterOption {
   const LeadDepartmentFilterOption({required this.id, required this.name});
 }
 
+class LeadBranchFilterOption {
+  final int id;
+  final String name;
+
+  const LeadBranchFilterOption({required this.id, required this.name});
+}
+
 class LeadPage extends StatefulWidget {
   final bool fromDashBoard;
 
@@ -112,6 +119,10 @@ class _LeadsPageState extends State<LeadPage> {
   final TextEditingController _departmentFilterController =
       TextEditingController(text: 'All');
   final FocusNode _departmentFilterFocusNode = FocusNode();
+
+  final TextEditingController _branchFilterController =
+      TextEditingController(text: 'All');
+  final FocusNode _branchFilterFocusNode = FocusNode();
   // final ScrollController _horizontalScrollController = ScrollController();
   // final ScrollController _verticalScrollController = ScrollController();
   final _horizontalScrollController = ScrollController();
@@ -184,6 +195,8 @@ class _LeadsPageState extends State<LeadPage> {
     _enquirySourceFilterFocusNode.dispose();
     _departmentFilterController.dispose();
     _departmentFilterFocusNode.dispose();
+    _branchFilterController.dispose();
+    _branchFilterFocusNode.dispose();
     super.dispose();
   }
 
@@ -1034,7 +1047,9 @@ class _LeadsPageState extends State<LeadPage> {
                     ],
                     _buildEnquiryForFilter(leadProvider, provider),
                     _buildEnquirySourceFilter(leadProvider, provider),
-                    _buildBranchFilter(leadProvider, settingsProvider),
+                    _buildDepartmentFilter(leadProvider, settingsProvider),
+                    if (settingsProvider.isBranchFilterEnabled)
+                      _buildBranchFilter(leadProvider, settingsProvider),
                     _buildPriorityFilter(leadProvider),
                     if (leadProvider.fromDate != null ||
                         leadProvider.toDate != null ||
@@ -1046,6 +1061,8 @@ class _LeadsPageState extends State<LeadPage> {
                             leadProvider.selectedEnquiryFor != 0) ||
                         (leadProvider.selectedEnquirySource != null &&
                             leadProvider.selectedEnquirySource != 0) ||
+                        (leadProvider.selectedDepartment != null &&
+                            leadProvider.selectedDepartment != 0) ||
                         (leadProvider.selectedBranch != null &&
                             leadProvider.selectedBranch != 0) ||
                         (leadProvider.selectedPriority != null &&
@@ -1061,6 +1078,7 @@ class _LeadsPageState extends State<LeadPage> {
                           _enquiryForFilterController.text = 'All';
                           _enquirySourceFilterController.text = 'All';
                           _departmentFilterController.text = 'All';
+                          _branchFilterController.text = 'All';
                           leadProvider.getSearchLeads(context);
                         },
                         style: ElevatedButton.styleFrom(
@@ -3698,14 +3716,134 @@ class _LeadsPageState extends State<LeadPage> {
     );
   }
 
-  Widget _buildBranchFilter(
+  Widget _buildDepartmentFilter(
       LeadsProvider leadsProvider, SettingsProvider settingsProvider) {
     final departmentOptions = [
       const LeadDepartmentFilterOption(id: 0, name: 'All'),
+      ...settingsProvider.departmentModel.map(
+        (dept) => LeadDepartmentFilterOption(
+          id: dept.departmentId,
+          name: dept.departmentName,
+        ),
+      ),
+    ];
+
+    final currentDeptId = leadsProvider.selectedDepartment ?? 0;
+    String currentDeptName = 'All';
+    if (currentDeptId != 0) {
+      for (final d in settingsProvider.departmentModel) {
+        if (d.departmentId == currentDeptId) {
+          currentDeptName = d.departmentName;
+          break;
+        }
+      }
+    }
+
+    if (!_departmentFilterFocusNode.hasFocus &&
+        _departmentFilterController.text != currentDeptName) {
+      _departmentFilterController.text = currentDeptName;
+    }
+
+    final bool isFilterActive = leadsProvider.selectedDepartment != null &&
+        leadsProvider.selectedDepartment != 0;
+
+    return SizedBox(
+      width: 230,
+      child: CustomAutocompleteSearch<LeadDepartmentFilterOption>(
+        items: departmentOptions,
+        displayStringFunction: (item) => item.name,
+        defaultText: currentDeptName,
+        controller: _departmentFilterController,
+        focusNode: _departmentFilterFocusNode,
+        labelText: 'Department',
+        suffixIcon:
+            const Icon(Icons.search, size: 20, color: AppColors.textGrey2),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        borderColor: isFilterActive ? AppColors.primaryBlue : Colors.grey[300]!,
+        focusedBorderColor: AppColors.primaryBlue,
+        showOptionsOnTap: true,
+        maxHeight: 300,
+        customOptionsBuilder: (TextEditingValue textEditingValue) {
+          final query = textEditingValue.text.toLowerCase().trim();
+          if (query.isEmpty || query == 'all') {
+            return departmentOptions;
+          }
+          final matches = departmentOptions
+              .where((item) => item.name.toLowerCase().contains(query));
+          if (matches.isEmpty) {
+            return departmentOptions;
+          }
+          return matches;
+        },
+        onSelected: (LeadDepartmentFilterOption selected) {
+          _departmentFilterController.text = selected.name;
+          leadsProvider.setDepartmentFilter(selected.id);
+          leadsProvider.setSearchCriteria(
+            searchController.text,
+            leadsProvider.formattedFromDate,
+            leadsProvider.formattedToDate,
+            leadId: leadIdController.text,
+          );
+          leadsProvider.getSearchLeads(context);
+        },
+        onChanged: (value) {
+          final query = value.toLowerCase().trim();
+          if (query.isEmpty) {
+            if (leadsProvider.selectedDepartment != null &&
+                leadsProvider.selectedDepartment != 0) {
+              leadsProvider.setDepartmentFilter(0);
+              leadsProvider.setSearchCriteria(
+                searchController.text,
+                leadsProvider.formattedFromDate,
+                leadsProvider.formattedToDate,
+                leadId: leadIdController.text,
+              );
+              leadsProvider.getSearchLeads(context);
+            }
+          }
+        },
+        onSubmitted: (value) {
+          final query = value.toLowerCase().trim();
+          if (query.isEmpty || query == 'all') {
+            leadsProvider.setDepartmentFilter(0);
+            leadsProvider.setSearchCriteria(
+              searchController.text,
+              leadsProvider.formattedFromDate,
+              leadsProvider.formattedToDate,
+              leadId: leadIdController.text,
+            );
+            leadsProvider.getSearchLeads(context);
+          } else {
+            final match = departmentOptions.firstWhere(
+              (item) => item.name.toLowerCase().trim() == query,
+              orElse: () => const LeadDepartmentFilterOption(id: -1, name: ''),
+            );
+            if (match.id != -1) {
+              _departmentFilterController.text = match.name;
+              leadsProvider.setDepartmentFilter(match.id);
+              leadsProvider.setSearchCriteria(
+                searchController.text,
+                leadsProvider.formattedFromDate,
+                leadsProvider.formattedToDate,
+                leadId: leadIdController.text,
+              );
+              leadsProvider.getSearchLeads(context);
+            }
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _buildBranchFilter(
+      LeadsProvider leadsProvider, SettingsProvider settingsProvider) {
+    final branchOptions = [
+      const LeadBranchFilterOption(id: 0, name: 'All'),
       ...settingsProvider.branchModel
           .where((branch) => branch.branchId != null)
           .map(
-            (branch) => LeadDepartmentFilterOption(
+            (branch) => LeadBranchFilterOption(
               id: branch.branchId!,
               name: branch.branchName ?? '',
             ),
@@ -3723,47 +3861,45 @@ class _LeadsPageState extends State<LeadPage> {
       }
     }
 
-    if (!_departmentFilterFocusNode.hasFocus &&
-        _departmentFilterController.text != currentBranchName) {
-      _departmentFilterController.text = currentBranchName;
+    if (!_branchFilterFocusNode.hasFocus &&
+        _branchFilterController.text != currentBranchName) {
+      _branchFilterController.text = currentBranchName;
     }
 
-    final bool isFilterActive =
-        leadsProvider.selectedBranch != null &&
+    final bool isFilterActive = leadsProvider.selectedBranch != null &&
         leadsProvider.selectedBranch != 0;
 
     return SizedBox(
       width: 230,
-      child: CustomAutocompleteSearch<LeadDepartmentFilterOption>(
-        items: departmentOptions,
+      child: CustomAutocompleteSearch<LeadBranchFilterOption>(
+        items: branchOptions,
         displayStringFunction: (item) => item.name,
         defaultText: currentBranchName,
-        controller: _departmentFilterController,
-        focusNode: _departmentFilterFocusNode,
-        labelText: 'Department',
+        controller: _branchFilterController,
+        focusNode: _branchFilterFocusNode,
+        labelText: 'Branch',
         suffixIcon:
             const Icon(Icons.search, size: 20, color: AppColors.textGrey2),
         contentPadding:
             const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-        borderColor:
-            isFilterActive ? AppColors.primaryBlue : Colors.grey[300]!,
+        borderColor: isFilterActive ? AppColors.primaryBlue : Colors.grey[300]!,
         focusedBorderColor: AppColors.primaryBlue,
         showOptionsOnTap: true,
         maxHeight: 300,
         customOptionsBuilder: (TextEditingValue textEditingValue) {
           final query = textEditingValue.text.toLowerCase().trim();
           if (query.isEmpty || query == 'all') {
-            return departmentOptions;
+            return branchOptions;
           }
-          final matches = departmentOptions.where(
-              (item) => item.name.toLowerCase().contains(query));
+          final matches = branchOptions
+              .where((item) => item.name.toLowerCase().contains(query));
           if (matches.isEmpty) {
-            return departmentOptions;
+            return branchOptions;
           }
           return matches;
         },
-        onSelected: (LeadDepartmentFilterOption selected) {
-          _departmentFilterController.text = selected.name;
+        onSelected: (LeadBranchFilterOption selected) {
+          _branchFilterController.text = selected.name;
           leadsProvider.setBranchFilter(selected.id);
           leadsProvider.setSearchCriteria(
             searchController.text,
@@ -3801,12 +3937,12 @@ class _LeadsPageState extends State<LeadPage> {
             );
             leadsProvider.getSearchLeads(context);
           } else {
-            final match = departmentOptions.firstWhere(
+            final match = branchOptions.firstWhere(
               (item) => item.name.toLowerCase().trim() == query,
-              orElse: () => const LeadDepartmentFilterOption(id: -1, name: ''),
+              orElse: () => const LeadBranchFilterOption(id: -1, name: ''),
             );
             if (match.id != -1) {
-              _departmentFilterController.text = match.name;
+              _branchFilterController.text = match.name;
               leadsProvider.setBranchFilter(match.id);
               leadsProvider.setSearchCriteria(
                 searchController.text,

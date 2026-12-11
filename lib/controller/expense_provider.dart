@@ -15,6 +15,7 @@ import 'package:vidyanexis/controller/models/customer_details_model.dart';
 import 'package:vidyanexis/controller/models/expense_management_model.dart';
 import 'package:vidyanexis/controller/models/expense_type_model.dart';
 import 'package:vidyanexis/controller/models/item_document_model.dart';
+import 'package:vidyanexis/controller/models/item_field_model.dart';
 import 'package:vidyanexis/controller/models/item_list_model.dart';
 import 'package:vidyanexis/controller/models/item_lists_model.dart';
 import 'package:vidyanexis/controller/models/item_settings_model.dart';
@@ -32,6 +33,75 @@ import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart
 import 'package:vidyanexis/utils/extensions.dart';
 
 class ExpenseProvider extends ChangeNotifier {
+  List<ItemField> _itemFields = [];
+  List<ItemField> get itemFields => _itemFields;
+
+  Future<void> getItemFieldsApi() async {
+    try {
+      final response =
+          await HttpRequest.httpGetRequest(endPoint: HttpUrls.getItemFields);
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data != null && data is List) {
+          _itemFields = data.map((e) => ItemField.fromJson(e)).toList();
+        } else if (data is Map<String, dynamic> && data['data'] is List) {
+          _itemFields = (data['data'] as List)
+              .map((e) => ItemField.fromJson(e))
+              .toList();
+        } else {
+          _itemFields = [];
+        }
+      } else {
+        _itemFields = [];
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Exception occurred in getItemFieldsApi: $e');
+      _itemFields = [];
+      notifyListeners();
+    }
+  }
+
+  String getItemFieldName(int fieldId, String defaultName) {
+    if (_itemFields.isEmpty) return defaultName;
+    try {
+      final field = _itemFields.firstWhere(
+        (element) => element.itemFieldsId == fieldId,
+      );
+      return (field.itemFieldsName != null &&
+              field.itemFieldsName!.trim().isNotEmpty)
+          ? field.itemFieldsName!
+          : defaultName;
+    } catch (e) {
+      return defaultName;
+    }
+  }
+
+  bool isItemFieldVisible(int fieldId) {
+    if (_itemFields.isEmpty) return false;
+    try {
+      final field = _itemFields.firstWhere(
+        (element) => element.itemFieldsId == fieldId,
+      );
+      return field.isVisibility == 1;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  bool isItemFieldCaptionLoad(int fieldId) {
+    if (_itemFields.isEmpty) return false;
+    try {
+      final field = _itemFields.firstWhere(
+        (element) => element.itemFieldsId == fieldId,
+      );
+      return field.captionLoad == 1 || field.captionLoad == 2;
+    } catch (e) {
+      return false;
+    }
+  }
+
   String _selectedMenu = 'Item';
   String get selectedMenu => _selectedMenu;
 
@@ -1958,8 +2028,9 @@ class ExpenseProvider extends ChangeNotifier {
       if (response!.statusCode == 200) {
         final data = response.data;
         searchItemList(context: context, isFilter: false);
-        Navigator.pop(context);
+
         Loader.stopLoader(context);
+        Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(

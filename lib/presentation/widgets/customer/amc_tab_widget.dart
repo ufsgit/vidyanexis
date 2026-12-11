@@ -280,7 +280,7 @@ class _AmcTabWidgetState extends State<AmcTabWidget> {
                 if (provider.isPeriodicServiceFieldVisible(2))
                   _buildHeaderCell(
                       settingsprovider.isLucidPeriodicServiceEnabled
-                          ? 'Product Name'
+                          ? 'Technician Name'
                           : provider.getPeriodicServiceFieldName(
                               2, 'Technician Name'),
                       flex: 2),

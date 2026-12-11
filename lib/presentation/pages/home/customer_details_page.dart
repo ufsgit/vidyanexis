@@ -2491,31 +2491,31 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                     const SizedBox(
                                                                         height:
                                                                             2),
-                                                                    DetailRow(
-                                                                      label:
-                                                                          "District",
-                                                                      value: customerDetailsProvider
-                                                                              .leadDetails![0]
-                                                                              .address2 ??
-                                                                          '',
-                                                                    ),
-                                                                    const SizedBox(
-                                                                        height:
-                                                                            2),
-                                                                    DetailRow(
-                                                                      label:
-                                                                          "Place",
-                                                                      value: customerDetailsProvider
-                                                                              .leadDetails![0]
-                                                                              .address1 ??
-                                                                          '',
-                                                                    ),
-                                                                    ..._getBasicCustomFields(
-                                                                        customerDetailsProvider,
-                                                                        leadProvider),
-                                                                    const SizedBox(
-                                                                        height:
-                                                                            2),
+                                                                    // DetailRow(
+                                                                    //   label:
+                                                                    //       "District",
+                                                                    //   value: customerDetailsProvider
+                                                                    //           .leadDetails![0]
+                                                                    //           .address2 ??
+                                                                    //       '',
+                                                                    // ),
+                                                                    // const SizedBox(
+                                                                    //     height:
+                                                                    //         2),
+                                                                    // DetailRow(
+                                                                    //   label:
+                                                                    //       "Place",
+                                                                    //   value: customerDetailsProvider
+                                                                    //           .leadDetails![0]
+                                                                    //           .address1 ??
+                                                                    //       '',
+                                                                    // ),
+                                                                    // ..._getBasicCustomFields(
+                                                                    //     customerDetailsProvider,
+                                                                    //     leadProvider),
+                                                                    // const SizedBox(
+                                                                    //     height:
+                                                                    //         2),
                                                                     DetailRow(
                                                                       label:
                                                                           "Enquiry Source",
@@ -2538,63 +2538,67 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                     const SizedBox(
                                                                         height:
                                                                             2),
+                                                                    // DetailRow(
+                                                                    //   label:
+                                                                    //       "Total project cost",
+                                                                    //   value: customerDetailsProvider
+                                                                    //       .leadDetails![
+                                                                    //           0]
+                                                                    //       .displayProjectCost,
+                                                                    // ),
+                                                                    // const SizedBox(
+                                                                    //     height:
+                                                                    //         2),
+                                                                    // DetailRow(
+                                                                    //   label:
+                                                                    //       "Total Expense",
+                                                                    //   value: customerDetailsProvider
+                                                                    //           .leadDetails![
+                                                                    //               0]
+                                                                    //           .displayTotalExpense
+                                                                    //           .isNotEmpty
+                                                                    //       ? customerDetailsProvider
+                                                                    //           .leadDetails![
+                                                                    //               0]
+                                                                    //           .displayTotalExpense
+                                                                    //       : (customerDetailsProvider.expenseList.isNotEmpty
+                                                                    //           ? customerDetailsProvider.expenseList.fold<double>(0.0, (sum, item) => sum + (item.amount ?? 0.0)).toStringAsFixed(2).replaceAll(RegExp(r'\.00$'), '')
+                                                                    //           : ''),
+                                                                    // ),
+                                                                    // const SizedBox(
+                                                                    //     height:
+                                                                    //         2),
+                                                                    // DetailRow(
+                                                                    //   label:
+                                                                    //       "Balance Amount",
+                                                                    //   value: customerDetailsProvider
+                                                                    //           .leadDetails![
+                                                                    //               0]
+                                                                    //           .displayBalanceAmount
+                                                                    //           .isNotEmpty
+                                                                    //       ? customerDetailsProvider
+                                                                    //           .leadDetails![
+                                                                    //               0]
+                                                                    //           .displayBalanceAmount
+                                                                    //       : (customerDetailsProvider.balanceTotal.isNotEmpty && customerDetailsProvider.balanceTotal != '0' && customerDetailsProvider.balanceTotal != '0.0'
+                                                                    //           ? customerDetailsProvider.balanceTotal.replaceAll(RegExp(r'\.0+$'), '')
+                                                                    //           : ''),
+                                                                    // ),
+                                                                    // const SizedBox(
+                                                                    //     height:
+                                                                    //         2),
+                                                                    if (settingsprovider
+                                                                            .menuIsViewMap[201] ==
+                                                                        1) ...[
                                                                     DetailRow(
                                                                       label:
-                                                                          "Total project cost",
-                                                                      value: customerDetailsProvider
-                                                                          .leadDetails![
-                                                                              0]
-                                                                          .displayProjectCost,
-                                                                    ),
-                                                                    const SizedBox(
-                                                                        height:
-                                                                            2),
-                                                                    DetailRow(
-                                                                      label:
-                                                                          "Total Expense",
-                                                                      value: customerDetailsProvider
-                                                                              .leadDetails![
-                                                                                  0]
-                                                                              .displayTotalExpense
-                                                                              .isNotEmpty
-                                                                          ? customerDetailsProvider
-                                                                              .leadDetails![
-                                                                                  0]
-                                                                              .displayTotalExpense
-                                                                          : (customerDetailsProvider.expenseList.isNotEmpty
-                                                                              ? customerDetailsProvider.expenseList.fold<double>(0.0, (sum, item) => sum + (item.amount ?? 0.0)).toStringAsFixed(2).replaceAll(RegExp(r'\.00$'), '')
-                                                                              : ''),
-                                                                    ),
-                                                                    const SizedBox(
-                                                                        height:
-                                                                            2),
-                                                                    DetailRow(
-                                                                      label:
-                                                                          "Balance Amount",
-                                                                      value: customerDetailsProvider
-                                                                              .leadDetails![
-                                                                                  0]
-                                                                              .displayBalanceAmount
-                                                                              .isNotEmpty
-                                                                          ? customerDetailsProvider
-                                                                              .leadDetails![
-                                                                                  0]
-                                                                              .displayBalanceAmount
-                                                                          : (customerDetailsProvider.balanceTotal.isNotEmpty && customerDetailsProvider.balanceTotal != '0' && customerDetailsProvider.balanceTotal != '0.0'
-                                                                              ? customerDetailsProvider.balanceTotal.replaceAll(RegExp(r'\.0+$'), '')
-                                                                              : ''),
-                                                                    ),
-                                                                    const SizedBox(
-                                                                        height:
-                                                                            2),
-                                                                    DetailRow(
-                                                                      label:
-                                                                          "Sub Source",
+                                                                          "Reference Name",
                                                                       value: customerDetailsProvider
                                                                           .leadDetails![
                                                                               0]
                                                                           .referenceName,
                                                                     ),
+                                                                    ],
                                                                     if (settingsprovider
                                                                             .menuIsViewMap[247] ==
                                                                         1) ...[
@@ -2612,34 +2616,34 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                   ],
                                                                 ),
                                                                 // Contact
-                                                                CustomerCard(
-                                                                  title:
-                                                                      "Contact",
-                                                                  content: [
-                                                                    Padding(
-                                                                      padding: const EdgeInsets
-                                                                          .all(
-                                                                          8.0),
-                                                                      child:
-                                                                          Divider(
-                                                                        color: Colors
-                                                                            .grey
-                                                                            .withOpacity(0.4),
-                                                                        thickness:
-                                                                            0.4,
-                                                                        height:
-                                                                            1,
-                                                                      ),
-                                                                    ),
-                                                                    DetailRow(
-                                                                        label:
-                                                                            "Phone no",
-                                                                        value: customerDetailsProvider
-                                                                            .leadDetails![0]
-                                                                            .contactNumber
-                                                                            .toString()),
-                                                                  ],
-                                                                ),
+                                                                // CustomerCard(
+                                                                //   title:
+                                                                //       "Contact",
+                                                                //   content: [
+                                                                //     Padding(
+                                                                //       padding: const EdgeInsets
+                                                                //           .all(
+                                                                //           8.0),
+                                                                //       child:
+                                                                //           Divider(
+                                                                //         color: Colors
+                                                                //             .grey
+                                                                //             .withOpacity(0.4),
+                                                                //         thickness:
+                                                                //             0.4,
+                                                                //         height:
+                                                                //             1,
+                                                                //       ),
+                                                                //     ),
+                                                                //     DetailRow(
+                                                                //         label:
+                                                                //             "Phone no",
+                                                                //         value: customerDetailsProvider
+                                                                //             .leadDetails![0]
+                                                                //             .contactNumber
+                                                                //             .toString()),
+                                                                //   ],
+                                                                // ),
                                                                 // More Info
                                                                 // CustomerCard(
                                                                 //   title:
@@ -3204,27 +3208,27 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                     .contactNumber
                                                                     .toString(),
                                                               ),
-                                                              const SizedBox(
-                                                                  height: 2),
-                                                              DetailRow(
-                                                                label:
-                                                                    "District",
-                                                                value: customerDetailsProvider
-                                                                        .leadDetails![
-                                                                            0]
-                                                                        .address2 ??
-                                                                    '',
-                                                              ),
-                                                              const SizedBox(
-                                                                  height: 2),
-                                                              DetailRow(
-                                                                label: "Place",
-                                                                value: customerDetailsProvider
-                                                                        .leadDetails![
-                                                                            0]
-                                                                        .address1 ??
-                                                                    '',
-                                                              ),
+                                                              // const SizedBox(
+                                                              //     height: 2),
+                                                              // DetailRow(
+                                                              //   label:
+                                                              //       "District",
+                                                              //   value: customerDetailsProvider
+                                                              //           .leadDetails![
+                                                              //               0]
+                                                              //           .address2 ??
+                                                              //       '',
+                                                              // ),
+                                                              // const SizedBox(
+                                                              //     height: 2),
+                                                              // DetailRow(
+                                                              //   label: "Place",
+                                                              //   value: customerDetailsProvider
+                                                              //           .leadDetails![
+                                                              //               0]
+                                                              //           .address1 ??
+                                                              //       '',
+                                                              // ),
                                                               const SizedBox(
                                                                   height: 2),
                                                               DetailRow(
@@ -3249,14 +3253,19 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                               ),
                                                               const SizedBox(
                                                                   height: 2),
+                                                              if (settingsprovider
+                                                                      .menuIsViewMap[
+                                                                  201] ==
+                                                              1) ...[
                                                               DetailRow(
                                                                 label:
-                                                                    "Sub Source",
+                                                                    "Reference Name",
                                                                 value: customerDetailsProvider
                                                                     .leadDetails![
                                                                         0]
                                                                     .referenceName,
                                                               ),
+                                                              ],
                                                               if (settingsprovider
                                                                           .menuIsViewMap[
                                                                       247] ==
@@ -3274,64 +3283,64 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                               ],
                                                               const SizedBox(
                                                                   height: 2),
-                                                              DetailRow(
-                                                                label:
-                                                                    "Total project cost",
-                                                                value: customerDetailsProvider
-                                                                    .leadDetails![
-                                                                        0]
-                                                                    .displayProjectCost,
-                                                              ),
-                                                              const SizedBox(
-                                                                  height: 2),
-                                                              DetailRow(
-                                                                label:
-                                                                    "Total Expense",
-                                                                value: customerDetailsProvider
-                                                                        .leadDetails![
-                                                                            0]
-                                                                        .displayTotalExpense
-                                                                        .isNotEmpty
-                                                                    ? customerDetailsProvider
-                                                                        .leadDetails![
-                                                                            0]
-                                                                        .displayTotalExpense
-                                                                    : (customerDetailsProvider
-                                                                            .expenseList
-                                                                            .isNotEmpty
-                                                                        ? customerDetailsProvider
-                                                                            .expenseList
-                                                                            .fold<double>(0.0,
-                                                                                (sum, item) => sum + (item.amount ?? 0.0))
-                                                                            .toStringAsFixed(2)
-                                                                            .replaceAll(RegExp(r'\.00$'), '')
-                                                                        : ''),
-                                                              ),
-                                                              const SizedBox(
-                                                                  height: 2),
-                                                              DetailRow(
-                                                                label:
-                                                                    "Balance Amount",
-                                                                value: customerDetailsProvider
-                                                                        .leadDetails![
-                                                                            0]
-                                                                        .displayBalanceAmount
-                                                                        .isNotEmpty
-                                                                    ? customerDetailsProvider
-                                                                        .leadDetails![
-                                                                            0]
-                                                                        .displayBalanceAmount
-                                                                    : (customerDetailsProvider.balanceTotal.isNotEmpty &&
-                                                                            customerDetailsProvider.balanceTotal !=
-                                                                                '0' &&
-                                                                            customerDetailsProvider.balanceTotal !=
-                                                                                '0.0'
-                                                                        ? customerDetailsProvider
-                                                                            .balanceTotal
-                                                                            .replaceAll(RegExp(r'\.0+$'),
-                                                                                '')
-                                                                        : ''),
-                                                              ),
+                                                              // DetailRow(
+                                                              //   label:
+                                                              //       "Total project cost",
+                                                              //   value: customerDetailsProvider
+                                                              //       .leadDetails![
+                                                              //           0]
+                                                              //       .displayProjectCost,
+                                                              // ),
+                                                              // const SizedBox(
+                                                              //     height: 2),
+                                                              // DetailRow(
+                                                              //   label:
+                                                              //       "Total Expense",
+                                                              //   value: customerDetailsProvider
+                                                              //           .leadDetails![
+                                                              //               0]
+                                                              //           .displayTotalExpense
+                                                              //           .isNotEmpty
+                                                              //       ? customerDetailsProvider
+                                                              //           .leadDetails![
+                                                              //               0]
+                                                              //           .displayTotalExpense
+                                                              //       : (customerDetailsProvider
+                                                              //               .expenseList
+                                                              //               .isNotEmpty
+                                                              //           ? customerDetailsProvider
+                                                              //               .expenseList
+                                                              //               .fold<double>(0.0,
+                                                              //                   (sum, item) => sum + (item.amount ?? 0.0))
+                                                              //               .toStringAsFixed(2)
+                                                              //               .replaceAll(RegExp(r'\.00$'), '')
+                                                              //           : ''),
+                                                              // ),
+                                                              // const SizedBox(
+                                                              //     height: 2),
+                                                              // DetailRow(
+                                                              //   label:
+                                                              //       "Balance Amount",
+                                                              //   value: customerDetailsProvider
+                                                              //           .leadDetails![
+                                                              //               0]
+                                                              //           .displayBalanceAmount
+                                                              //           .isNotEmpty
+                                                              //       ? customerDetailsProvider
+                                                              //           .leadDetails![
+                                                              //               0]
+                                                              //           .displayBalanceAmount
+                                                              //       : (customerDetailsProvider.balanceTotal.isNotEmpty &&
+                                                              //               customerDetailsProvider.balanceTotal !=
+                                                              //                   '0' &&
+                                                              //               customerDetailsProvider.balanceTotal !=
+                                                              //                   '0.0'
+                                                              //           ? customerDetailsProvider
+                                                              //               .balanceTotal
+                                                              //               .replaceAll(RegExp(r'\.0+$'),
+                                                              //                   '')
+                                                              //           : ''),
+                                                              // ),
                                                             ],
                                                           ),
                                                           // Address Details
