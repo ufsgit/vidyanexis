@@ -23,9 +23,16 @@ class TravelAllowancePage extends StatefulWidget {
 }
 
 class _TravelAllowancePageState extends State<TravelAllowancePage> {
+  final ScrollController _scrollController = ScrollController();
+  double _lastScrollOffset = 0.0;
+  bool _showHeaderAndKpis = true;
+  bool _showSearchAndFilter = true;
+  bool _showScrollToTop = false;
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final settingsProvider =
           Provider.of<SettingsProvider>(context, listen: false);
@@ -38,6 +45,75 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
       Provider.of<TravelAllowanceProvider>(context, listen: false)
           .fetchTAList(context: context);
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_handleScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _handleScroll() {
+    if (!_scrollController.hasClients) return;
+    final offset = _scrollController.offset;
+    final delta = offset - _lastScrollOffset;
+    _lastScrollOffset = offset;
+
+    bool nextHeader = _showHeaderAndKpis;
+    bool nextFilter = _showSearchAndFilter;
+    final bool nextFab = offset > 120;
+
+    if (offset <= 10) {
+      nextHeader = true;
+      nextFilter = true;
+    } else if (delta > 2) {
+      nextHeader = false;
+      nextFilter = false;
+    } else if (delta < -2) {
+      nextFilter = true;
+    }
+
+    if (nextHeader != _showHeaderAndKpis ||
+        nextFilter != _showSearchAndFilter ||
+        nextFab != _showScrollToTop) {
+      setState(() {
+        _showHeaderAndKpis = nextHeader;
+        _showSearchAndFilter = nextFilter;
+        _showScrollToTop = nextFab;
+      });
+    }
+  }
+
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
+
+  Widget _buildCollapsibleSection({
+    required bool visible,
+    required Widget child,
+  }) {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: visible ? child : const SizedBox(width: double.infinity, height: 0),
+    );
+  }
+
+  Widget _buildScrollToTopFab() {
+    return FloatingActionButton.small(
+      onPressed: _scrollToTop,
+      backgroundColor: AppColors.secondaryBlue,
+      foregroundColor: Colors.white,
+      tooltip: 'Scroll to top',
+      child: const Icon(Icons.arrow_upward_rounded),
+    );
   }
 
   @override
@@ -63,46 +139,71 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
             (settingsProvider.menuIsViewMap[201] ?? 0).toString() == '1';
 
     if (widget.isEmbeddedInDashboard) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 8.0),
-        child: RefreshIndicator(
-          onRefresh: () => taProvider.fetchTAList(context: context),
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!isWeb)
-                  _buildMobileHeader(context, taProvider)
-                else
-                  _buildEmbeddedWebHeader(context, taProvider),
+      return Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 8.0),
+            child: RefreshIndicator(
+              onRefresh: () => taProvider.fetchTAList(context: context),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildCollapsibleSection(
+                      visible: _showHeaderAndKpis,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!isWeb)
+                            _buildMobileHeader(context, taProvider)
+                          else
+                            _buildEmbeddedWebHeader(context, taProvider),
+                          _buildKPICardsSummary(taProvider, isWeb),
+                          const SizedBox(height: 20),
+                        ],
+                      ),
+                    ),
 
-                // KPI Cards Summary
-                _buildKPICardsSummary(taProvider, isWeb),
-                const SizedBox(height: 20),
+                    _buildCollapsibleSection(
+                      visible: _showSearchAndFilter,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildFilterControlsBar(taProvider, isWeb),
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+                    ),
 
-                // Filter & Search Controls Bar
-                _buildFilterControlsBar(taProvider, isWeb),
-                const SizedBox(height: 16),
-
-                // Main List / Data Table Section
-                SizedBox(
-                  height: isWeb ? 550 : 600,
-                  child: taProvider.isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : taProvider.filteredTaList.isEmpty
-                          ? _buildEmptyState(context)
-                          : isWeb
-                              ? _buildWebDataTable(
-                                  context, taProvider, hasReportPermission)
-                              : _buildMobileCardList(
-                                  context, taProvider, hasReportPermission),
+                    // Main List / Data Table Section
+                    SizedBox(
+                      height: isWeb ? 550 : 600,
+                      child: taProvider.isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : taProvider.filteredTaList.isEmpty
+                              ? _buildEmptyState(context)
+                              : isWeb
+                                  ? _buildWebDataTable(
+                                      context, taProvider, hasReportPermission)
+                                  : _buildMobileCardList(
+                                      context, taProvider, hasReportPermission),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+          if (_showScrollToTop)
+            Positioned(
+              right: 16,
+              bottom: isWeb ? 16 : 76,
+              child: SafeArea(child: _buildScrollToTopFab()),
+            ),
+        ],
       );
     }
 
@@ -118,9 +219,19 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
             )
           : null,
       backgroundColor: AppColors.scaffoldColor,
+      floatingActionButton: _showScrollToTop
+          ? Padding(
+              padding: EdgeInsets.only(bottom: isWeb ? 0 : 64),
+              child: SafeArea(child: _buildScrollToTopFab()),
+            )
+          : null,
       body: Column(
         children: [
-          if (isWeb) _buildWebAppBar(context, taProvider),
+          if (isWeb)
+            _buildCollapsibleSection(
+              visible: _showHeaderAndKpis,
+              child: _buildWebAppBar(context, taProvider),
+            ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => taProvider.fetchTAList(context: context),
@@ -129,15 +240,30 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (!isWeb) _buildMobileHeader(context, taProvider),
+                    _buildCollapsibleSection(
+                      visible: _showHeaderAndKpis,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!isWeb) _buildMobileHeader(context, taProvider),
+                          _buildKPICardsSummary(taProvider, isWeb),
+                          const SizedBox(height: 20),
+                        ],
+                      ),
+                    ),
 
-                    // KPI Cards Summary
-                    _buildKPICardsSummary(taProvider, isWeb),
-                    const SizedBox(height: 20),
-
-                    // Filter & Search Controls Bar
-                    _buildFilterControlsBar(taProvider, isWeb),
-                    const SizedBox(height: 16),
+                    _buildCollapsibleSection(
+                      visible: _showSearchAndFilter,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildFilterControlsBar(taProvider, isWeb),
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+                    ),
 
                     // Main List / Data Table Section
                     Expanded(
@@ -796,6 +922,7 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: SingleChildScrollView(
+              controller: _scrollController,
               scrollDirection: Axis.vertical,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -1049,6 +1176,7 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
       TravelAllowanceProvider provider, bool hasReportPermission) {
     final settingsProvider = Provider.of<SettingsProvider>(context);
     return ListView.separated(
+      controller: _scrollController,
       itemCount: provider.filteredTaList.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
