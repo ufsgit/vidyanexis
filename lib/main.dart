@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/audio_file_provider.dart';
 import 'package:vidyanexis/controller/calendar_tab_provider.dart';
@@ -271,21 +272,8 @@ class MyApp extends StatelessWidget {
             seedColor: const Color.fromARGB(255, 0, 90, 69),
           ),
           useMaterial3: true,
-          fontFamily: 'PlusJakartaSans',
-          textTheme: const TextTheme(
-            bodyLarge: TextStyle(fontFamily: 'PlusJakartaSans'),
-            bodyMedium: TextStyle(fontFamily: 'PlusJakartaSans'),
-            bodySmall: TextStyle(fontFamily: 'PlusJakartaSans'),
-            labelLarge: TextStyle(fontFamily: 'PlusJakartaSans'),
-            labelMedium: TextStyle(fontFamily: 'PlusJakartaSans'),
-            labelSmall: TextStyle(fontFamily: 'PlusJakartaSans'),
-            titleLarge: TextStyle(fontFamily: 'PlusJakartaSans'),
-            titleMedium: TextStyle(fontFamily: 'PlusJakartaSans'),
-            titleSmall: TextStyle(fontFamily: 'PlusJakartaSans'),
-            displayLarge: TextStyle(fontFamily: 'PlusJakartaSans'),
-            displayMedium: TextStyle(fontFamily: 'PlusJakartaSans'),
-            displaySmall: TextStyle(fontFamily: 'PlusJakartaSans'),
-          ),
+          fontFamily: GoogleFonts.inter().fontFamily,
+          textTheme: GoogleFonts.interTextTheme(),
         ),
         routerConfig: appRouter,
       ),

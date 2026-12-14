@@ -498,92 +498,97 @@ class DashboardCountTab extends StatelessWidget {
   }
 
   _CardTheme _getCardThemeForKeyword(String keyword) {
-    final purple = [const Color(0xFF7A5CFA), const Color(0xFF9070FF)];
-    final emerald = [const Color(0xFF14A46B), const Color(0xFF26B87D)];
-    final cyan = [const Color(0xFF009FD6), const Color(0xFF00BBEA)];
-    final orange = [const Color(0xFFFF6D00), const Color(0xFFFF8E3C)];
-    final red = [
-      const Color(0xFFE11D48),
-      const Color(0xFFF43F5E)
-    ]; // Vibrant red for SLA critical
-    final blue = [const Color(0xFF2563EB), const Color(0xFF3B82F6)];
-    final amber = [const Color(0xFFD97706), const Color(0xFFF59E0B)];
-    final teal = [const Color(0xFF0D9488), const Color(0xFF14B8A6)];
-    final indigo = [const Color(0xFF4F46E5), const Color(0xFF6366F1)];
+    const blue = [Color(0xFFEDF3FC), Color(0xFFE3ECFA)];
+    const blueAccent = Color(0xFF1D6FE8);
+    const indigo = [Color(0xFFEDEBF9), Color(0xFFE5E3F6)];
+    const indigoAccent = Color(0xFF5B4CE6);
+    const purple = [Color(0xFFF5EAF7), Color(0xFFEEE0F2)];
+    const purpleAccent = Color(0xFFB832C7);
+    const rose = [Color(0xFFFCEAEB), Color(0xFFF8DFE2)];
+    const roseAccent = Color(0xFFE12D4D);
+    const green = [Color(0xFFE9F6EC), Color(0xFFDFEFE3)];
+    const greenAccent = Color(0xFF16A34A);
+    const amber = [Color(0xFFFAF0E6), Color(0xFFF5E7DA)];
+    const amberAccent = Color(0xFFEA8C00);
 
     switch (keyword) {
       case 'Total_Leads':
-        return _CardTheme(purple, Icons.group_outlined);
+        return const _CardTheme(blue, blueAccent, Icons.group_outlined);
       case 'Fresh_Leads':
-        return _CardTheme(orange, Icons.bolt_outlined);
+        return const _CardTheme(amber, amberAccent, Icons.bolt_outlined);
       case 'Missed_Leads':
-        return _CardTheme(red, Icons.error_outline);
+        return const _CardTheme(rose, roseAccent, Icons.error_outline);
       case 'Completed_Leads':
-        return _CardTheme(emerald, Icons.check_circle_outline);
+        return const _CardTheme(
+            green, greenAccent, Icons.check_circle_outline);
       case 'Followup_Leads':
-        return _CardTheme(cyan, Icons.calendar_today_outlined);
+        return const _CardTheme(
+            indigo, indigoAccent, Icons.calendar_today_outlined);
       case 'Upcoming_Followup':
-        return _CardTheme(purple, Icons.access_time_outlined);
+        return const _CardTheme(purple, purpleAccent, Icons.access_time_outlined);
       case 'New_Leads':
-        return _CardTheme(emerald, Icons.fiber_new_outlined);
+        return const _CardTheme(green, greenAccent, Icons.fiber_new_outlined);
       case 'Not_Interested':
-        return _CardTheme(cyan, Icons.block_outlined);
+        return const _CardTheme(rose, roseAccent, Icons.block_outlined);
       case 'Transferred_Leads':
-        return _CardTheme(purple, Icons.swap_horiz_outlined);
+        return const _CardTheme(blue, blueAccent, Icons.swap_horiz_outlined);
       case 'Converted_Customers':
-        return _CardTheme(emerald, Icons.swap_horiz_outlined);
+        return const _CardTheme(green, greenAccent, Icons.swap_horiz_outlined);
       case 'Converted_Documents_Pending':
-        return _CardTheme(cyan, Icons.swap_horiz_outlined);
+        return const _CardTheme(amber, amberAccent, Icons.swap_horiz_outlined);
       case 'On_Hold_Leads':
-        return _CardTheme(orange, Icons.pending_actions_outlined);
+        return const _CardTheme(
+            amber, amberAccent, Icons.pending_actions_outlined);
       case 'Follow_Up_Tasks':
-        return _CardTheme(purple, Icons.calendar_today_outlined);
+        return const _CardTheme(
+            indigo, indigoAccent, Icons.calendar_today_outlined);
       case 'No_Feasibility_Tasks':
-        return _CardTheme(red, Icons.error_outline);
+        return const _CardTheme(rose, roseAccent, Icons.error_outline);
     }
 
     final lower = keyword.toLowerCase();
     if (lower.contains('fresh') || lower.contains('new')) {
-      return _CardTheme(orange, Icons.bolt_outlined);
+      return const _CardTheme(amber, amberAccent, Icons.bolt_outlined);
     } else if (lower.contains('inspection')) {
-      return _CardTheme(cyan, Icons.visibility_outlined);
+      return const _CardTheme(blue, blueAccent, Icons.visibility_outlined);
     } else if (lower.contains('installation')) {
-      return _CardTheme(indigo, Icons.build_circle_outlined);
+      return const _CardTheme(
+          indigo, indigoAccent, Icons.build_circle_outlined);
     } else if (lower.contains('agreement') || lower.contains('upload')) {
-      return _CardTheme(blue, Icons.upload_file_outlined);
+      return const _CardTheme(blue, blueAccent, Icons.upload_file_outlined);
     } else if (lower.contains('redeemed') && !lower.contains('not')) {
-      return _CardTheme(emerald, Icons.check_circle_outline);
+      return const _CardTheme(green, greenAccent, Icons.check_circle_outline);
     } else if (lower.contains('disbursed') && !lower.contains('pending')) {
-      return _CardTheme(teal, Icons.check_circle_outline);
+      return const _CardTheme(green, greenAccent, Icons.check_circle_outline);
     } else if (lower.contains('not redeemed') ||
         lower.contains('rejected') ||
         lower.contains('cancel')) {
-      return _CardTheme(red, Icons.highlight_off_outlined);
+      return const _CardTheme(rose, roseAccent, Icons.highlight_off_outlined);
     } else if (lower.contains('disbursal') || lower.contains('subsidy')) {
-      return _CardTheme(purple, Icons.currency_rupee_outlined);
+      return const _CardTheme(
+          purple, purpleAccent, Icons.currency_rupee_outlined);
     } else if (lower.contains('pending') ||
         lower.contains('hold') ||
         lower.contains('open')) {
-      return _CardTheme(amber, Icons.pending_actions_outlined);
+      return const _CardTheme(
+          amber, amberAccent, Icons.pending_actions_outlined);
     } else if (lower.contains('hot')) {
-      return _CardTheme(red, Icons.whatshot_outlined);
+      return const _CardTheme(rose, roseAccent, Icons.whatshot_outlined);
     } else if (lower.contains('cold')) {
-      return _CardTheme(cyan, Icons.ac_unit_outlined);
+      return const _CardTheme(blue, blueAccent, Icons.ac_unit_outlined);
     } else if (lower.contains('warm')) {
-      return _CardTheme(orange, Icons.wb_sunny_outlined);
+      return const _CardTheme(amber, amberAccent, Icons.wb_sunny_outlined);
     } else if (lower.contains('done') || lower.contains('complete')) {
-      return _CardTheme(emerald, Icons.task_alt_outlined);
+      return const _CardTheme(green, greenAccent, Icons.task_alt_outlined);
     }
 
-    final palettes = [
-      _CardTheme(purple, Icons.insert_chart_outlined),
-      _CardTheme(emerald, Icons.analytics_outlined),
-      _CardTheme(cyan, Icons.pie_chart_outline),
-      _CardTheme(orange, Icons.trending_up_outlined),
-      _CardTheme(blue, Icons.assignment_outlined),
-      _CardTheme(amber, Icons.list_alt_outlined),
-      _CardTheme(teal, Icons.bar_chart_outlined),
-      _CardTheme(indigo, Icons.folder_open_outlined),
+    const palettes = [
+      _CardTheme(blue, blueAccent, Icons.assignment_outlined),
+      _CardTheme(indigo, indigoAccent, Icons.search_outlined),
+      _CardTheme(purple, purpleAccent, Icons.insert_chart_outlined),
+      _CardTheme(rose, roseAccent, Icons.pie_chart_outline),
+      _CardTheme(green, greenAccent, Icons.analytics_outlined),
+      _CardTheme(amber, amberAccent, Icons.trending_up_outlined),
     ];
     return palettes[keyword.hashCode.abs() % palettes.length];
   }
@@ -665,8 +670,9 @@ class DashboardCountTab extends StatelessWidget {
 
 class _CardTheme {
   final List<Color> gradientColors;
+  final Color accentColor;
   final IconData icon;
-  _CardTheme(this.gradientColors, this.icon);
+  const _CardTheme(this.gradientColors, this.accentColor, this.icon);
 }
 
 class _DashboardCard extends StatefulWidget {
@@ -705,10 +711,13 @@ class _DashboardCardState extends State<_DashboardCard> {
         onTapCancel: () => setState(() => _isPressed = false),
         onTap: widget.onTap,
         child: AnimatedScale(
-          scale: _isPressed ? 0.90 : (_isHovered ? 1.05 : 1.0),
-          duration: const Duration(milliseconds: 600),
-          curve: Curves.elasticOut,
-          child: Container(
+          scale: _isPressed ? 0.96 : (_isHovered ? 1.03 : 1.0),
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            transform: Matrix4.translationValues(0, _isHovered ? -4.0 : 0.0, 0),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -716,11 +725,17 @@ class _DashboardCardState extends State<_DashboardCard> {
                 colors: widget.theme.gradientColors,
               ),
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: widget.theme.accentColor
+                    .withValues(alpha: _isHovered ? 0.35 : 0.0),
+                width: 1.2,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: widget.theme.gradientColors.first.withOpacity(0.25),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+                  color: widget.theme.accentColor
+                      .withValues(alpha: _isHovered ? 0.22 : 0.08),
+                  blurRadius: _isHovered ? 18 : 10,
+                  offset: Offset(0, _isHovered ? 8 : 4),
                 )
               ],
             ),
@@ -737,7 +752,7 @@ class _DashboardCardState extends State<_DashboardCard> {
                       style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: Color(0xFF0F172A),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -745,10 +760,10 @@ class _DashboardCardState extends State<_DashboardCard> {
                     Expanded(
                       child: Text(
                         displayTitle,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white.withOpacity(0.9),
+                          color: Color(0xFF475569),
                           letterSpacing: 0.3,
                         ),
                         maxLines: 3,
@@ -763,12 +778,12 @@ class _DashboardCardState extends State<_DashboardCard> {
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
                       widget.theme.icon,
-                      color: Colors.white,
+                      color: widget.theme.accentColor,
                       size: 20,
                     ),
                   ),

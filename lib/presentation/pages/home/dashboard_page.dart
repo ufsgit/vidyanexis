@@ -297,13 +297,8 @@ class _DashBoardPageState extends State<DashBoardPage> {
           return Container(
             height: btnHeight,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(4),
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.secondaryBlue,
-                  AppColors.secondaryBlue.withOpacity(0.85),
-                ],
-              ),
+              borderRadius: BorderRadius.circular(10),
+              color: const Color(0xFF0052FF),
             ),
             child: ElevatedButton(
               onPressed: () {
@@ -323,7 +318,7 @@ class _DashBoardPageState extends State<DashBoardPage> {
                 elevation: 0,
                 padding: EdgeInsets.symmetric(horizontal: isWeb ? 16 : 12),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4)),
+                    borderRadius: BorderRadius.circular(10)),
               ),
               child: isWeb
                   ? Row(
@@ -694,7 +689,7 @@ class _DashBoardPageState extends State<DashBoardPage> {
                           label: Text(title),
                           backgroundColor:
                               dashBoardProvider.selectedDateFilterIndex == index
-                                  ? AppColors.primaryBlue
+                                  ? const Color(0xFF0052FF)
                                   : Colors.white,
                           labelStyle: TextStyle(
                             color: dashBoardProvider.selectedDateFilterIndex ==
@@ -785,9 +780,10 @@ class _DashBoardPageState extends State<DashBoardPage> {
                         },
                         style: ElevatedButton.styleFrom(
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4)),
-                          backgroundColor: AppColors.primaryBlue,
+                              borderRadius: BorderRadius.circular(10)),
+                          backgroundColor: const Color(0xFF0052FF),
                           foregroundColor: Colors.white,
+                          elevation: 0,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 12,

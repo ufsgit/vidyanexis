@@ -25,6 +25,7 @@ import 'package:vidyanexis/presentation/widgets/home/auto_complete_textfield_sea
 import 'package:vidyanexis/presentation/widgets/home/custom_app_bar_mobile.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_field_section_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_widget.dart';
+import 'package:vidyanexis/presentation/widgets/home/table_skeleton_loader.dart';
 import 'package:provider/provider.dart';
 import 'package:vidyanexis/presentation/widgets/home/me_all_toggle_switch.dart';
 import 'package:vidyanexis/constants/app_colors.dart' hide StatusUtils;
@@ -583,7 +584,6 @@ class _tasksPageReportState extends State<TaskPage> {
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
                 style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: color,
@@ -602,7 +602,6 @@ class _tasksPageReportState extends State<TaskPage> {
         overflow: TextOverflow.ellipsis,
         maxLines: 1,
         style: const TextStyle(
-          fontFamily: 'PlusJakartaSans',
           fontSize: 13,
           color: Color(0xFF334155),
           fontWeight: FontWeight.w500,
@@ -715,7 +714,6 @@ class _tasksPageReportState extends State<TaskPage> {
           value: value,
           isDense: true,
           style: const TextStyle(
-            fontFamily: 'PlusJakartaSans',
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: Color(0xFF1E293B),
@@ -758,7 +756,6 @@ class _tasksPageReportState extends State<TaskPage> {
           value: current,
           isDense: true,
           style: const TextStyle(
-            fontFamily: 'PlusJakartaSans',
             fontSize: 13,
             color: Color(0xFF1E293B),
           ),
@@ -1093,9 +1090,121 @@ class _tasksPageReportState extends State<TaskPage> {
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  Widget _buildTableHeaderCell(
+    String label,
+    double width, {
+    Alignment alignment = Alignment.centerLeft,
+    EdgeInsetsGeometry padding =
+        const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
+  }) {
+    return TableWidget(
+      width: width,
+      padding: padding,
+      alignment: alignment,
+      data: Text(
+        label.toUpperCase(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.5,
+          color: Color(0xFF64748B),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCustomerInitialsAvatar(String name) {
+    final trimmed = name.trim();
+    String initials = '?';
+    if (trimmed.isNotEmpty) {
+      final parts =
+          trimmed.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+      if (parts.length >= 2) {
+        initials = '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      } else {
+        initials = (trimmed.length >= 2 ? trimmed.substring(0, 2) : trimmed[0])
+            .toUpperCase();
+      }
+    }
+
+    const avatarColors = [
+      (Color(0xFFE6EEFB), Color(0xFF1D6FE8)),
+      (Color(0xFFE8E6F7), Color(0xFF5B4CE6)),
+      (Color(0xFFF1E4F4), Color(0xFFB832C7)),
+      (Color(0xFFFAE3E6), Color(0xFFE12D4D)),
+      (Color(0xFFE2F2E6), Color(0xFF16A34A)),
+      (Color(0xFFF7EADF), Color(0xFFEA8C00)),
+    ];
+    final palette = avatarColors[trimmed.hashCode.abs() % avatarColors.length];
+
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: palette.$1,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        initials,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: palette.$2,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFollowUpBadge(String rawDate) {
+    final formatted = rawDate.trim();
+    if (formatted.isEmpty) {
+      return const Text(
+        '-',
+        style: TextStyle(
+          color: Color(0xFF94A3B8),
+          fontSize: 13,
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE9F6EC),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: const Color(0xFFBBF7D0)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.calendar_today_outlined,
+            size: 12,
+            color: Color(0xFF16A34A),
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              formatted,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF15803D),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final double rowHeight = AppStyles.isWebScreen(context) ? 36.0 : 48.0;
+    final double rowHeight = 52.0;
     // Removed unused leadProvider
 
     final reportsProvider = Provider.of<TaskPageProvider>(context);
@@ -1105,8 +1214,9 @@ class _tasksPageReportState extends State<TaskPage> {
     final settingsProvider = Provider.of<SettingsProvider>(context);
 
     return Scaffold(
-      backgroundColor:
-          AppStyles.isWebScreen(context) ? null : AppColors.scaffoldColor,
+      backgroundColor: AppStyles.isWebScreen(context)
+          ? const Color(0xFFF8FAFC)
+          : AppColors.scaffoldColor,
       key: _scaffoldKey,
       appBar: !AppStyles.isWebScreen(context)
           ? CustomAppBar(
@@ -1308,7 +1418,7 @@ class _tasksPageReportState extends State<TaskPage> {
                           ),
                           Text(
                             'Tasks',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.inter(
                               fontSize: 22,
                               color: const Color(0xFF1E293B),
                               fontWeight: FontWeight.w700,
@@ -1375,7 +1485,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                       child: Text(
                                         'ME',
                                         style: TextStyle(
-                                          fontFamily: 'PlusJakartaSans',
                                           color:
                                               reportsProvider.entryType != 'all'
                                                   ? AppColors.primaryBlue
@@ -1414,7 +1523,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                       child: Text(
                                         'ALL',
                                         style: TextStyle(
-                                          fontFamily: 'PlusJakartaSans',
                                           color:
                                               reportsProvider.entryType == 'all'
                                                   ? AppColors.primaryBlue
@@ -1439,12 +1547,12 @@ class _tasksPageReportState extends State<TaskPage> {
                               height: 38,
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                    color: const Color(0xFFCBD5E1), width: 1.0),
+                                    color: const Color(0xFFE2E8F0), width: 1.0),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.02),
+                                    color: Colors.black.withValues(alpha: 0.02),
                                     blurRadius: 4,
                                     offset: const Offset(0, 2),
                                   ),
@@ -1495,7 +1603,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                 decoration: InputDecoration(
                                   hintText: 'Search here...',
                                   hintStyle: const TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
                                     color: Color(0xFF94A3B8),
                                     fontSize: 13,
                                   ),
@@ -1567,12 +1674,26 @@ class _tasksPageReportState extends State<TaskPage> {
                               ),
                             ),
                             PopupMenuButton<int>(
-                              icon: const Icon(Icons.sort,
-                                  color: Color(0xFF64748B)),
                               tooltip: 'Sort By',
                               onSelected: (int value) {
                                 reportsProvider.setSortOption(value, context);
                               },
+                              child: Container(
+                                height: 38,
+                                width: 38,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                      color: const Color(0xFFE2E8F0)),
+                                ),
+                                child: const Icon(
+                                  Icons.swap_vert_rounded,
+                                  color: Color(0xFF475569),
+                                  size: 18,
+                                ),
+                              ),
                               itemBuilder: (BuildContext context) => [
                                 const PopupMenuItem(
                                     value: 0, child: Text('Default')),
@@ -1690,13 +1811,13 @@ class _tasksPageReportState extends State<TaskPage> {
                                 icon: const Icon(Icons.add, size: 16),
                                 label: Text(
                                   'New Lead',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.inter(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13,
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryBlue,
+                                  backgroundColor: const Color(0xFF16A34A),
                                   foregroundColor: Colors.white,
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(
@@ -1704,12 +1825,14 @@ class _tasksPageReportState extends State<TaskPage> {
                                     vertical: 12,
                                   ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
                               ),
                             //Create Task
-                            if (settingsProvider.menuIsSaveMap[35].toString() == '1')
+                            if (false &&
+                                settingsProvider.menuIsSaveMap[35].toString() ==
+                                    '1')
                             Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 8.0),
@@ -1732,9 +1855,10 @@ class _tasksPageReportState extends State<TaskPage> {
                                 label: const Text('Create Task'),
                                 style: ElevatedButton.styleFrom(
                                   shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4)),
-                                  backgroundColor: AppColors.primaryBlue,
+                                      borderRadius: BorderRadius.circular(10)),
+                                  backgroundColor: const Color(0xFF0052FF),
                                   foregroundColor: Colors.white,
+                                  elevation: 0,
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 16, vertical: 12),
                                 ),
@@ -1752,9 +1876,10 @@ class _tasksPageReportState extends State<TaskPage> {
                                 label: const Text('Assign'),
                                 style: ElevatedButton.styleFrom(
                                   shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4)),
-                                  backgroundColor: AppColors.primaryBlue,
+                                      borderRadius: BorderRadius.circular(10)),
+                                  backgroundColor: const Color(0xFF0052FF),
                                   foregroundColor: Colors.white,
+                                  elevation: 0,
                                   disabledBackgroundColor: Colors.grey.shade300,
                                   disabledForegroundColor: Colors.grey.shade600,
                                   padding: const EdgeInsets.symmetric(
@@ -1773,14 +1898,15 @@ class _tasksPageReportState extends State<TaskPage> {
               Container(
                 margin:
                     const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                padding: const EdgeInsets.all(10.0),
+                padding: const EdgeInsets.all(12.0),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.02),
-                      blurRadius: 4,
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
                   ],
@@ -1819,7 +1945,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                   ? 'Follow-Up Date: All'
                                   : 'Date: ${reportsProvider.formattedFromDate} - ${reportsProvider.formattedToDate}',
                               style: const TextStyle(
-                                  fontFamily: 'PlusJakartaSans',
                                   color: Colors.black,
                                   fontSize: 14),
                             ),
@@ -1858,7 +1983,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                   ? 'Task Date: All'
                                   : 'Task Date: ${reportsProvider.formattedTaskFromDate} - ${reportsProvider.formattedTaskToDate}',
                               style: const TextStyle(
-                                fontFamily: 'PlusJakartaSans',
                                 color: Colors.black,
                                 fontSize: 14,
                               ),
@@ -1895,14 +2019,12 @@ class _tasksPageReportState extends State<TaskPage> {
                         children: [
                           const Text('Enquiry For: ',
                               style: TextStyle(
-                                  fontFamily: 'PlusJakartaSans',
                                   color: Colors.black,
                                   fontSize: 14)),
                           DropdownButton<int>(
                             value: reportsProvider.selectedEnquiryFor,
                             hint: const Text('All',
                                 style: TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
                                     color: Colors.black,
                                     fontSize: 14)),
                             items: [
@@ -1910,7 +2032,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                     value: 0,
                                     child: Text('All',
                                         style: TextStyle(
-                                            fontFamily: 'PlusJakartaSans',
                                             color: Colors.black,
                                             fontSize: 14)),
                                   ),
@@ -1925,7 +2046,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                               enquiry.enquiryForName,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
-                                                  fontFamily: 'PlusJakartaSans',
                                                   color: Colors.black,
                                                   fontSize: 14),
                                             ),
@@ -1965,14 +2085,12 @@ class _tasksPageReportState extends State<TaskPage> {
                         children: [
                           const Text('Department: ',
                               style: TextStyle(
-                                  fontFamily: 'PlusJakartaSans',
                                   color: Colors.black,
                                   fontSize: 14)),
                           DropdownButton<int>(
                             value: reportsProvider.selectedDepartment,
                             hint: const Text('All',
                                 style: TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
                                     color: Colors.black,
                                     fontSize: 14)),
                             items: [
@@ -1980,7 +2098,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                     value: 0,
                                     child: Text('All',
                                         style: TextStyle(
-                                            fontFamily: 'PlusJakartaSans',
                                             color: Colors.black,
                                             fontSize: 14)),
                                   ),
@@ -1995,7 +2112,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                               dept.departmentName ?? '',
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
-                                                  fontFamily: 'PlusJakartaSans',
                                                   color: Colors.black,
                                                   fontSize: 14),
                                             ),
@@ -2036,14 +2152,12 @@ class _tasksPageReportState extends State<TaskPage> {
                           children: [
                             const Text('Branch: ',
                                 style: TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
                                     color: Colors.black,
                                     fontSize: 14)),
                             DropdownButton<int>(
                               value: reportsProvider.selectedBranch,
                               hint: const Text('All',
                                   style: TextStyle(
-                                      fontFamily: 'PlusJakartaSans',
                                       color: Colors.black,
                                       fontSize: 14)),
                               items: [
@@ -2051,7 +2165,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                       value: 0,
                                       child: Text('All',
                                           style: TextStyle(
-                                              fontFamily: 'PlusJakartaSans',
                                               color: Colors.black,
                                               fontSize: 14)),
                                     ),
@@ -2067,8 +2180,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                 branch.branchName ?? '',
                                                 overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
-                                                    fontFamily:
-                                                        'PlusJakartaSans',
                                                     color: Colors.black,
                                                     fontSize: 14),
                                               ),
@@ -2133,13 +2244,14 @@ class _tasksPageReportState extends State<TaskPage> {
                           reportsProvider.searchTaskByCustomer(context);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.textRed,
-                          side: BorderSide(color: AppColors.textRed),
+                          backgroundColor: const Color(0xFFFCEAEB),
+                          foregroundColor: const Color(0xFFE12D4D),
+                          elevation: 0,
+                          side: const BorderSide(color: Color(0xFFF8B4BC)),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 12),
+                              horizontal: 14, vertical: 10),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4)),
+                              borderRadius: BorderRadius.circular(8)),
                         ),
                         child: const Text('Reset'),
                       ),
@@ -2244,7 +2356,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                               : 'Date : ${reportsProvider.formattedFromDate} - ${reportsProvider.formattedToDate}',
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                            fontFamily: 'PlusJakartaSans',
                                             color: Colors.black,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,
@@ -2297,7 +2408,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                         ? 'Task Date: All'
                                         : 'Task Date: ${reportsProvider.formattedTaskFromDate} - ${reportsProvider.formattedTaskToDate}',
                                     style: const TextStyle(
-                                      fontFamily: 'PlusJakartaSans',
                                       color: Colors.black,
                                       fontSize: 14,
                                     ),
@@ -2535,16 +2645,29 @@ class _tasksPageReportState extends State<TaskPage> {
                           left: 16.0, right: 16.0, bottom: 4.0)
                       : EdgeInsets.zero,
                   child: Container(
+                    clipBehavior: AppStyles.isWebScreen(context)
+                        ? Clip.antiAlias
+                        : Clip.none,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: AppStyles.isWebScreen(context)
-                          ? BorderRadius.circular(4)
+                          ? BorderRadius.circular(14)
                           : BorderRadius.zero,
+                      border: AppStyles.isWebScreen(context)
+                          ? Border.all(color: const Color(0xFFE2E8F0))
+                          : null,
+                      boxShadow: AppStyles.isWebScreen(context)
+                          ? [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.03),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : null,
                     ),
                     child: Padding(
-                      padding: AppStyles.isWebScreen(context)
-                          ? const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 8.0)
-                          : EdgeInsets.zero,
+                      padding: EdgeInsets.zero,
                       child: Column(
                         children: [
                           if (!AppStyles.isWebScreen(context))
@@ -2568,8 +2691,10 @@ class _tasksPageReportState extends State<TaskPage> {
                                   ),
                                   Expanded(
                                     child: reportsProvider.isTaskLoading
-                                        ? const Center(
-                                            child: CircularProgressIndicator())
+                                        ? const TableSkeletonLoader(
+                                            isMobileCard: true,
+                                            rowCount: 6,
+                                          )
                                         : reportsProvider.taskReport.isEmpty
                                             ? const Center(
                                                 child: Text("No tasks found"))
@@ -2748,13 +2873,8 @@ class _tasksPageReportState extends State<TaskPage> {
                                   }
                                   if (scrollableMinWidth < 600) scrollableMinWidth = 600;
 
-                                  Widget headerCell(double w, String title) => TableWidget(
-                                        width: w,
-                                        title: title,
-                                        fontSize: 13,
-                                        padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
-                                        color: Colors.white,
-                                      );
+                                  Widget headerCell(double w, String title) =>
+                                      _buildTableHeaderCell(title, w);
 
                                   Widget textCell(double w, String text) => TableWidget(
                                         width: w,
@@ -2766,7 +2886,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                             overflow: TextOverflow.ellipsis,
                                             maxLines: 1,
                                             style: const TextStyle(
-                                              fontFamily: 'PlusJakartaSans',
                                               fontSize: 13,
                                               color: Color(0xFF334155),
                                               fontWeight: FontWeight.w500,
@@ -2792,18 +2911,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                       case 16: return headerCell(180, fieldName(16, 'Bank Name & Branch'));
                                       case 17: return headerCell(180, fieldName(17, 'Latest Description'));
                                       case 18:
-                                        return TableWidget(
-                                          width: 150,
-                                          padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
-                                          alignment: Alignment.centerLeft,
-                                          data: const Text(
-                                            'Priority',
-                                            style: TextStyle(
-                                                fontFamily: 'PlusJakartaSans',
-                                                fontSize: 13,
-                                                color: Colors.white),
-                                          ),
-                                        );
+                                        return headerCell(150, 'Priority');
                                       case 19: return headerCell(140, 'Created Date');
                                       case 20: return headerCell(120, 'Duration');
                                       case 21: return headerCell(120, 'Overdue');
@@ -2823,21 +2931,31 @@ class _tasksPageReportState extends State<TaskPage> {
                                       case 7: return textCell(150, task.quotationAmount);
                                       case 10: return textCell(180, task.remark);
                                       case 11:
-                                        return textCell(
-                                          160,
-                                          () {
-                                            String date = task.taskDate.toDayMonthYearFormat();
-                                            String time = '';
-                                            if (task.taskTime.isNotEmpty) {
-                                              try {
-                                                final parsed = DateFormat('HH:mm:ss').parse(task.taskTime);
-                                                time = DateFormat('hh:mm a').format(parsed);
-                                              } catch (_) {
-                                                time = task.taskTime;
-                                              }
+                                        final dateStr = () {
+                                          String date = task.taskDate
+                                              .toDayMonthYearFormat();
+                                          String time = '';
+                                          if (task.taskTime.isNotEmpty) {
+                                            try {
+                                              final parsed =
+                                                  DateFormat('HH:mm:ss')
+                                                      .parse(task.taskTime);
+                                              time = DateFormat('hh:mm a')
+                                                  .format(parsed);
+                                            } catch (_) {
+                                              time = task.taskTime;
                                             }
-                                            return time.isEmpty ? date : '$date $time';
-                                          }(),
+                                          }
+                                          return time.isEmpty
+                                              ? date
+                                              : '$date $time';
+                                        }();
+                                        return TableWidget(
+                                          width: 160,
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 4.0, horizontal: 12.0),
+                                          alignment: Alignment.centerLeft,
+                                          data: _buildFollowUpBadge(dateStr),
                                         );
                                       case 12: return textCell(120, task.toUserName);
                                       case 13: return textCell(150, provider.getEnquiryForNameById(task.enquiryForId, task.enquiryForName));
@@ -2885,7 +3003,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                       Text(
                                                         priority.priorityName,
                                                         style: TextStyle(
-                                                          fontFamily: 'PlusJakartaSans',
                                                           color: AppColors.parseColor(priority.colorCode),
                                                           fontWeight: FontWeight.w500,
                                                         ),
@@ -2911,7 +3028,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                       maxLines: 1,
                                                       overflow: TextOverflow.ellipsis,
                                                       style: TextStyle(
-                                                        fontFamily: 'PlusJakartaSans',
                                                         fontSize: 13,
                                                         fontWeight: FontWeight.w500,
                                                         color: AppColors.parseColor(task.priorityColor),
@@ -2962,7 +3078,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                       ),
                                                     );
                                                   },
-                                                  child: const Text('Job Sheet', style: TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, fontSize: 12)),
+                                                  child: const Text('Job Sheet', style: TextStyle( color: Colors.black, fontSize: 12)),
                                                 ),
                                               ),
                                             ),
@@ -3001,17 +3117,15 @@ class _tasksPageReportState extends State<TaskPage> {
                                                 children: [
                                                   // Fixed Header
                                                   Container(
-                                                    height: 40,
-                                                    decoration: BoxDecoration(
-                                                      color:
-                                                          AppColors.primaryBlue,
-                                                      borderRadius:
-                                                          const BorderRadius
-                                                              .only(
-                                                        topLeft:
-                                                            Radius.circular(4),
-                                                        bottomLeft:
-                                                            Radius.circular(4),
+                                                    height: 44,
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                      color: Color(0xFFF8FAFC),
+                                                      border: Border(
+                                                        bottom: BorderSide(
+                                                          color:
+                                                              Color(0xFFE2E8F0),
+                                                        ),
                                                       ),
                                                     ),
                                                     child: Row(
@@ -3033,125 +3147,53 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                 _selectAllVisibleTasks(
                                                                     reportsProvider
                                                                         .taskReport),
-                                                            fillColor: WidgetStateProperty
-                                                                .resolveWith(
-                                                                    (states) =>
-                                                                        Colors
-                                                                            .white),
-                                                            checkColor: AppColors
+                                                            activeColor: AppColors
                                                                 .primaryBlue,
+                                                            side:
+                                                                const BorderSide(
+                                                              color: Color(
+                                                                  0xFF94A3B8),
+                                                              width: 1.5,
+                                                            ),
                                                           ),
                                                         ),
                                                         if (visible(1))
-                                                          SizedBox(
-                                                            width: 60,
-                                                            child: Padding(
-                                                              padding:
-                                                                  const EdgeInsets
-                                                                      .symmetric(
-                                                                      vertical:
-                                                                          4.0,
-                                                                      horizontal:
-                                                                          12.0),
-                                                              child: Text(
-                                                                fieldName(1, 'No.'),
-                                                                style:
-                                                                    const TextStyle(
-                                                                  fontFamily:
-                                                                      'PlusJakartaSans',
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .bold,
-                                                                  color: Colors
-                                                                      .white,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
+                                                          _buildTableHeaderCell(
+                                                              fieldName(
+                                                                  1, 'No.'),
+                                                              60),
                                                         if (settingsProvider
                                                                 .showLeadCode ==
                                                             1 && visible(2))
-                                                          TableWidget(
-                                                            width: 120,
-                                                            title: fieldName(2, 'Lead Code'),
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .symmetric(
-                                                                    vertical:
-                                                                        4.0,
-                                                                    horizontal:
-                                                                        12.0),
-                                                            alignment: Alignment
-                                                                .centerLeft,
-                                                            color: Colors.white,
-                                                          ),
+                                                          _buildTableHeaderCell(
+                                                              fieldName(2,
+                                                                  'Lead Code'),
+                                                              120),
                                                         if (visible(3))
-                                                          TableWidget(
-                                                            width: 180,
-                                                            title: fieldName(3, 'Customer'),
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .symmetric(
-                                                                    vertical: 4.0,
-                                                                    horizontal:
-                                                                        12.0),
-                                                            alignment: Alignment
-                                                                .centerLeft,
-                                                            color: Colors.white,
-                                                          ),
+                                                          _buildTableHeaderCell(
+                                                              fieldName(3,
+                                                                  'Customer'),
+                                                              180),
                                                         if (visible(4))
-                                                          TableWidget(
-                                                            width: 150,
-                                                            title: fieldName(4, 'Consumer Name'),
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .symmetric(
-                                                                    vertical: 4.0,
-                                                                    horizontal:
-                                                                        12.0),
-                                                            alignment: Alignment
-                                                                .centerLeft,
-                                                            color: Colors.white,
-                                                          ),
+                                                          _buildTableHeaderCell(
+                                                              fieldName(4,
+                                                                  'Consumer Name'),
+                                                              150),
                                                         if (visible(5))
-                                                          TableWidget(
-                                                            width: 150,
-                                                            title: fieldName(5, 'Mobile No.'),
-                                                            fontSize: 13,
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .symmetric(
-                                                                    vertical: 4.0,
-                                                                    horizontal:
-                                                                        12.0),
-                                                            color: Colors.white,
-                                                          ),
+                                                          _buildTableHeaderCell(
+                                                              fieldName(5,
+                                                                  'Mobile No.'),
+                                                              150),
                                                         if (visible(8))
-                                                          TableWidget(
-                                                            width: 180,
-                                                            title: fieldName(8, 'Task'),
-                                                            fontSize: 13,
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .symmetric(
-                                                                    vertical: 4.0,
-                                                                    horizontal:
-                                                                        12.0),
-                                                            color: Colors.white,
-                                                          ),
+                                                          _buildTableHeaderCell(
+                                                              fieldName(
+                                                                  8, 'Task'),
+                                                              180),
                                                         if (visible(9))
-                                                          TableWidget(
-                                                            width: 120,
-                                                            title: fieldName(9, 'Status'),
-                                                            fontSize: 13,
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .symmetric(
-                                                                    vertical: 4.0,
-                                                                    horizontal:
-                                                                        12.0),
-                                                            color: Colors.white,
-                                                          ),
+                                                          _buildTableHeaderCell(
+                                                              fieldName(
+                                                                  9, 'Status'),
+                                                              120),
                                                       ],
                                                     ),
                                                   ),
@@ -3159,11 +3201,22 @@ class _tasksPageReportState extends State<TaskPage> {
                                                   // Fixed Data Rows
                                                   Expanded(
                                                     child: reportsProvider
-                                                            .taskReport.isEmpty
-                                                        ? const Center(
-                                                            child: Text(
-                                                                "No tasks found"))
-                                                        : ScrollConfiguration(
+                                                                .isTaskLoading &&
+                                                            reportsProvider
+                                                                .taskReport
+                                                                .isEmpty
+                                                        ? TableSkeletonLoader(
+                                                            rowHeight:
+                                                                rowHeight,
+                                                            showAvatar: true,
+                                                          )
+                                                        : reportsProvider
+                                                                .taskReport
+                                                                .isEmpty
+                                                            ? const Center(
+                                                                child: Text(
+                                                                    "No tasks found"))
+                                                            : ScrollConfiguration(
                                                             behavior: ScrollConfiguration
                                                                     .of(context)
                                                                 .copyWith(
@@ -3318,13 +3371,13 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                               .toString())
                                                                           ? AppColors
                                                                               .primaryBlue
-                                                                              .withOpacity(0.1)
-                                                                          : index % 2 == 0
-                                                                              ? const Color(0xFFE8EDF2)
-                                                                              : const Color(0xFFF5F5F5),
-                                                                      border: Border(
+                                                                              .withValues(alpha: 0.08)
+                                                                          : index.isEven
+                                                                              ? Colors.white
+                                                                              : const Color(0xFFFAFBFD),
+                                                                      border: const Border(
                                                                           bottom:
-                                                                              BorderSide(color: Colors.grey.shade200)),
+                                                                              BorderSide(color: Color(0xFFF1F5F9))),
                                                                     ),
                                                                     child: Row(
                                                                       children: [
@@ -3355,7 +3408,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                   Text(
                                                                                 itemNumber.toString(),
                                                                                 style: const TextStyle(
-                                                                                  fontFamily: 'PlusJakartaSans',
                                                                                   color: Colors.black,
                                                                                   fontWeight: FontWeight.bold,
                                                                                   fontSize: 13,
@@ -3390,6 +3442,8 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                             data:
                                                                                 Row(
                                                                               children: [
+                                                                                _buildCustomerInitialsAvatar(task.customerName),
+                                                                                const SizedBox(width: 8),
                                                                                 Expanded(
                                                                                   child: Padding(
                                                                                     padding: const EdgeInsets.symmetric(vertical: 0),
@@ -3406,8 +3460,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                           overflow: TextOverflow.ellipsis,
                                                                                           maxLines: 1,
                                                                                           style: const TextStyle(
-                                                                                            fontFamily: 'PlusJakartaSans',
-                                                                                            color: Colors.blue,
+                                                                                            color: Color(0xFF3730A3),
                                                                                             fontWeight: FontWeight.w600,
                                                                                             fontSize: 13,
                                                                                           ),
@@ -3419,6 +3472,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                 _HoverMenuAnchor(
                                                                                   builder: (context, controller, onHover, child) {
                                                                                     return InkWell(
+                                                                                      borderRadius: BorderRadius.circular(6),
                                                                                       onTap: () {
                                                                                         if (controller.isOpen) {
                                                                                           controller.close();
@@ -3426,12 +3480,16 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                           controller.open();
                                                                                         }
                                                                                       },
-                                                                                      child: const Padding(
-                                                                                        padding: EdgeInsets.symmetric(horizontal: 4.0),
-                                                                                        child: Icon(
+                                                                                      child: Container(
+                                                                                        padding: const EdgeInsets.all(3),
+                                                                                        decoration: BoxDecoration(
+                                                                                          color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                                                                                          borderRadius: BorderRadius.circular(6),
+                                                                                        ),
+                                                                                        child: const Icon(
                                                                                           Icons.keyboard_arrow_down,
-                                                                                          size: 20,
-                                                                                          color: Colors.black,
+                                                                                          size: 18,
+                                                                                          color: AppColors.primaryBlue,
                                                                                         ),
                                                                                       ),
                                                                                     );
@@ -3521,7 +3579,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                 overflow: TextOverflow.ellipsis,
                                                                                 maxLines: 1,
                                                                                 style: const TextStyle(
-                                                                                  fontFamily: 'PlusJakartaSans',
                                                                                   fontSize: 13,
                                                                                   color: Color(0xFF334155),
                                                                                   fontWeight: FontWeight.w500,
@@ -3548,7 +3605,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                 overflow: TextOverflow.ellipsis,
                                                                                 maxLines: 1,
                                                                                 style: const TextStyle(
-                                                                                  fontFamily: 'PlusJakartaSans',
                                                                                   fontSize: 13,
                                                                                   color: Color(0xFF334155),
                                                                                   fontWeight: FontWeight.w500,
@@ -3607,23 +3663,23 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                               },
                                                                               child:
                                                                                   Container(
-                                                                                height: 30,
+                                                                                height: 26,
                                                                                 decoration: BoxDecoration(
-                                                                                  borderRadius: BorderRadius.circular(30),
-                                                                                  color: (task.colorCode ?? const Color(0xFF3B82F6)).withOpacity(0.2),
+                                                                                  borderRadius: BorderRadius.circular(6),
+                                                                                  color: const Color(0xFFEDE9FE),
                                                                                 ),
                                                                                 child: Center(
                                                                                   child: Padding(
                                                                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
                                                                                     child: Text(
-                                                                                      task.taskStatusName,
+                                                                                      task.taskStatusName.toUpperCase(),
                                                                                       overflow: TextOverflow.ellipsis,
                                                                                       maxLines: 1,
-                                                                                      style: TextStyle(
-                                                                                        fontFamily: 'PlusJakartaSans',
-                                                                                        fontSize: 13,
-                                                                                        fontWeight: FontWeight.w600,
-                                                                                        color: task.colorCode ?? const Color(0xFF3B82F6),
+                                                                                      style: const TextStyle(
+                                                                                        fontSize: 11,
+                                                                                        letterSpacing: 0.4,
+                                                                                        fontWeight: FontWeight.w700,
+                                                                                        color: Color(0xFF4F46E5),
                                                                                       ),
                                                                                     ),
                                                                                   ),
@@ -3662,20 +3718,17 @@ class _tasksPageReportState extends State<TaskPage> {
                                                       children: [
                                                         // Scrollable Header
                                                         Container(
-                                                          height: 40,
+                                                          height: 44,
                                                           decoration:
-                                                              BoxDecoration(
-                                                            color: AppColors
-                                                                .primaryBlue,
-                                                            borderRadius:
-                                                                const BorderRadius
-                                                                    .only(
-                                                              topRight: Radius
-                                                                  .circular(4),
-                                                              bottomRight:
-                                                                  Radius
-                                                                      .circular(
-                                                                          4),
+                                                              const BoxDecoration(
+                                                            color: Color(
+                                                                0xFFF8FAFC),
+                                                            border: Border(
+                                                              bottom:
+                                                                  BorderSide(
+                                                                color: Color(
+                                                                    0xFFE2E8F0),
+                                                              ),
                                                             ),
                                                           ),
                                                           child: Row(
@@ -3688,8 +3741,18 @@ class _tasksPageReportState extends State<TaskPage> {
 
                                                         // Scrollable Data Rows
                                                         Expanded(
-                                                          child:
-                                                              ScrollConfiguration(
+                                                          child: reportsProvider
+                                                                      .isTaskLoading &&
+                                                                  reportsProvider
+                                                                      .taskReport
+                                                                      .isEmpty
+                                                              ? TableSkeletonLoader(
+                                                                  rowHeight:
+                                                                      rowHeight,
+                                                                  showAvatar:
+                                                                      false,
+                                                                )
+                                                              : ScrollConfiguration(
                                                             behavior: ScrollConfiguration
                                                                     .of(context)
                                                                 .copyWith(
@@ -3785,15 +3848,14 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                         rowHeight,
                                                                     decoration:
                                                                         BoxDecoration(
-                                                                      color: index % 2 ==
-                                                                              0
-                                                                          ? const Color(
-                                                                              0xFFE8EDF2)
-                                                                          : const Color(
-                                                                              0xFFF5F5F5),
-                                                                      border: Border(
+                                                                      color: _selectedTaskIds.contains(task.taskId.toString())
+                                                                          ? AppColors.primaryBlue.withValues(alpha: 0.08)
+                                                                          : index.isEven
+                                                                              ? Colors.white
+                                                                              : const Color(0xFFFAFBFD),
+                                                                      border: const Border(
                                                                           bottom:
-                                                                              BorderSide(color: Colors.grey.shade200)),
+                                                                              BorderSide(color: Color(0xFFF1F5F9))),
                                                                     ),
                                                                     child: Row(
                                                                       children: [
@@ -3852,7 +3914,6 @@ class _tasksPageReportState extends State<TaskPage> {
                   label: const Text(
                     'APPLY',
                     style: TextStyle(
-                      fontFamily: 'PlusJakartaSans',
                       color: Colors.white,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -3883,13 +3944,15 @@ class _tasksPageReportState extends State<TaskPage> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  if (settingsProvider.menuIsSaveMap[35].toString() == '1')...[
+                                  if (false &&
+                                      settingsProvider.menuIsSaveMap[35]
+                                              .toString() ==
+                                          '1') ...[
                                   ListTile(
                                     leading: const Icon(Icons.task,
                                         color: AppColors.primaryBlue),
                                     title: const Text('Create Task',
                                         style: TextStyle(
-                                            fontFamily: 'PlusJakartaSans',
                                             color: Colors.black,
                                             fontWeight: FontWeight.w500)),
                                     onTap: () {
@@ -3917,7 +3980,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                           color: AppColors.primaryBlue),
                                       title: const Text('Add New Lead',
                                           style: TextStyle(
-                                              fontFamily: 'PlusJakartaSans',
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500)),
                                       onTap: () async {
@@ -4008,7 +4070,6 @@ class _tasksPageReportState extends State<TaskPage> {
                   ? "Showing ${reportsProvider.taskReport.length} of ${reportsProvider.rawTaskReport.length} tasks on this page"
                   : "Showing $startItem-$endItem of $totalSize",
               style: const TextStyle(
-                fontFamily: 'PlusJakartaSans',
                 fontSize: 12,
                 color: Color(0xFF64748B),
                 fontWeight: FontWeight.w500,
@@ -4037,7 +4098,6 @@ class _tasksPageReportState extends State<TaskPage> {
               Text(
                 "Page $currentPage of $totalPages",
                 style: const TextStyle(
-                  fontFamily: 'PlusJakartaSans',
                   fontSize: 12,
                   color: Color(0xFF334155),
                   fontWeight: FontWeight.w500,
@@ -4118,7 +4178,6 @@ class _tasksPageReportState extends State<TaskPage> {
                       const Text(
                         'Update Status',
                         style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF1E293B),
@@ -4135,7 +4194,6 @@ class _tasksPageReportState extends State<TaskPage> {
                             Text(
                               'Task:',
                               style: TextStyle(
-                                fontFamily: 'PlusJakartaSans',
                                 fontSize: 13,
                                 color: Colors.grey.shade500,
                               ),
@@ -4143,7 +4201,6 @@ class _tasksPageReportState extends State<TaskPage> {
                             Text(
                               task.taskTypeName ?? '',
                               style: TextStyle(
-                                fontFamily: 'PlusJakartaSans',
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                                 color: task.parsedTaskTypeColor ??
@@ -4212,7 +4269,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                   children: [
                                     const Text('Select Status',
                                         style: TextStyle(
-                                            fontFamily: 'PlusJakartaSans',
                                             fontSize: 12,
                                             fontWeight: FontWeight.w500,
                                             color: Color(0xFF64748B))),
@@ -4281,7 +4337,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                       children: [
                                         const Text('Select Sub Status',
                                             style: TextStyle(
-                                                fontFamily: 'PlusJakartaSans',
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w500,
                                                 color: Color(0xFF64748B))),
@@ -4324,8 +4379,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                 ),
                                                 hintText: 'Select Sub Status',
                                                 hintStyle: TextStyle(
-                                                    fontFamily:
-                                                        'PlusJakartaSans',
                                                     fontSize: 13,
                                                     color:
                                                         Colors.grey.shade400),
@@ -4352,8 +4405,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                   child: Text(
                                                       sub.subStatusName ?? '',
                                                       style: const TextStyle(
-                                                          fontFamily:
-                                                              'PlusJakartaSans',
                                                           color: Colors.black,
                                                           fontSize: 14)),
                                                 );
@@ -4403,7 +4454,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                           child: Text(
                                             reportsProvider.processFlowMessage!,
                                             style:
-                                                GoogleFonts.plusJakartaSans(
+                                                GoogleFonts.inter(
                                               color: const Color(0xFF991B1B),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,
@@ -4444,7 +4495,6 @@ class _tasksPageReportState extends State<TaskPage> {
                               const SizedBox(height: 4),
                               Text('Add Notes',
                                   style: TextStyle(
-                                      fontFamily: 'PlusJakartaSans',
                                       fontSize: 12,
                                       color: Colors.grey.shade600,
                                       fontWeight: FontWeight.w500,
@@ -4468,12 +4518,10 @@ class _tasksPageReportState extends State<TaskPage> {
                                     border: InputBorder.none,
                                     hintText: 'Enter notes here...',
                                     hintStyle: TextStyle(
-                                        fontFamily: 'PlusJakartaSans',
                                         fontSize: 13,
                                         color: Colors.grey.shade400),
                                   ),
                                   style: const TextStyle(
-                                      fontFamily: 'PlusJakartaSans',
                                       fontSize: 14,
                                       color: Color(0xFF1E293B)),
                                 ),
@@ -4482,7 +4530,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                 const SizedBox(height: 12),
                                 Text('Remarks / Feedback',
                                     style: TextStyle(
-                                        fontFamily: 'PlusJakartaSans',
                                         fontSize: 12,
                                         color: Colors.grey.shade600,
                                         fontWeight: FontWeight.w500,
@@ -4507,12 +4554,10 @@ class _tasksPageReportState extends State<TaskPage> {
                                       border: InputBorder.none,
                                       hintText: 'Enter remarks here...',
                                       hintStyle: TextStyle(
-                                          fontFamily: 'PlusJakartaSans',
                                           fontSize: 13,
                                           color: Colors.grey.shade400),
                                     ),
                                     style: const TextStyle(
-                                        fontFamily: 'PlusJakartaSans',
                                         fontSize: 14,
                                         color: Color(0xFF1E293B)),
                                   ),
@@ -4563,7 +4608,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                         ),
                                         child: const Text('Cancel',
                                             style: TextStyle(
-                                                fontFamily: 'PlusJakartaSans',
                                                 color: Color(0xFF1E293B),
                                                 fontWeight: FontWeight.w700)),
                                       ),
@@ -4589,7 +4633,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                             const Text(
                                                               "Cannot Proceed",
                                                               style: TextStyle(
-                                                                fontFamily: 'PlusJakartaSans',
                                                                 color: Colors.black,
                                                                 fontWeight: FontWeight.bold,
                                                                 fontSize: 20,
@@ -4603,7 +4646,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                           child: Text(
                                                             reportsProvider.processFlowMessage!,
                                                             style: const TextStyle(
-                                                              fontFamily: 'PlusJakartaSans',
                                                               color: Colors.black,
                                                               fontSize: 15,
                                                             ),
@@ -4648,7 +4690,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                             const Text(
                                                               "Unable to Save",
                                                               style: TextStyle(
-                                                                fontFamily: 'PlusJakartaSans',
                                                                 color: Colors.black,
                                                                 fontWeight: FontWeight.bold,
                                                                 fontSize: 20,
@@ -4659,7 +4700,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                         content: const Text(
                                                           "Follow-up Date Missing",
                                                           style: TextStyle(
-                                                            fontFamily: 'PlusJakartaSans',
                                                             color: Colors.black,
                                                             fontSize: 16,
                                                           ),
@@ -4702,7 +4742,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                             const Text(
                                                               "Unable to Save",
                                                               style: TextStyle(
-                                                                fontFamily: 'PlusJakartaSans',
                                                                 color: Colors.black,
                                                                 fontWeight: FontWeight.bold,
                                                                 fontSize: 20,
@@ -4713,7 +4752,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                         content: const Text(
                                                           "Follow-up Time Missing",
                                                           style: TextStyle(
-                                                            fontFamily: 'PlusJakartaSans',
                                                             color: Colors.black,
                                                             fontSize: 16,
                                                           ),
@@ -4802,7 +4840,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                               const Text(
                                                                 "Unable to Save",
                                                                 style: TextStyle(
-                                                                  fontFamily: 'PlusJakartaSans',
                                                                   color: Colors.black,
                                                                   fontWeight: FontWeight.bold,
                                                                   fontSize: 20,
@@ -4813,7 +4850,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                           content: const Text(
                                                             "Custom Fields Not Filled",
                                                             style: TextStyle(
-                                                              fontFamily: 'PlusJakartaSans',
                                                               color: Colors.black,
                                                               fontSize: 16,
                                                             ),
@@ -4911,8 +4947,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                             Colors.white)))
                                             : const Text('Save',
                                                 style: TextStyle(
-                                                    fontFamily:
-                                                        'PlusJakartaSans',
                                                     color: Colors.black,
                                                     fontWeight:
                                                         FontWeight.w700)),
@@ -5056,7 +5090,6 @@ class _tasksPageReportState extends State<TaskPage> {
                       const Text(
                         'Update Status',
                         style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF1E293B),
@@ -5072,7 +5105,6 @@ class _tasksPageReportState extends State<TaskPage> {
                               Text(
                                 'Task:',
                                 style: TextStyle(
-                                  fontFamily: 'PlusJakartaSans',
                                   fontSize: 13,
                                   color: Colors.black54,
                                 ),
@@ -5081,7 +5113,6 @@ class _tasksPageReportState extends State<TaskPage> {
                               Text(
                                 task.taskTypeName ?? '',
                                 style: TextStyle(
-                                  fontFamily: 'PlusJakartaSans',
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                   color: task.parsedTaskTypeColor ??
@@ -5092,7 +5123,6 @@ class _tasksPageReportState extends State<TaskPage> {
                               Text(
                                 'for',
                                 style: TextStyle(
-                                  fontFamily: 'PlusJakartaSans',
                                   fontSize: 13,
                                   color: Colors.grey.shade500,
                                 ),
@@ -5112,7 +5142,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                 child: Text(
                                   task.customerName,
                                   style: const TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFF1E293B),
@@ -5181,7 +5210,6 @@ class _tasksPageReportState extends State<TaskPage> {
                               Text(
                                 'Loading status options...',
                                 style: TextStyle(
-                                  fontFamily: 'PlusJakartaSans',
                                   color: theme.textTheme.bodyMedium?.color,
                                 ),
                               ),
@@ -5202,7 +5230,6 @@ class _tasksPageReportState extends State<TaskPage> {
                               Text(
                                 'Error loading status options',
                                 style: TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
                                     color: theme.colorScheme.error),
                               ),
                               const SizedBox(height: 24),
@@ -5298,7 +5325,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                   children: [
                                     const Text('Select Status',
                                         style: TextStyle(
-                                            fontFamily: 'PlusJakartaSans',
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                             color: Color(0xFF64748B))),
@@ -5381,7 +5407,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                       children: [
                                         const Text('Select Sub Status',
                                             style: TextStyle(
-                                                fontFamily: 'PlusJakartaSans',
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w500,
                                                 color: Color(0xFF64748B))),
@@ -5424,8 +5449,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                 ),
                                                 hintText: 'Select Sub Status',
                                                 hintStyle: TextStyle(
-                                                    fontFamily:
-                                                        'PlusJakartaSans',
                                                     fontSize: 13,
                                                     color:
                                                         Colors.grey.shade400),
@@ -5468,8 +5491,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                   child: Text(
                                                       sub.subStatusName ?? '',
                                                       style: const TextStyle(
-                                                          fontFamily:
-                                                              'PlusJakartaSans',
                                                           color: Colors.black,
                                                           fontSize: 14)),
                                                 );
@@ -5519,7 +5540,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                           child: Text(
                                             reportsProvider.processFlowMessage!,
                                             style:
-                                                GoogleFonts.plusJakartaSans(
+                                                GoogleFonts.inter(
                                               color: const Color(0xFF991B1B),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,
@@ -5611,8 +5632,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                     flex: 2,
                                                     child: Text('Next Task',
                                                         style: TextStyle(
-                                                            fontFamily:
-                                                                'PlusJakartaSans',
                                                             fontSize: 13,
                                                             color: Colors
                                                                 .grey.shade600,
@@ -5624,8 +5643,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                     flex: 1,
                                                     child: Text('Department',
                                                         style: TextStyle(
-                                                            fontFamily:
-                                                                'PlusJakartaSans',
                                                             fontSize: 13,
                                                             color: Colors
                                                                 .grey.shade600,
@@ -5637,8 +5654,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                     flex: 1,
                                                     child: Text('User',
                                                         style: TextStyle(
-                                                            fontFamily:
-                                                                'PlusJakartaSans',
                                                             fontSize: 13,
                                                             color: Colors
                                                                 .grey.shade600,
@@ -5733,8 +5748,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                   taskItem.taskTypeName ??
                                                                       '',
                                                                   style: const TextStyle(
-                                                                      fontFamily:
-                                                                          'PlusJakartaSans',
                                                                       color: Colors
                                                                           .black,
                                                                       fontSize:
@@ -5751,8 +5764,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                               taskItem.departmentName ??
                                                                   '',
                                                               style: TextStyle(
-                                                                  fontFamily:
-                                                                      'PlusJakartaSans',
                                                                   fontSize: 13,
                                                                   color: Colors
                                                                       .grey
@@ -5987,7 +5998,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                 child: Text(
                                                                                   "select user",
                                                                                   style: TextStyle(
-                                                                                    fontFamily: 'PlusJakartaSans',
                                                                                     color: Colors.red,
                                                                                     fontSize: 11,
                                                                                     fontWeight: FontWeight.w500,
@@ -6006,7 +6016,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                   ? Text(
                                                                       taskItem.userDetailsName!,
                                                                       style: TextStyle(
-                                                                          fontFamily: 'PlusJakartaSans',
                                                                           fontSize: 13,
                                                                           color: Colors.grey.shade700,
                                                                           fontWeight: FontWeight.w500),
@@ -6102,8 +6111,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                               children: [
                                                 /*
                                                     style: TextStyle(
-                                                        fontFamily:
-                                                            'PlusJakartaSans',
                                                         fontSize: 13,
                                                         color: Colors
                                                             .grey.shade600,
@@ -6230,7 +6237,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                               TextSpan(
                                                                                 text: doc.documentTypeName ?? '',
                                                                                 style: const TextStyle(
-                                                                                  fontFamily: 'PlusJakartaSans',
                                                                                   color: Colors.black,
                                                                                   fontSize: 13,
                                                                                 ),
@@ -6260,7 +6266,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                   child: const Text(
                                                                                     'View',
                                                                                     style: TextStyle(
-                                                                                      fontFamily: 'PlusJakartaSans',
                                                                                       color: Color(0xFF1A7AE8),
                                                                                       fontSize: 13,
                                                                                       fontWeight: FontWeight.w600,
@@ -6273,7 +6278,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                   onTap: () => _deleteDoc(docId, task.customerId.toString()),
                                                                                   child: const Text('Delete',
                                                                                       style: TextStyle(
-                                                                                        fontFamily: 'PlusJakartaSans',
                                                                                         color: Color(0xFFDC2626),
                                                                                         fontSize: 13,
                                                                                         fontWeight: FontWeight.w600,
@@ -6287,7 +6291,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                             Text(
                                                                               '${(progress * 100).toInt()}%',
                                                                               style: const TextStyle(
-                                                                                fontFamily: 'PlusJakartaSans',
                                                                                 fontSize: 12,
                                                                                 color: Color(0xFF1A7AE8),
                                                                                 fontWeight: FontWeight.w600,
@@ -6355,8 +6358,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                   child: Text(
                                                                       '${e.key + 1 + (hasDocs && !isDocumentButtonEnabled ? reportsProvider.documentTypeModel.length : (hasDocs ? 1 : 0))}. ${e.value.taskTypeName}-${e.value.requiredStatuses}',
                                                                       style: const TextStyle(
-                                                                          fontFamily:
-                                                                              'PlusJakartaSans',
                                                                           color: Colors
                                                                               .black,
                                                                           fontSize:
@@ -6423,7 +6424,6 @@ class _tasksPageReportState extends State<TaskPage> {
                               // Row 4: Description text area
                               Text('Comments',
                                   style: TextStyle(
-                                      fontFamily: 'PlusJakartaSans',
                                       fontSize: 12,
                                       color: Colors.grey.shade600,
                                       fontWeight: FontWeight.w500,
@@ -6449,12 +6449,10 @@ class _tasksPageReportState extends State<TaskPage> {
                                     border: InputBorder.none,
                                     hintText: 'Enter notes here...',
                                     hintStyle: TextStyle(
-                                        fontFamily: 'PlusJakartaSans',
                                         color: Colors.grey.shade400,
                                         fontSize: 13),
                                   ),
                                   style: const TextStyle(
-                                      fontFamily: 'PlusJakartaSans',
                                       fontSize: 14,
                                       color: Color(0xFF1E293B)),
                                 ),
@@ -6463,7 +6461,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                 const SizedBox(height: 12),
                                 Text('Remarks / Feedback',
                                     style: TextStyle(
-                                        fontFamily: 'PlusJakartaSans',
                                         fontSize: 12,
                                         color: Colors.grey.shade600,
                                         fontWeight: FontWeight.w500,
@@ -6490,12 +6487,10 @@ class _tasksPageReportState extends State<TaskPage> {
                                       border: InputBorder.none,
                                       hintText: 'Enter remarks here...',
                                       hintStyle: TextStyle(
-                                          fontFamily: 'PlusJakartaSans',
                                           color: Colors.grey.shade400,
                                           fontSize: 13),
                                     ),
                                     style: const TextStyle(
-                                        fontFamily: 'PlusJakartaSans',
                                         fontSize: 14,
                                         color: Color(0xFF1E293B)),
                                   ),
@@ -6554,7 +6549,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                     children: [
                                       Text('FORMS',
                                           style: TextStyle(
-                                              fontFamily: 'PlusJakartaSans',
                                               fontSize: 11,
                                               color: Colors.grey.shade600,
                                               fontWeight: FontWeight.w500,
@@ -6615,8 +6609,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                         const Text(
                                                           "1",
                                                           style: TextStyle(
-                                                            fontFamily:
-                                                                'PlusJakartaSans',
                                                             fontSize: 13,
                                                             fontWeight:
                                                                 FontWeight.bold,
@@ -6629,8 +6621,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                               ? form.name
                                                               : "Attached Form",
                                                           style: TextStyle(
-                                                            fontFamily:
-                                                                'PlusJakartaSans',
                                                             fontSize: 11,
                                                             fontWeight:
                                                                 FontWeight.w500,
@@ -6698,8 +6688,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                 color: Color(0xFF1E293B)),
                                             label: const Text("View History",
                                                 style: TextStyle(
-                                                    fontFamily:
-                                                        'PlusJakartaSans',
                                                     color: Color(0xFF1E293B),
                                                     fontWeight:
                                                         FontWeight.w700)),
@@ -6847,7 +6835,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                             child:
                                                                                 Text(
                                                                               item.statusName ?? 'Updated',
-                                                                              style: GoogleFonts.plusJakartaSans(
+                                                                              style: GoogleFonts.inter(
                                                                                 fontSize: 11,
                                                                                 fontWeight: FontWeight.w700,
                                                                                 color: statusColor,
@@ -6865,7 +6853,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                               const SizedBox(width: 4),
                                                                               Text(
                                                                                 item.entryDate ?? '',
-                                                                                style: GoogleFonts.plusJakartaSans(
+                                                                                style: GoogleFonts.inter(
                                                                                   fontSize: 11.5,
                                                                                   color: const Color(0xFF64748B),
                                                                                   fontWeight: FontWeight.w500,
@@ -6914,7 +6902,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                   const SizedBox(width: 6),
                                                                                   Text(
                                                                                     'Comments',
-                                                                                    style: GoogleFonts.plusJakartaSans(
+                                                                                    style: GoogleFonts.inter(
                                                                                       fontSize: 11.5,
                                                                                       fontWeight: FontWeight.w700,
                                                                                       color: const Color(0xFF334155),
@@ -6925,7 +6913,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                               const SizedBox(height: 4),
                                                                               Text(
                                                                                 item.description!,
-                                                                                style: GoogleFonts.plusJakartaSans(
+                                                                                style: GoogleFonts.inter(
                                                                                   fontSize: 12.5,
                                                                                   color: const Color(0xFF1E293B),
                                                                                   height: 1.4,
@@ -6974,7 +6962,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                   const SizedBox(width: 6),
                                                                                   Text(
                                                                                     'Remarks / Feedback',
-                                                                                    style: GoogleFonts.plusJakartaSans(
+                                                                                    style: GoogleFonts.inter(
                                                                                       fontSize: 11.5,
                                                                                       fontWeight: FontWeight.w700,
                                                                                       color: const Color(0xFFB45309),
@@ -6985,7 +6973,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                               const SizedBox(height: 4),
                                                                               Text(
                                                                                 item.remarks!,
-                                                                                style: GoogleFonts.plusJakartaSans(
+                                                                                style: GoogleFonts.inter(
                                                                                   fontSize: 12.5,
                                                                                   color: const Color(0xFF1E293B),
                                                                                   height: 1.4,
@@ -7013,7 +7001,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                             item.byUserName ??
                                                                                 '',
                                                                             style:
-                                                                                GoogleFonts.plusJakartaSans(
+                                                                                GoogleFonts.inter(
                                                                               fontSize: 11.5,
                                                                               fontWeight: FontWeight.w600,
                                                                               color: const Color(0xFF475569),
@@ -7073,8 +7061,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                             ),
                                             child: const Text("Cancel",
                                                 style: TextStyle(
-                                                    fontFamily:
-                                                        'PlusJakartaSans',
                                                     color: Color(0xFF1E293B),
                                                     fontWeight:
                                                         FontWeight.w500)),
@@ -7137,8 +7123,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                 const Text(
                                                                     "Cannot Proceed",
                                                                     style: TextStyle(
-                                                                        fontFamily:
-                                                                            'PlusJakartaSans',
                                                                         color: Colors
                                                                             .black,
                                                                         fontWeight:
@@ -7161,8 +7145,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                     .processFlowMessage!,
                                                                 style:
                                                                     const TextStyle(
-                                                                  fontFamily:
-                                                                      'PlusJakartaSans',
                                                                   color: Colors
                                                                       .black,
                                                                   fontSize: 15,
@@ -7255,8 +7237,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                 const Text(
                                                                     "Required Status Incomplete",
                                                                     style: TextStyle(
-                                                                        fontFamily:
-                                                                            'PlusJakartaSans',
                                                                         color: Colors
                                                                             .black,
                                                                         fontWeight:
@@ -7281,8 +7261,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                   const Text(
                                                                       "Any one of the following required statuses must be completed for the corresponding task before saving:",
                                                                       style: TextStyle(
-                                                                          fontFamily:
-                                                                              'PlusJakartaSans',
                                                                           color: Colors
                                                                               .black,
                                                                           fontSize:
@@ -7396,8 +7374,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                   "Unable to Save",
                                                                   style:
                                                                       TextStyle(
-                                                                    fontFamily:
-                                                                        'PlusJakartaSans',
                                                                     color: Colors
                                                                         .black,
                                                                     fontWeight:
@@ -7412,8 +7388,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                             content: const Text(
                                                               "Please choose a status",
                                                               style: TextStyle(
-                                                                fontFamily:
-                                                                    'PlusJakartaSans',
                                                                 color: Colors
                                                                     .black,
                                                                 fontSize: 16,
@@ -7547,8 +7521,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                 const Text(
                                                                   "Unable to Save",
                                                                   style: TextStyle(
-                                                                    fontFamily:
-                                                                        'PlusJakartaSans',
                                                                     color: Colors
                                                                         .black,
                                                                     fontWeight:
@@ -7562,8 +7534,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                             content: const Text(
                                                               "Follow-up Date Missing",
                                                               style: TextStyle(
-                                                                fontFamily:
-                                                                    'PlusJakartaSans',
                                                                 color: Colors
                                                                     .black,
                                                                 fontSize: 16,
@@ -7658,8 +7628,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                 const Text(
                                                                   "Unable to Save",
                                                                   style: TextStyle(
-                                                                    fontFamily:
-                                                                        'PlusJakartaSans',
                                                                     color: Colors
                                                                         .black,
                                                                     fontWeight:
@@ -7673,8 +7641,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                             content: const Text(
                                                               "Follow-up Time Missing",
                                                               style: TextStyle(
-                                                                fontFamily:
-                                                                    'PlusJakartaSans',
                                                                 color: Colors
                                                                     .black,
                                                                 fontSize: 16,
@@ -7786,8 +7752,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                 const Text(
                                                                     "Unable to Save",
                                                                     style: TextStyle(
-                                                                        fontFamily:
-                                                                            'PlusJakartaSans',
                                                                         color: Colors
                                                                             .black,
                                                                         fontWeight:
@@ -7800,8 +7764,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                             content: const Text(
                                                                 "Remark Missing",
                                                                 style: TextStyle(
-                                                                    fontFamily:
-                                                                        'PlusJakartaSans',
                                                                     color: Colors
                                                                         .black,
                                                                     fontSize:
@@ -7961,8 +7923,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                     "Unable to Save",
                                                                     style:
                                                                         TextStyle(
-                                                                      fontFamily:
-                                                                          'PlusJakartaSans',
                                                                       color: Colors
                                                                           .black,
                                                                       fontWeight:
@@ -7983,8 +7943,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                   const Text(
                                                                     "Please fill mandatory custom fields:",
                                                                     style: TextStyle(
-                                                                      fontFamily:
-                                                                          'PlusJakartaSans',
                                                                       color: Colors.black,
                                                                       fontSize: 16,
                                                                       fontWeight:
@@ -8002,8 +7960,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                               "• $err",
                                                                               style:
                                                                                   const TextStyle(
-                                                                                fontFamily:
-                                                                                    'PlusJakartaSans',
                                                                                 color: Colors
                                                                                     .black87,
                                                                                 fontSize:
@@ -8190,8 +8146,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                 const Text(
                                                                     "Unable to Save",
                                                                     style: TextStyle(
-                                                                        fontFamily:
-                                                                            'PlusJakartaSans',
                                                                         color: Colors
                                                                             .black,
                                                                         fontWeight:
@@ -8204,8 +8158,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                             content: const Text(
                                                                 "Documents Not Uploaded",
                                                                 style: TextStyle(
-                                                                    fontFamily:
-                                                                        'PlusJakartaSans',
                                                                     color: Colors
                                                                         .black,
                                                                     fontSize:
@@ -8271,8 +8223,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                   )
                                                 : const Text('Save',
                                                     style: TextStyle(
-                                                        fontFamily:
-                                                            'PlusJakartaSans',
                                                         color: Colors.black,
                                                         fontWeight:
                                                             FontWeight.w700)),
@@ -8328,7 +8278,6 @@ class _tasksPageReportState extends State<TaskPage> {
                       child: Text(
                         'Choose Date',
                         style: TextStyle(
-                            fontFamily: 'PlusJakartaSans',
                             color: Colors.black,
                             fontSize: 18,
                             fontWeight: FontWeight.w700),
@@ -8355,7 +8304,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                   ? AppColors.primaryBlue
                                   : Colors.white,
                           labelStyle: TextStyle(
-                            fontFamily: 'PlusJakartaSans',
                             color:
                                 reportsProvider.selectedDateFilterIndex == index
                                     ? Colors.white
@@ -8368,7 +8316,6 @@ class _tasksPageReportState extends State<TaskPage> {
                     const Text(
                       'Pick a date',
                       style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
                           color: Colors.black,
                           fontSize: 16,
                           fontWeight: FontWeight.w700),
@@ -8541,7 +8488,6 @@ class _tasksPageReportState extends State<TaskPage> {
                       child: Text(
                         'Choose Task Date',
                         style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
                           color: Colors.black,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -8570,7 +8516,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                   ? AppColors.primaryBlue
                                   : Colors.white,
                           labelStyle: TextStyle(
-                            fontFamily: 'PlusJakartaSans',
                             color:
                                 reportsProvider.selectedTaskDateFilterIndex ==
                                         index
@@ -8584,7 +8529,6 @@ class _tasksPageReportState extends State<TaskPage> {
                     const Text(
                       'Pick a date',
                       style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
                         color: Colors.black,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -8700,7 +8644,6 @@ class _tasksPageReportState extends State<TaskPage> {
           TextSpan(
             text: 'Follow-up Date',
             style: TextStyle(
-              fontFamily: 'PlusJakartaSans',
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: Colors.grey.shade600,
@@ -8752,7 +8695,6 @@ class _tasksPageReportState extends State<TaskPage> {
                       return Text(
                         hasDate ? val.text : 'DD MMM YYYY',
                         style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
                           fontSize: 13,
                           color: hasDate
                               ? const Color(0xFF1E293B)
@@ -8779,7 +8721,6 @@ class _tasksPageReportState extends State<TaskPage> {
           TextSpan(
             text: 'Follow-up Time',
             style: TextStyle(
-              fontFamily: 'PlusJakartaSans',
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: Colors.grey.shade600,
@@ -8828,7 +8769,6 @@ class _tasksPageReportState extends State<TaskPage> {
                       return Text(
                         hasTime ? val.text : 'HH:MM AM/PM',
                         style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
                           fontSize: 13,
                           color: hasTime
                               ? const Color(0xFF1E293B)
@@ -8898,7 +8838,6 @@ class _tasksPageReportState extends State<TaskPage> {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'PlusJakartaSans',
               fontSize: 12,
               color: Colors.grey.shade700,
               fontWeight: FontWeight.w500,
@@ -8951,7 +8890,6 @@ class _tasksPageReportState extends State<TaskPage> {
             Text(
               status.statusName ?? '',
               style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
                 color: isSelected ? Colors.white : statusColor,
                 fontWeight: FontWeight.w500,
                 fontSize: 12,
@@ -9241,7 +9179,6 @@ class _tasksPageReportState extends State<TaskPage> {
                     Text(
                       'Upload another document',
                       style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppColors.appViolet,
@@ -9279,7 +9216,6 @@ Widget _buildPriorityFilter(TaskPageProvider taskProvider) {
               child: Text(
                 'All',
                 style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
                     color: Colors.black,
                     fontSize: 14),
               ),
@@ -9294,7 +9230,6 @@ Widget _buildPriorityFilter(TaskPageProvider taskProvider) {
                         priority.priorityName ?? '',
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
                           fontSize: 14,
                           color: AppColors.parseColor(priority.colorCode),
                           fontWeight: FontWeight.w500,
@@ -9320,7 +9255,6 @@ Widget _buildPriorityFilter(TaskPageProvider taskProvider) {
             value: taskProvider.selectedPriority ?? 0,
             hint: const Text('Priority: All',
                 style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
                     fontSize: 14,
                     color: Colors.black87)),
             items: items,
@@ -9331,7 +9265,6 @@ Widget _buildPriorityFilter(TaskPageProvider taskProvider) {
                   children: [
                     const Text('Priority: ',
                         style: TextStyle(
-                            fontFamily: 'PlusJakartaSans',
                             fontSize: 14,
                             color: Colors.black87)),
                     item.child,
@@ -9396,6 +9329,7 @@ class _HoverMenuAnchorState extends State<_HoverMenuAnchor> {
     super.dispose();
   }
 
+  @override
   @override
   Widget build(BuildContext context) {
     return MouseRegion(

@@ -17,20 +17,28 @@ class CustomFilterButton extends StatelessWidget {
       message: 'Filter',
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
-          padding: const EdgeInsets.all(8),
+          height: 38,
+          width: 38,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(10),
             color: isFilter
-                ? AppColors.primaryBlue.withOpacity(0.1)
-                : Colors.transparent,
+                ? const Color(0xFF0052FF).withValues(alpha: 0.1)
+                : Colors.white,
+            border: Border.all(
+              color: isFilter
+                  ? const Color(0xFF0052FF)
+                  : const Color(0xFFE2E8F0),
+            ),
           ),
-          child: Image.asset(
-            'assets/images/filter.png',
-            width: 24,
-            height: 24,
-            color: isFilter ? AppColors.primaryBlue : Colors.black87,
+          child: Icon(
+            Icons.tune_rounded,
+            size: 18,
+            color: isFilter
+                ? const Color(0xFF0052FF)
+                : const Color(0xFF475569),
           ),
         ),
       ),

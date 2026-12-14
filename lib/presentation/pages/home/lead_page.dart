@@ -28,6 +28,7 @@ import 'package:vidyanexis/utils/csv_function.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_follow_up_dialog.dart';
 import 'package:vidyanexis/presentation/widgets/home/lead_history_dialog.dart';
 import 'package:vidyanexis/presentation/widgets/home/table_cell.dart';
+import 'package:vidyanexis/presentation/widgets/home/table_skeleton_loader.dart';
 import 'package:vidyanexis/presentation/widgets/inventory/sales_widget.dart';
 import 'package:vidyanexis/utils/extensions.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_multi_level_dropdown.dart';
@@ -384,7 +385,7 @@ class _LeadsPageState extends State<LeadPage> {
               },
               decoration: InputDecoration(
                 hintText: 'Search here...',
-                hintStyle: GoogleFonts.plusJakartaSans(
+                hintStyle: GoogleFonts.inter(
                   color: isMobile ? Colors.grey : const Color(0xFF94A3B8),
                   fontSize: 13,
                 ),
@@ -448,7 +449,7 @@ class _LeadsPageState extends State<LeadPage> {
                       padding: const EdgeInsets.all(16.0),
                       child: Text(
                         'No matching leads found.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           color: Colors.black,
                           fontSize: 13,
                         ),
@@ -477,7 +478,7 @@ class _LeadsPageState extends State<LeadPage> {
                           }
                           nameSpans.add(TextSpan(
                               text: name.substring(startIndex, endIndex),
-                              style: const TextStyle(fontFamily: 'PlusJakartaSans', 
+                              style: const TextStyle( 
                                   backgroundColor: Color(0xFFE2E8F0),
                                   color: AppColors.primaryBlue)));
                           if (endIndex < name.length) {
@@ -505,7 +506,7 @@ class _LeadsPageState extends State<LeadPage> {
                                 RichText(
                                   text: TextSpan(
                                     children: nameSpans,
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.inter(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
                                       color: Colors.black87,
@@ -515,7 +516,7 @@ class _LeadsPageState extends State<LeadPage> {
                                 const SizedBox(height: 4),
                                 Text(
                                   'ID: ${option.customerId} | Contact: ${option.contactNumber}',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.inter(
                                     color: Colors.black,
                                     fontSize: 11,
                                   ),
@@ -556,7 +557,7 @@ class _LeadsPageState extends State<LeadPage> {
     // Adjust search section height based on filter visibility
     final double searchSectionHeight = leadProvider.isFilter ? 130.0 : 70.0;
     const paginationHeight = 60.0;
-    const tableHeaderHeight = 40.0;
+    const tableHeaderHeight = 44.0;
     const double paddingSafety = 10.0;
 
     final double availableHeight = screenHeight -
@@ -566,19 +567,19 @@ class _LeadsPageState extends State<LeadPage> {
         tableHeaderHeight -
         paddingSafety;
 
-    // Calculate exact row height for 20 rows
-    final double rowHeight = AppStyles.isWebScreen(context) ? 36.0 : 48.0;
+    // Calculate row height
+    final double rowHeight = AppStyles.isWebScreen(context) ? 52.0 : 52.0;
 
     return Scaffold(
       key: _scaffoldKey,
       body: Container(
-        color: Colors.grey[50],
+        color: const Color(0xFFF8FAFC),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
               child: AppStyles.isWebScreen(context)
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -590,33 +591,53 @@ class _LeadsPageState extends State<LeadPage> {
                                 onTap: () {
                                   Navigator.pop(context);
                                 },
+                                borderRadius: BorderRadius.circular(8),
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: AppColors.secondaryBlue
-                                        .withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(4),
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                        color: const Color(0xFFE2E8F0)),
                                   ),
-                                  child: Icon(
+                                  child: const Icon(
                                     Icons.arrow_back,
-                                    size: 20,
-                                    color: AppColors.textGrey4,
+                                    size: 18,
+                                    color: Color(0xFF475569),
                                   ),
                                 ),
                               ),
-                              const SizedBox(
-                                width: 20,
+                              const SizedBox(width: 12),
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryBlue,
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.primaryBlue
+                                          .withValues(alpha: 0.2),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.group_outlined,
+                                  size: 20,
+                                  color: Colors.white,
+                                ),
                               ),
+                              const SizedBox(width: 12),
                               Text(
                                 'Leads',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 22,
-                                  color: const Color(0xFF1E293B),
+                                style: GoogleFonts.inter(
+                                  fontSize: 20,
+                                  color: const Color(0xFF0F172A),
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              Spacer()
-                            ]
+                            ],
                           ],
                         ),
                         Wrap(
@@ -648,7 +669,7 @@ class _LeadsPageState extends State<LeadPage> {
                                       ),
                                       child: Text(
                                         'ME',
-                                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
+                                        style: TextStyle( 
                                           color: leadProvider.entryType != 'all'
                                               ? AppColors.primaryBlue
                                               : Colors.grey,
@@ -681,7 +702,7 @@ class _LeadsPageState extends State<LeadPage> {
                                       ),
                                       child: Text(
                                         'ALL',
-                                        style: TextStyle(fontFamily: 'PlusJakartaSans', 
+                                        style: TextStyle( 
                                           color: leadProvider.entryType == 'all'
                                               ? AppColors.primaryBlue
                                               : Colors.grey,
@@ -701,12 +722,12 @@ class _LeadsPageState extends State<LeadPage> {
                               height: 38,
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                    color: const Color(0xFFCBD5E1), width: 1.0),
+                                    color: const Color(0xFFE2E8F0), width: 1.0),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.02),
+                                    color: Colors.black.withValues(alpha: 0.02),
                                     blurRadius: 4,
                                     offset: const Offset(0, 2),
                                   ),
@@ -719,12 +740,26 @@ class _LeadsPageState extends State<LeadPage> {
                               ),
                             ),
                             PopupMenuButton<int>(
-                              icon: const Icon(Icons.sort,
-                                  color: Color(0xFF64748B)),
                               tooltip: 'Sort By',
                               onSelected: (int value) {
                                 leadProvider.setSortOption(value, context);
                               },
+                              child: Container(
+                                height: 38,
+                                width: 38,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                      color: const Color(0xFFE2E8F0)),
+                                ),
+                                child: const Icon(
+                                  Icons.swap_vert_rounded,
+                                  color: Color(0xFF475569),
+                                  size: 18,
+                                ),
+                              ),
                               itemBuilder: (BuildContext context) => [
                                 const PopupMenuItem(value: 0, child: Text('Default')),
                                 const PopupMenuItem(value: 9, child: Text('Latest')),
@@ -788,13 +823,13 @@ class _LeadsPageState extends State<LeadPage> {
                                 icon: const Icon(Icons.add, size: 16),
                                 label: Text(
                                   'New Lead',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.inter(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13,
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryBlue,
+                                  backgroundColor: const Color(0xFF16A34A),
                                   foregroundColor: Colors.white,
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(
@@ -802,7 +837,7 @@ class _LeadsPageState extends State<LeadPage> {
                                     vertical: 12,
                                   ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
                               ),
@@ -848,14 +883,14 @@ class _LeadsPageState extends State<LeadPage> {
                                 icon: const Icon(Icons.file_download, size: 16),
                                 label: Text(
                                   'Export Excel',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.inter(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13,
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.whiteColor,
-                                  foregroundColor: AppColors.secondaryBlue,
+                                  foregroundColor: const Color(0xFF334155),
                                   side: const BorderSide(color: Color(0xFFE2E8F0)),
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(
@@ -863,7 +898,7 @@ class _LeadsPageState extends State<LeadPage> {
                                     vertical: 12,
                                   ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
                               ),
@@ -969,9 +1004,10 @@ class _LeadsPageState extends State<LeadPage> {
                             label: const Text('New Lead'),
                             style: ElevatedButton.styleFrom(
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(4)),
-                              backgroundColor: AppColors.primaryBlue,
+                                  borderRadius: BorderRadius.circular(10)),
+                              backgroundColor: const Color(0xFF16A34A),
                               foregroundColor: Colors.white,
+                              elevation: 0,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 16,
                                 vertical: 8,
@@ -984,15 +1020,16 @@ class _LeadsPageState extends State<LeadPage> {
             ),
             if (leadProvider.isFilter)
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                padding: const EdgeInsets.all(10.0),
+                margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                padding: const EdgeInsets.all(12.0),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.02),
-                      blurRadius: 4,
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
                   ],
@@ -1010,33 +1047,48 @@ class _LeadsPageState extends State<LeadPage> {
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 6),
+                            horizontal: 14, vertical: 7),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                               color: leadProvider.fromDate != null ||
                                       leadProvider.toDate != null
                                   ? AppColors.primaryBlue
-                                  : Colors.grey[300]!),
+                                  : const Color(0xFFE2E8F0)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            const Icon(
+                              Icons.calendar_today_outlined,
+                              size: 14,
+                              color: Color(0xFF64748B),
+                            ),
+                            const SizedBox(width: 6),
                             if (leadProvider.fromDate == null &&
                                 leadProvider.toDate == null)
-                              const Text('Follow-Up Date: All'),
+                              const Text(
+                                'Follow-Up Date: All',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF334155),
+                                ),
+                              ),
                             if (leadProvider.fromDate != null &&
                                 leadProvider.toDate != null)
                               Text(
-                                  'Date : ${leadProvider.formattedFromDate} - ${leadProvider.formattedToDate}'),
-                            const SizedBox(
-                              width: 10,
-                            ),
+                                'Date : ${leadProvider.formattedFromDate} - ${leadProvider.formattedToDate}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF334155),
+                                ),
+                              ),
+                            const SizedBox(width: 8),
                             const Icon(
-                              Icons.arrow_drop_down_outlined,
-                              color: Colors.black45,
-                              size: 20,
+                              Icons.keyboard_arrow_down,
+                              color: Color(0xFF64748B),
+                              size: 18,
                             ),
                           ],
                         ),
@@ -1083,13 +1135,14 @@ class _LeadsPageState extends State<LeadPage> {
                         },
                         style: ElevatedButton.styleFrom(
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4)),
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.textRed,
-                          side: BorderSide(color: AppColors.textRed),
+                              borderRadius: BorderRadius.circular(8)),
+                          backgroundColor: const Color(0xFFFCEAEB),
+                          foregroundColor: const Color(0xFFE12D4D),
+                          elevation: 0,
+                          side: const BorderSide(color: Color(0xFFF8B4BC)),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
+                            horizontal: 14,
+                            vertical: 10,
                           ),
                         ),
                         child: const Text('Reset'),
@@ -1104,17 +1157,18 @@ class _LeadsPageState extends State<LeadPage> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
                     child: Scrollbar(
                       controller: _scrollableVerticalController,
                       thumbVisibility: true,
@@ -1136,117 +1190,44 @@ class _LeadsPageState extends State<LeadPage> {
                                 Container(
                                   height: tableHeaderHeight,
                                   decoration: const BoxDecoration(
-                                    color: AppColors.primaryBlue,
-                                    borderRadius: BorderRadius.only(
-                                        topLeft: Radius.circular(8),
-                                        bottomLeft: Radius.circular(8)),
+                                    color: Color(0xFFF8FAFC),
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: Color(0xFFE2E8F0),
+                                      ),
+                                    ),
                                   ),
                                   child: Row(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                        CrossAxisAlignment.center,
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      TableWidget(
-                                        width: 60,
-                                        padding: EdgeInsets.symmetric(
-                                            vertical: 4.0, horizontal: 12.0),
-                                        alignment: Alignment.center,
-                                        data: Text(
-                                          'SL',
-                                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                            fontSize: 13,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                      TableWidget(
-                                        width: 80,
-                                        padding: EdgeInsets.symmetric(
-                                            vertical: 4.0, horizontal: 12.0),
-                                        alignment: Alignment.center,
-                                        data: Text(
-                                          'ID',
-                                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                            fontSize: 13,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
+                                      _buildTableHeaderCell('SL', 60,
+                                          alignment: Alignment.center),
+                                      _buildTableHeaderCell('ID', 80,
+                                          alignment: Alignment.center),
                                       if (settingsProvider.showLeadCode == 1)
-                                        TableWidget(
-                                          width: 160,
-                                        padding: EdgeInsets.symmetric(
-                                            vertical: 4.0, horizontal: 12.0),
-                                        alignment: Alignment.centerLeft,
-                                        data: Text(
-                                          'Lead code',
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                      TableWidget(
-                                        width: 230,
-                                        padding: EdgeInsets.symmetric(
-                                            vertical: 4.0, horizontal: 8.0),
-                                        alignment: Alignment.centerLeft,
-                                        data: Text(
-                                          'Name',
-                                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                            fontSize: 13,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
+                                        _buildTableHeaderCell('Lead Code', 160),
+                                      _buildTableHeaderCell('Lead', 230,
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 4.0, horizontal: 12.0)),
                                       if (settingsProvider
                                               .consumerNameMandatory ==
                                           1)
-                                        TableWidget(
-                                          width: 150,
-                                          padding:
-                                              const EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                          alignment: Alignment.centerLeft,
-                                          data: Text(
-                                            settingsProvider
-                                                .getPermissionCaption(
-                                                    "Consumer Name",
-                                                    "Consumer Name"),
-                                            style: const TextStyle(
-                                              fontFamily: 'PlusJakartaSans',
-                                              fontSize: 13,
-                                              color: Colors.white,
-                                            ),
-                                          ),
+                                        _buildTableHeaderCell(
+                                          settingsProvider.getPermissionCaption(
+                                              "Consumer Name", "Consumer Name"),
+                                          150,
                                         ),
-                                      TableWidget(
-                                        width: 180,
-                                        padding: EdgeInsets.symmetric(
+                                      _buildTableHeaderCell(
+                                        settingsProvider.ramcoPlace == 1
+                                            ? 'Place'
+                                            : 'Address',
+                                        180,
+                                        padding: const EdgeInsets.symmetric(
                                             vertical: 4.0, horizontal: 8.0),
-                                        alignment: Alignment.centerLeft,
-                                        data: Text(
-                                          settingsProvider.ramcoPlace == 1 ? 'Place' : 'Address',
-                                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                            fontSize: 13,
-                                            color: Colors.white,
-                                          ),
-                                        ),
                                       ),
-                                      TableWidget(
-                                        width: 150,
-                                        padding: EdgeInsets.symmetric(
-                                            vertical: 4.0, horizontal: 12.0),
-                                        alignment: Alignment.centerLeft,
-                                        data: Text(
-                                          'Contact',
-                                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                            fontSize: 13,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
+                                      _buildTableHeaderCell('Contact', 150),
                                     ],
                                   ),
                                 ),
@@ -1254,10 +1235,16 @@ class _LeadsPageState extends State<LeadPage> {
                                 // Fixed Data Rows
 
                                 Expanded(
-                                  child: leadProvider.leadData.isEmpty
-                                      ? const CommonEmptyState(
-                                          message: 'No data available')
-                                      : ScrollConfiguration(
+                                  child: leadProvider.isLoading &&
+                                          leadProvider.leadData.isEmpty
+                                      ? TableSkeletonLoader(
+                                          rowHeight: rowHeight,
+                                          showAvatar: true,
+                                        )
+                                      : leadProvider.leadData.isEmpty
+                                          ? const CommonEmptyState(
+                                              message: 'No data available')
+                                          : ScrollConfiguration(
                                           behavior:
                                               ScrollConfiguration.of(context)
                                                   .copyWith(scrollbars: false),
@@ -1281,8 +1268,14 @@ class _LeadsPageState extends State<LeadPage> {
                                               return Container(
                                                   height: rowHeight,
                                                   decoration: BoxDecoration(
-                                                    color: index % 2 == 0 ? const Color(0xFFE8EDF2) : const Color(0xFFF5F5F5),
-                                                    border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+                                                    color: index.isEven
+                                                        ? Colors.white
+                                                        : const Color(0xFFFAFBFD),
+                                                    border: const Border(
+                                                      bottom: BorderSide(
+                                                        color: Color(0xFFF1F5F9),
+                                                      ),
+                                                    ),
                                                   ),
                                                   child: Row(
                                                     mainAxisAlignment:
@@ -1312,7 +1305,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                         1)
                                                                     .toString(),
                                                                 style:
-                                                                    const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                                    const TextStyle( color: Colors.black, 
                                                                   fontSize: 13,
                                                                 )),
                                                             if (lead.leadTypeId ==
@@ -1325,7 +1318,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                         left:
                                                                             4.0),
                                                                 child: Text("⭐",
-                                                                    style: TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                                    style: TextStyle( color: Colors.black, 
                                                                         fontSize:
                                                                             10)),
                                                               )
@@ -1345,7 +1338,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                           lead.customerId
                                                               .toString(),
                                                           style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              const TextStyle( color: Colors.black, 
                                                                   fontSize: 13),
                                                         ),
                                                       ),
@@ -1380,6 +1373,10 @@ class _LeadsPageState extends State<LeadPage> {
                                                                     12.0),
                                                         data: Row(
                                                           children: [
+                                                            _buildLeadInitialsAvatar(
+                                                                lead.customerName),
+                                                            const SizedBox(
+                                                                width: 8),
                                                             Expanded(
                                                               child: InkWell(
                                                                 onTap:
@@ -1416,8 +1413,8 @@ class _LeadsPageState extends State<LeadPage> {
                                                                               .ellipsis,
                                                                       maxLines: 1,
                                                                       style:
-                                                                          const TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                                        color: Colors.blue,
+                                                                          const TextStyle( 
+                                                                        color: Color(0xFF3730A3),
                                                                         fontWeight:
                                                                             FontWeight
                                                                                 .w600,
@@ -1446,14 +1443,20 @@ class _LeadsPageState extends State<LeadPage> {
                                                                           .open();
                                                                     }
                                                                   },
-                                                                  child: const Padding(
-                                                                    padding: EdgeInsets.symmetric(horizontal: 4.0),
-                                                                    child: Icon(
-                                                                        Icons
-                                                                            .keyboard_arrow_down,
-                                                                        size: 20,
-                                                                        color: Colors
-                                                                            .grey),
+                                                                  borderRadius: BorderRadius.circular(6),
+                                                                  child: Container(
+                                                                    padding: const EdgeInsets.all(3),
+                                                                    decoration: BoxDecoration(
+                                                                      color: AppColors.primaryBlue
+                                                                          .withValues(alpha: 0.1),
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(6),
+                                                                    ),
+                                                                    child: const Icon(
+                                                                      Icons.keyboard_arrow_down,
+                                                                      size: 18,
+                                                                      color: AppColors.primaryBlue,
+                                                                    ),
                                                                   ),
                                                                 );
                                                               },
@@ -1740,8 +1743,6 @@ class _LeadsPageState extends State<LeadPage> {
                                                                       .ellipsis,
                                                               style:
                                                                   const TextStyle(
-                                                                fontFamily:
-                                                                    'PlusJakartaSans',
                                                                 color: Colors
                                                                     .black,
                                                                 fontSize: 12,
@@ -1767,7 +1768,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                 TextOverflow
                                                                     .ellipsis,
                                                             style:
-                                                                const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                                const TextStyle( color: Colors.black, 
                                                               fontSize: 13,
                                                             ),
                                                           ),
@@ -1788,7 +1789,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                           overflow: TextOverflow
                                                               .ellipsis,
                                                           style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              const TextStyle( color: Colors.black, 
                                                             fontSize: 13,
                                                           ),
                                                         ),
@@ -1820,297 +1821,98 @@ class _LeadsPageState extends State<LeadPage> {
                                       Container(
                                         height: tableHeaderHeight,
                                         decoration: const BoxDecoration(
-                                          color: AppColors.primaryBlue,
-                                          borderRadius: BorderRadius.only(
-                                              topRight: Radius.circular(8),
-                                              bottomRight: Radius.circular(8)),
+                                          color: Color(0xFFF8FAFC),
+                                          border: Border(
+                                            bottom: BorderSide(
+                                              color: Color(0xFFE2E8F0),
+                                            ),
+                                          ),
                                         ),
                                         child: Row(
                                           children: [
                                             if (settingsProvider
                                                     .sunexpertHideLead !=
                                                 1)
-                                            TableWidget(
-                                              width: 150,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Enquiry for',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                            TableWidget(
-                                              width: 175,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Status',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                            if (settingsProvider.consumerNoInLeadPage == 1)
-                                            TableWidget(
-                                              width: 150,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Consumer No.',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                            TableWidget(
-                                              width: 250,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Remark',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
+                                              _buildTableHeaderCell(
+                                                  'Enquiry for', 150),
+                                            _buildTableHeaderCell(
+                                                'Status', 175),
+                                            if (settingsProvider
+                                                    .consumerNoInLeadPage ==
+                                                1)
+                                              _buildTableHeaderCell(
+                                                  'Consumer No.', 150),
+                                            _buildTableHeaderCell(
+                                                'Remark', 250),
                                             if (settingsProvider
                                                     .sunexpertHideLead !=
                                                 1)
-                                            TableWidget(
-                                              width: 150,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 4.0,
-                                                      horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: const Text(
-                                                'Priority',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
+                                              _buildTableHeaderCell(
+                                                  'Priority', 150),
                                             if (settingsProvider
                                                     .sunexpertHideLead !=
                                                 1)
-                                            TableWidget(
-                                              width: 120,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 4.0,
-                                                      horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: const Text(
-                                                'History',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                            TableWidget(
-                                              width: 150,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Department',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                            TableWidget(
-                                              width: 150,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Assigned Staff',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                            TableWidget(
-                                              width: 150,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Follow-Up Date',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                            TableWidget(
-                                              width: 110,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Created Date',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
+                                              _buildTableHeaderCell(
+                                                  'History', 120),
+                                            _buildTableHeaderCell(
+                                                'Department', 150),
+                                            _buildTableHeaderCell(
+                                                'Assigned Staff', 150),
+                                            _buildTableHeaderCell(
+                                                'Follow-Up Date', 150),
+                                            _buildTableHeaderCell(
+                                                'Created Date', 110),
                                             if (settingsProvider
                                                     .sunexpertHideLead !=
                                                 1)
-                                            TableWidget(
-                                              width: 110,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Duration',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
+                                              _buildTableHeaderCell(
+                                                  'Duration', 110),
                                             if (settingsProvider
                                                     .sunexpertHideLead !=
                                                 1)
-                                            TableWidget(
-                                              width: 120,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Branch',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
+                                              _buildTableHeaderCell(
+                                                  'Branch', 120),
                                             if (settingsProvider
                                                     .sunexpertHideLead !=
                                                 1)
-                                            TableWidget(
-                                              width: 120,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 0.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Reference Name',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
+                                              _buildTableHeaderCell(
+                                                  'Reference Name', 120),
                                             if (settingsProvider
                                                     .sunexpertHideLead !=
                                                 1)
-                                            TableWidget(
-                                              width: 150,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 4.0,
-                                                  horizontal: 12.0),
-                                              alignment: Alignment.centerLeft,
-                                              data: Text(
-                                                'Enquiry Source',
-                                                style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
+                                              _buildTableHeaderCell(
+                                                  'Enquiry Source', 150),
                                             if (settingsProvider
                                                     .ramcoLocationPermission ==
                                                 1)
-                                              TableWidget(
-                                                width: 150,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 4.0,
-                                                        horizontal: 12.0),
-                                                alignment: Alignment.centerLeft,
-                                                data: const Text(
-                                                  'Location',
-                                                  style: TextStyle(
-                                                    fontSize: 13,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              ), // for ramco
+                                              _buildTableHeaderCell(
+                                                  'Location', 150),
                                             if (settingsProvider
                                                     .menuIsViewMap[142] ==
                                                 1)
-                                              TableWidget(
-                                                width: 150,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 4.0,
-                                                        horizontal: 12.0),
-                                                alignment: Alignment.centerLeft,
-                                                data: const Text(
-                                                  'Location',
-                                                  style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                    fontSize: 13,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              ),
-
+                                              _buildTableHeaderCell(
+                                                  'Location', 150),
                                             if (settingsProvider
                                                     .consumerContactNoMandatory ==
                                                 1)
-                                              TableWidget(
-                                                width: 150,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 0.0,
-                                                        horizontal: 12.0),
-                                                alignment: Alignment.centerLeft,
-                                                data: Text(
-                                                  settingsProvider
-                                                      .getPermissionCaption(
-                                                          7,
-                                                          "Contact No"),
-                                                  style: const TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                    fontSize: 13,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
+                                              _buildTableHeaderCell(
+                                                settingsProvider
+                                                    .getPermissionCaption(
+                                                        7, "Contact No"),
+                                                150,
                                               ),
                                           ],
                                         ),
                                       ),
                                       // Data rows
                                       Expanded(
-                                        child: ScrollConfiguration(
+                                        child: leadProvider.isLoading &&
+                                                leadProvider.leadData.isEmpty
+                                            ? TableSkeletonLoader(
+                                                rowHeight: rowHeight,
+                                                showAvatar: false,
+                                              )
+                                            : ScrollConfiguration(
                                           behavior:
                                               ScrollConfiguration.of(context)
                                                   .copyWith(scrollbars: false),
@@ -2138,8 +1940,14 @@ class _LeadsPageState extends State<LeadPage> {
                                               return Container(
                                                   height: rowHeight,
                                                                 decoration: BoxDecoration(
-                                                                    color: index % 2 == 0 ? const Color(0xFFE8EDF2) : const Color(0xFFF5F5F5),
-                                                                    border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+                                                                    color: index.isEven
+                                                                        ? Colors.white
+                                                                        : const Color(0xFFFAFBFD),
+                                                                    border: const Border(
+                                                                      bottom: BorderSide(
+                                                                        color: Color(0xFFF1F5F9),
+                                                                      ),
+                                                                    ),
                                                                 ),
                                                   child: Row(
                                                     crossAxisAlignment:
@@ -2171,7 +1979,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                     TextOverflow
                                                                         .ellipsis,
                                                                 style:
-                                                                    const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                                    const TextStyle( color: Colors.black, 
                                                                   fontSize: 13,
                                                                 ),
                                                               ),
@@ -2300,7 +2108,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                         Text(
                                                                           'Sales',
                                                                           style:
-                                                                              TextStyle(fontFamily: 'PlusJakartaSans', 
+                                                                              TextStyle( 
                                                                             color:
                                                                                 Colors.white,
                                                                             fontSize:
@@ -2341,44 +2149,41 @@ class _LeadsPageState extends State<LeadPage> {
                                                             style: TextButton
                                                                 .styleFrom(
                                                               backgroundColor:
-                                                                  AppColors.parseColor(lead
-                                                                          .colorCode)
-                                                                      .withOpacity(
-                                                                          0.2),
+                                                                  const Color(
+                                                                      0xFFEDE9FE),
                                                               shape: RoundedRectangleBorder(
                                                                   borderRadius:
                                                                       BorderRadius
                                                                           .circular(
-                                                                              5)),
+                                                                              6)),
                                                               padding:
                                                                   const EdgeInsets
                                                                       .symmetric(
                                                                       horizontal:
                                                                           10,
                                                                       vertical:
-                                                                          6),
-                                                              fixedSize:
-                                                                  const Size
-                                                                      .fromHeight(
-                                                                      32),
+                                                                          4),
+                                                              minimumSize:
+                                                                  const Size(0, 26),
                                                               tapTargetSize:
                                                                   MaterialTapTargetSize
                                                                       .shrinkWrap,
                                                             ),
                                                             child: Text(
-                                                              lead.statusName,
+                                                              lead.statusName
+                                                                  .toUpperCase(),
                                                               maxLines: 1,
                                                               overflow:
                                                                   TextOverflow
                                                                       .ellipsis,
-                                                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
-                                                                fontSize: 13,
+                                                              style: const TextStyle(
+                                                                fontSize: 11,
+                                                                letterSpacing: 0.4,
                                                                 fontWeight:
                                                                     FontWeight
-                                                                        .w500,
-                                                                color: AppColors
-                                                                    .parseColor(
-                                                                        lead.colorCode),
+                                                                        .w700,
+                                                                color: Color(
+                                                                    0xFF4F46E5),
                                                               ),
                                                             ),
                                                           ),
@@ -2402,7 +2207,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                               TextOverflow
                                                                   .ellipsis,
                                                           style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              const TextStyle( color: Colors.black, 
                                                                   fontSize:
                                                                       13),
                                                         ),
@@ -2425,7 +2230,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                 TextOverflow
                                                                     .ellipsis,
                                                             style:
-                                                                const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                                const TextStyle( color: Colors.black, 
                                                                     fontSize:
                                                                         13),
                                                           ),
@@ -2501,7 +2306,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                       priority
                                                                           .priorityName,
                                                                       style:
-                                                                          TextStyle(fontFamily: 'PlusJakartaSans', 
+                                                                          TextStyle( 
                                                                         color: AppColors.parseColor(
                                                                             priority.colorCode),
                                                                         fontWeight:
@@ -2547,7 +2352,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                         TextOverflow
                                                                             .ellipsis,
                                                                     style:
-                                                                        TextStyle(fontFamily: 'PlusJakartaSans', 
+                                                                        TextStyle( 
                                                                       fontSize:
                                                                           13,
                                                                       fontWeight:
@@ -2608,7 +2413,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                           ),
                                                           label: const Text(
                                                             'History',
-                                                            style: TextStyle(fontFamily: 'PlusJakartaSans', 
+                                                            style: TextStyle( 
                                                               fontSize: 13,
                                                               color: AppColors
                                                                   .primaryBlue,
@@ -2647,7 +2452,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                           overflow: TextOverflow
                                                               .ellipsis,
                                                           style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              const TextStyle( color: Colors.black, 
                                                             fontSize: 13,
                                                           ),
                                                         ),
@@ -2668,7 +2473,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                           overflow: TextOverflow
                                                               .ellipsis,
                                                           style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              const TextStyle( color: Colors.black, 
                                                                   fontSize: 13),
                                                         ),
                                                       ),
@@ -2682,16 +2487,8 @@ class _LeadsPageState extends State<LeadPage> {
                                                         width: 150,
                                                         alignment: Alignment
                                                             .centerLeft,
-                                                        data: Text(
-                                                          lead.nextFollowUpDate
-                                                              .toDayMonthYearFormat(),
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
-                                                                  fontSize: 13),
-                                                        ),
+                                                        data: _buildFollowUpBadge(
+                                                            lead.nextFollowUpDate),
                                                       ),
                                                       TableWidget(
                                                         width: 110,
@@ -2709,7 +2506,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                               .ellipsis,
                                                           maxLines: 1,
                                                           style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              const TextStyle( color: Colors.black, 
                                                             fontSize: 12,
                                                           ),
                                                         ),
@@ -2732,7 +2529,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                               .ellipsis,
                                                           maxLines: 1,
                                                           style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              const TextStyle( color: Colors.black, 
                                                             fontSize: 12,
                                                           ),
                                                         ),
@@ -2755,7 +2552,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                               .ellipsis,
                                                           maxLines: 1,
                                                           style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              const TextStyle( color: Colors.black, 
                                                             fontSize: 13,
                                                           ),
                                                         ),
@@ -2780,7 +2577,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                 .ellipsis,
                                                             maxLines: 1,
                                                             style:
-                                                                const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                                const TextStyle( color: Colors.black, 
                                                               fontSize: 13,
                                                             ),
                                                           ),
@@ -2805,7 +2602,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                           overflow: TextOverflow
                                                               .ellipsis,
                                                           style:
-                                                              const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                              const TextStyle( color: Colors.black, 
                                                                   fontSize: 12),
                                                         ),
                                                       ),
@@ -2854,7 +2651,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                 TextOverflow
                                                                     .ellipsis,
                                                             style:
-                                                                const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                                const TextStyle( color: Colors.black, 
                                                                     fontSize:
                                                                         12),
                                                           ),
@@ -2879,7 +2676,7 @@ class _LeadsPageState extends State<LeadPage> {
                                                                 TextOverflow
                                                                     .ellipsis,
                                                             style:
-                                                                const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                                                                const TextStyle( color: Colors.black, 
                                                                     fontSize:
                                                                         12),
                                                           ),
@@ -2978,7 +2775,7 @@ class _LeadsPageState extends State<LeadPage> {
                     const Center(
                       child: Text(
                         'Choose Date',
-                        style: TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                        style: TextStyle( color: Colors.black, 
                             fontSize: 18, fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -3002,7 +2799,7 @@ class _LeadsPageState extends State<LeadPage> {
                               leadProvider.selectedDateFilterIndex == index
                                   ? AppColors.primaryBlue
                                   : Colors.white,
-                          labelStyle: TextStyle(fontFamily: 'PlusJakartaSans', 
+                          labelStyle: TextStyle( 
                             color: leadProvider.selectedDateFilterIndex == index
                                 ? Colors.white
                                 : Colors.black,
@@ -3014,7 +2811,7 @@ class _LeadsPageState extends State<LeadPage> {
                     const Text(
                       'Pick a date',
                       style:
-                          TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, fontSize: 16, fontWeight: FontWeight.w700),
+                          TextStyle( color: Colors.black, fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 15),
                     Row(
@@ -3155,7 +2952,7 @@ class _LeadsPageState extends State<LeadPage> {
           ),
           child: Text(
             value,
-            style: const TextStyle(fontFamily: 'PlusJakartaSans', 
+            style: const TextStyle( 
               fontSize: 12,
               color: Colors.green,
               fontWeight: FontWeight.w600,
@@ -3180,13 +2977,125 @@ class _LeadsPageState extends State<LeadPage> {
           ),
           child: Text(
             value,
-            style: TextStyle(fontFamily: 'PlusJakartaSans', 
+            style: TextStyle( 
               fontSize: 12,
               color: color,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTableHeaderCell(
+    String label,
+    double width, {
+    Alignment alignment = Alignment.centerLeft,
+    EdgeInsetsGeometry padding =
+        const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
+  }) {
+    return TableWidget(
+      width: width,
+      padding: padding,
+      alignment: alignment,
+      data: Text(
+        label.toUpperCase(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.5,
+          color: Color(0xFF64748B),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLeadInitialsAvatar(String name) {
+    final trimmed = name.trim();
+    String initials = '?';
+    if (trimmed.isNotEmpty) {
+      final parts =
+          trimmed.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+      if (parts.length >= 2) {
+        initials = '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      } else {
+        initials = (trimmed.length >= 2 ? trimmed.substring(0, 2) : trimmed[0])
+            .toUpperCase();
+      }
+    }
+
+    const avatarColors = [
+      (Color(0xFFE6EEFB), Color(0xFF1D6FE8)),
+      (Color(0xFFE8E6F7), Color(0xFF5B4CE6)),
+      (Color(0xFFF1E4F4), Color(0xFFB832C7)),
+      (Color(0xFFFAE3E6), Color(0xFFE12D4D)),
+      (Color(0xFFE2F2E6), Color(0xFF16A34A)),
+      (Color(0xFFF7EADF), Color(0xFFEA8C00)),
+    ];
+    final palette = avatarColors[trimmed.hashCode.abs() % avatarColors.length];
+
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: palette.$1,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        initials,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: palette.$2,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFollowUpBadge(String rawDate) {
+    final formatted = rawDate.toDayMonthYearFormat().trim();
+    if (formatted.isEmpty) {
+      return const Text(
+        '-',
+        style: TextStyle(
+          color: Color(0xFF94A3B8),
+          fontSize: 13,
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE9F6EC),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: const Color(0xFFBBF7D0)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.calendar_today_outlined,
+            size: 12,
+            color: Color(0xFF16A34A),
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              formatted,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF15803D),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -3215,7 +3124,7 @@ class _LeadsPageState extends State<LeadPage> {
           ),
           Text(
             'Showing $startItem / $endItem of ${leadProvider.totalCount}',
-            style: const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, fontSize: 16),
+            style: const TextStyle( color: Colors.black, fontSize: 16),
           ),
           IconButton(
             icon: const Icon(Icons.arrow_forward),
@@ -3264,7 +3173,7 @@ class _LeadsPageState extends State<LeadPage> {
           isDense: true,
           contentPadding: EdgeInsets.symmetric(vertical: 8),
         ),
-        style: const TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, fontSize: 14),
+        style: const TextStyle( color: Colors.black, fontSize: 14),
       ),
     );
   }
@@ -3648,7 +3557,7 @@ class _LeadsPageState extends State<LeadPage> {
                 value: 0,
                 child: Text(
                   'All',
-                  style: TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, fontSize: 14),
+                  style: TextStyle( color: Colors.black, fontSize: 14),
                 ),
               ),
             ] +
@@ -3660,7 +3569,7 @@ class _LeadsPageState extends State<LeadPage> {
                         child: Text(
                           priority.priorityName ?? '',
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontFamily: 'PlusJakartaSans', 
+                          style: TextStyle( 
                             fontSize: 14,
                             color: AppColors.parseColor(priority.colorCode),
                             fontWeight: FontWeight.w500,
@@ -3686,7 +3595,7 @@ class _LeadsPageState extends State<LeadPage> {
             child: DropdownButton<int>(
               value: leadProvider.selectedPriority ?? 0,
               hint: const Text('Priority: All',
-                  style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 14, color: Colors.black87)),
+                  style: TextStyle( fontSize: 14, color: Colors.black87)),
               items: items,
               selectedItemBuilder: (BuildContext context) {
                 return items.map<Widget>((DropdownMenuItem<int> item) {
@@ -3695,7 +3604,7 @@ class _LeadsPageState extends State<LeadPage> {
                     children: [
                       const Text('Priority: ',
                           style:
-                              TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 14, color: Colors.black87)),
+                              TextStyle( fontSize: 14, color: Colors.black87)),
                       item.child,
                     ],
                   );
@@ -4427,7 +4336,7 @@ class _StatusMultiSelectDialogState extends State<_StatusMultiSelectDialog> {
                   const Expanded(
                     child: Text(
                       'Select Status',
-                      style: TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black, 
+                      style: TextStyle( color: Colors.black, 
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -4474,7 +4383,7 @@ class _StatusMultiSelectDialogState extends State<_StatusMultiSelectDialog> {
                           Expanded(
                             child: Text(
                               name,
-                              style: TextStyle(fontFamily: 'PlusJakartaSans', 
+                              style: TextStyle( 
                                 fontSize: 14,
                                 color: isSelected
                                     ? Colors.black
@@ -4499,7 +4408,7 @@ class _StatusMultiSelectDialogState extends State<_StatusMultiSelectDialog> {
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: const Text('Cancel',
-                        style: TextStyle(fontFamily: 'PlusJakartaSans', color: Colors.black)),
+                        style: TextStyle( color: Colors.black)),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
