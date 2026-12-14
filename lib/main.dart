@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/audio_file_provider.dart';
 import 'package:vidyanexis/controller/calendar_tab_provider.dart';
@@ -105,6 +106,7 @@ Future<void> main() async {
   final bootStart = DateTime.now().millisecondsSinceEpoch;
   print('[PERF-BOOT] main() started');
   WidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
   print('[PERF-BOOT] Flutter engine initialized');
 
   print('[PERF-BOOT] initialization started');

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:vidyanexis/constants/location_tracking_constants.dart';
@@ -40,6 +41,7 @@ class LocationTrackingProvider extends ChangeNotifier {
   }
 
   Future<void> _initialize() async {
+    if (kIsWeb) return;
     _status = _trackingService.status;
     _isOnline = _syncService.isOnline;
     _isSyncing = _syncService.isSyncing;

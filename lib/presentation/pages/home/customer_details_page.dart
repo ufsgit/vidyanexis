@@ -424,6 +424,9 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
     ];
 
     if (!_isControllerInitialized || newTabs.length != _tabs.length) {
+      if (_isControllerInitialized) {
+        _tabController.dispose();
+      }
       _tabs = newTabs;
 
       int initialIndex = 0;

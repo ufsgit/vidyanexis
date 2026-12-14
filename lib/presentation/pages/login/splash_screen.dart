@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:go_router/go_router.dart';
@@ -63,12 +64,14 @@ class _SplashScreenState extends State<SplashScreen> {
     print('[PERF-BOOT] route resolution started');
     if (isLoggedIn) {
       if (mounted) {
-        try {
-          final locationProvider =
-              Provider.of<LocationTrackingProvider>(context, listen: false);
-          locationProvider.startTracking(context);
-        } catch (e) {
-          print('Auto-login location tracking note: $e');
+        if (!kIsWeb) {
+          try {
+            final locationProvider =
+                Provider.of<LocationTrackingProvider>(context, listen: false);
+            locationProvider.startTracking(context);
+          } catch (e) {
+            print('Auto-login location tracking note: $e');
+          }
         }
         final sideProvider =
             Provider.of<SidebarProvider>(context, listen: false);

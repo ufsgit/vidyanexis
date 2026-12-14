@@ -162,8 +162,8 @@ class _CustomerPageState extends State<CustomerPage> {
   Timer? _debounce;
   bool _isSyncing = false;
   final ValueNotifier<int?> _hoveredRowNotifier = ValueNotifier<int?>(null);
-  final sideProvider =
-      Provider.of<SidebarProvider>(navigatorKey.currentState!.context);
+  SidebarProvider get sideProvider =>
+      Provider.of<SidebarProvider>(context, listen: false);
   int userId = 0;
   String userName = '';
   String userType = '';
@@ -183,34 +183,40 @@ class _CustomerPageState extends State<CustomerPage> {
           Provider.of<CustomerProvider>(context, listen: false);
       final settingsProvider =
           Provider.of<SettingsProvider>(context, listen: false);
+      if (!settingsProvider.canViewCustomerMeAndAll) {
+        customerProvider.setEntryType('myown', notify: false);
+      }
+
+      customerProvider.setSearchCriteria('', '', '',
+          clearData: false, notify: false);
+
+      //only for ramco
+      if (settingsProvider.ramcoSort == 1) {
+        customerProvider.setSortOption(13, context, fetchData: false); // Creation Date (Newest)
+      } else {
+        customerProvider.setSortOption(0, context, fetchData: false); // existing Default
+      }
+
+      // Priority 1: Load customer field config & customer rows first without competing dropdown calls
+      customerProvider.getCustomerFieldsApi();
+      await customerProvider.getSearchCustomers(context,
+          isSilent: false, showModalLoader: false);
+      if (!mounted) return;
+
+      // Priority 2: Load user prefs, settings & dropdowns after rows are fetched
       SharedPreferences preferences = await SharedPreferences.getInstance();
+      if (!mounted) return;
       userId = int.tryParse(preferences.getString('userId') ?? "0") ?? 0;
       userName = preferences.getString('userName') ?? "";
       userType = preferences.getString('userType') ?? "";
 
-      if (!settingsProvider.canViewCustomerMeAndAll) {
-        customerProvider.setEntryType('myown');
-      }
-
-      customerProvider.setSearchCriteria('', '', '');
       settingsProvider.searchBranch(context);
       settingsProvider.searchDepartment('', context);
       settingsProvider.getCompanyDetails();
 
-      //only for ramco
-      if (settingsProvider.ramcoSort == 1) {
-        customerProvider.setSortOption(13, context); // Creation Date (Newest)
-      } else {
-        customerProvider.setSortOption(0, context); // existing Default
-      }
-
-      customerProvider.getCustomerFieldsApi();
-      customerProvider.getSearchCustomers(context, isSilent: true);
       final provider = Provider.of<DropDownProvider>(context, listen: false);
-      // Load all statuses by default (no ViewIn_Id) so the dropdown shows everything.
-      // provider.getFollowUpStatus(context, '2');
       provider.getUserDetails(context);
-      await provider.getFollowUpStatusCustomer(context);
+      provider.getFollowUpStatusCustomer(context);
       provider.getEnquirySource(context);
       provider.getEnquiryFor(context);
       provider.getTaskType(context);
@@ -1314,44 +1320,37 @@ class _CustomerPageState extends State<CustomerPage> {
           if (id == 9) textCell(140, lead.consumerNo),
           if (id == 10) textCell(150, lead.toUserName),
           if (id == 11) ...[
-            for (final cf in customFieldColumns)
-              TableWidget(
-                width: 200,
-                fontSize: 12,
-                fontWeight: FontWeight.normal,
-                padding:
-                    const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
-                data: Tooltip(
-                  message: lead.customFields
-                      .firstWhere(
-                        (c) =>
-                            (cf.customFieldId != 0 &&
-                                c.customFieldId == cf.customFieldId) ||
-                            (cf.customFieldId == 0 &&
-                                c.customFieldName == cf.customFieldName),
-                        orElse: () => CustomerCustomField(),
-                      )
-                      .datavalue,
-                  child: Text(
-                    lead.customFields
-                        .firstWhere(
-                          (c) =>
-                              (cf.customFieldId != 0 &&
-                                  c.customFieldId == cf.customFieldId) ||
-                              (cf.customFieldId == 0 &&
-                                  c.customFieldName == cf.customFieldName),
-                          orElse: () => CustomerCustomField(),
-                        )
-                        .datavalue,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        color: Colors.black,
-                        fontSize: 12),
+            for (final cf in customFieldColumns) ...[
+              () {
+                final matchedCf = lead.customFields.firstWhere(
+                  (c) =>
+                      (cf.customFieldId != 0 &&
+                          c.customFieldId == cf.customFieldId) ||
+                      (cf.customFieldId == 0 &&
+                          c.customFieldName == cf.customFieldName),
+                  orElse: () => CustomerCustomField(),
+                );
+                return TableWidget(
+                  width: 200,
+                  fontSize: 12,
+                  fontWeight: FontWeight.normal,
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 6.0, horizontal: 8.0),
+                  data: Tooltip(
+                    message: matchedCf.datavalue,
+                    child: Text(
+                      matchedCf.datavalue,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          color: Colors.black,
+                          fontSize: 12),
+                    ),
                   ),
-                ),
-              ),
+                );
+              }(),
+            ],
           ],
           // if (id == 12) textCell(150, lead.balanceAmount),
           // if (id == 13) textCell(150, lead.totalProjectCost),
@@ -1469,7 +1468,10 @@ class _CustomerPageState extends State<CustomerPage> {
                 // Fixed Data Rows
                 Expanded(
                   child: customerProvider.customerData.isEmpty
-                      ? const CommonEmptyState(message: 'No data available')
+                      ? (customerProvider.isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : const CommonEmptyState(
+                              message: 'No data available'))
                       : ScrollConfiguration(
                           behavior: ScrollConfiguration.of(context)
                               .copyWith(scrollbars: false),
@@ -2088,7 +2090,9 @@ class _CustomerPageState extends State<CustomerPage> {
     final bool showConsumerName = settingsProvider.consumerNameMandatory == 1;
 
     return customerProvider.customerData.isEmpty
-        ? const CommonEmptyState(message: 'No data available')
+        ? (customerProvider.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : const CommonEmptyState(message: 'No data available'))
         : ListView.builder(
             itemCount: customerProvider.customerData.length,
             itemBuilder: (context, index) {

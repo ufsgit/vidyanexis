@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io' as io;
 import 'package:flutter/material.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/models/search_leads_model.dart';
@@ -174,13 +173,6 @@ class TaskReportModel {
 
   factory TaskReportModel.fromJson(Map<String, dynamic> json) {
     String parseString(dynamic value) => value?.toString() ?? '';
-    if (json['Customer_Name'] == 'test site visit' ||
-        json['Customer_Name'] == 'akash') {
-      try {
-        io.File('task_json_debug.txt').writeAsStringSync(json.toString() + '\n',
-            mode: io.FileMode.append);
-      } catch (e) {}
-    }
     return TaskReportModel(
       taskId: json['Task_Id'] ?? json['task_id'] ?? json['taskId'] ?? 0,
       taskMasterId: json['Task_Master_Id'] ??
@@ -378,6 +370,74 @@ taskStatusName: json['Task_Status_Name'] ??
         return <CustomerCustomField>[];
       }(),
       rawJson: json,
+    );
+  }
+
+  TaskReportModel copyWith({
+    int? taskStatusId,
+    String? taskStatusName,
+    Color? colorCode,
+    String? nextFollowupDate,
+  }) {
+    return TaskReportModel(
+      taskId: taskId,
+      locationTracking: locationTracking,
+      location: location,
+      locationName: locationName,
+      latitude: latitude,
+      longitude: longitude,
+      taskMasterId: taskMasterId,
+      description: description,
+      entryDate: entryDate,
+      taskStatusId: taskStatusId ?? this.taskStatusId,
+      taskStatusName: taskStatusName ?? this.taskStatusName,
+      toUserId: toUserId,
+      customerId: customerId,
+      enquiryForId: enquiryForId,
+      enquiryForName: enquiryForName,
+      createdBy: createdBy,
+      taskTypeId: taskTypeId,
+      taskTypeName: taskTypeName,
+      taskTypeColor: taskTypeColor,
+      parsedTaskTypeColor: parsedTaskTypeColor,
+      taskDate: taskDate,
+      taskTime: taskTime,
+      completionDate: completionDate,
+      completionTime: completionTime,
+      deleteStatus: deleteStatus,
+      customerName: customerName,
+      mobile: mobile,
+      toUserName: toUserName,
+      address1: address1,
+      address2: address2,
+      address3: address3,
+      address4: address4,
+      colorCode: colorCode ?? this.colorCode,
+      taskName: taskName,
+      taskDetail: taskDetail,
+      userDetailsName: userDetailsName,
+      taskDuration: taskDuration,
+      taskStartDate: taskStartDate,
+      taskEndDate: taskEndDate,
+      isRepeating: isRepeating,
+      userDetailsId: userDetailsId,
+      nextFollowupDate: nextFollowupDate ?? this.nextFollowupDate,
+      leadCode: leadCode,
+      priorityName: priorityName,
+      priorityId: priorityId,
+      priorityColor: priorityColor,
+      consumerNo: consumerNo,
+      leadDuration: leadDuration,
+      overdue: overdue,
+      isLead: isLead,
+      remark: remark,
+      consumerName: consumerName,
+      projectCapacity: projectCapacity,
+      quotationAmount: quotationAmount,
+      siteEngineer: siteEngineer,
+      bankNameBranch: bankNameBranch,
+      customFields: customFields,
+      rawJson: rawJson,
     );
   }
 

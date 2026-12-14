@@ -8,6 +8,7 @@ import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/login_controller.dart';
 import 'package:vidyanexis/controller/models/side_bar_model.dart';
+import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/controller/side_bar_provider.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/presentation/pages/home/homepage.dart';
@@ -379,6 +380,7 @@ class _CustomSidebarState extends State<CustomSidebar> {
 
                               await prefs.clear();
                               HttpRequest.clearCachedToken();
+                              SettingsProvider().clearSessionCaches();
 
                               // Restore attendance state
                               if (userId != null) {

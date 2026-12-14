@@ -89,28 +89,36 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
           Provider.of<SettingsProvider>(context, listen: false);
       final customerProvider = _customerProvider!;
       if (!settingsProvider.canViewCustomerMeAndAll) {
-        customerProvider.setEntryType('myown');
+        customerProvider.setEntryType('myown', notify: false);
       }
       customerProvider.setSearchCriteria(
         '',
         '',
         '',
+        clearData: false,
+        notify: false,
       );
-      customerProvider.resetExpansion();
+      customerProvider.resetExpansion(notify: false);
+      customerProvider.setFilter(false, notify: false);
       //only for ramco
       if (settingsProvider.ramcoSort == 1) {
-        customerProvider.setSortOption(13, context); // Creation Date (Newest)
+        customerProvider.setSortOption(13, context, fetchData: false); // Creation Date (Newest)
       } else {
-        customerProvider.setSortOption(0, context); // existing Default
+        customerProvider.setSortOption(0, context, fetchData: false); // existing Default
       }
-      customerProvider.getSearchCustomers(context);
+
+      // Priority 1: Load customer fields & rows first without competing dropdown calls
+      customerProvider.getCustomerFieldsApi();
+      await customerProvider.getSearchCustomers(context,
+          showModalLoader: false);
+      if (!mounted) return;
+
+      // Priority 2: Load dropdowns after rows are fetched
       final provider = Provider.of<DropDownProvider>(context, listen: false);
-      // Load all statuses by default (no ViewIn_Id) so the dropdown shows everything.
-      await provider.getFollowUpStatusCustomer(context);
+      provider.getFollowUpStatusCustomer(context);
       provider.getUserDetails(context);
       settingsProvider.searchBranch(context);
       settingsProvider.searchDepartment('', context);
-      customerProvider.setFilter(false);
 
       customerProvider.scrollController.addListener(() {
         customerProvider.scrollListener(context);
@@ -626,7 +634,10 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
                               (context, index) {
                                 if (index ==
                                     customerProvider.customerData.length) {
-                                  return customerProvider.isLoadingMore
+                                  return (customerProvider.isLoadingMore ||
+                                          (customerProvider.isLoading &&
+                                              customerProvider
+                                                  .customerData.isEmpty))
                                       ? const Padding(
                                           padding: EdgeInsets.all(16),
                                           child: Center(

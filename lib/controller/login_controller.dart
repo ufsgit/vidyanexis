@@ -92,19 +92,22 @@ class LoginController extends ChangeNotifier {
           preferences.setBool('IsLoggedIn', loggedIn);
           final provider = Provider.of<SidebarProvider>(safeContext, listen: false);
           final settingsProvider = Provider.of<SettingsProvider>(safeContext, listen: false);
+          settingsProvider.clearSessionCaches();
           provider.initLandingPage(
             jbDefault: settingsProvider.jbDefault,
             force: true,
           );
 
-          // Initiate location tracking for the newly authenticated employee session
-          try {
-            final locationProvider =
-                Provider.of<LocationTrackingProvider>(safeContext, listen: false);
-            locationProvider.startTracking(safeContext);
-          } catch (e) {
-            if (kDebugMode) {
-              print('Location tracking auto-start note on login: $e');
+          // Initiate location tracking for the newly authenticated employee session (mobile only)
+          if (!kIsWeb) {
+            try {
+              final locationProvider =
+                  Provider.of<LocationTrackingProvider>(safeContext, listen: false);
+              locationProvider.startTracking(safeContext);
+            } catch (e) {
+              if (kDebugMode) {
+                print('Location tracking auto-start note on login: $e');
+              }
             }
           }
 

@@ -63,20 +63,26 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
   final Map<int, double> _uploadProgress = {}; // docTypeId → 0.0–1.0
   final Set<int> _uploadingDocs = {}; // currently uploading
   Set<String> userErrorTaskKeys = {};
+  Future<Map<String, dynamic>>? _locationFuture;
 
   @override
   void initState() {
     super.initState();
 
     statusOptionsFuture = getStatusType(widget.task.taskTypeId.toString());
+    if (widget.task.locationTracking == 1) {
+      _locationFuture =
+          Provider.of<TaskPageProvider>(context, listen: false)
+              .getCurrentLocation();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final reportsProvider =
           Provider.of<TaskPageProvider>(context, listen: false);
       final dropDownProvider =
           Provider.of<DropDownProvider>(context, listen: false);
       final formProvider = Provider.of<FormProvider>(context, listen: false);
-      reportsProvider.clearTaskUserAssignments();
-      reportsProvider.descriptionController.clear();
+      reportsProvider.clearProcessFlowData(clearTextFields: true, notify: false);
       _uploadedDocUrls.clear();
       _uploadedDocImageIds.clear(); // ADD
       final imageProvider =
@@ -104,19 +110,8 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
 
       dropDownProvider.getDocumentType(context);
 
-      debugPrint(
-          "DEBUG: Opening dialog for Task: ${widget.task.taskId}, Type: ${widget.task.taskTypeId}");
-
       // Clear previous forms to ensure fresh load and show spinner
       formProvider.clearForms();
-
-      // Initial proactive fetch
-      // formProvider.getFormDataByCustomer(
-      //   widget.task.customerId.toString(),
-      //   taskTypeId: widget.task.taskTypeId.toString(),
-      //   enquiryForId: widget.task.enquiryForId.toString(),
-      //   taskId: widget.task.taskId.toString(),
-      // );
     });
   }
 
@@ -135,8 +130,8 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
   }
 
   Future<List<TaskTypeStatusModel>> getStatusType(String taskTypeId) async {
-    DropDownProvider provider = DropDownProvider();
-    return provider.getStatusByTaskTypeId(context, taskTypeId, '3');
+    return Provider.of<DropDownProvider>(context, listen: false)
+        .getStatusByTaskTypeId(context, taskTypeId, '3');
   }
 
   void _refreshData() {
@@ -277,8 +272,12 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
       ),
       body: FutureBuilder<List<TaskTypeStatusModel>>(
         future: statusOptionsFuture,
+        initialData: Provider.of<DropDownProvider>(context, listen: false)
+            .getCachedStatusByTaskTypeId(
+                widget.task.taskTypeId.toString(), '3'),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              !snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError ||
               !snapshot.hasData ||
@@ -520,45 +519,63 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                           // Process Flow / Mandatory Task message banner
                           Consumer<TaskPageProvider>(
                             builder: (context, reportsProvider, child) {
-                              if (reportsProvider.processFlowMessage == null ||
-                                  reportsProvider.processFlowMessage!
-                                      .trim()
-                                      .isEmpty) {
+                              final hasMessage =
+                                  reportsProvider.processFlowMessage != null &&
+                                      reportsProvider.processFlowMessage!
+                                          .trim()
+                                          .isNotEmpty;
+                              if (!reportsProvider.isFetchingTaskTypes &&
+                                  !hasMessage) {
                                 return const SizedBox.shrink();
                               }
-                              return Container(
-                                width: double.infinity,
-                                margin:
-                                    const EdgeInsets.only(top: 10, bottom: 6),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFEF2F2),
-                                  borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(
-                                      color: const Color(0xFFFCA5A5)),
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Icon(
-                                      Icons.warning_amber_rounded,
-                                      color: Color(0xFFDC2626),
-                                      size: 20,
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (reportsProvider.isFetchingTaskTypes)
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 6),
+                                      child: LinearProgressIndicator(
+                                          minHeight: 2),
                                     ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        reportsProvider.processFlowMessage!,
-                                        style: GoogleFonts.plusJakartaSans(
-                                          color: const Color(0xFF991B1B),
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                  if (hasMessage)
+                                    Container(
+                                      width: double.infinity,
+                                      margin: const EdgeInsets.only(
+                                          top: 10, bottom: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFFEF2F2),
+                                        borderRadius: BorderRadius.circular(4),
+                                        border: Border.all(
+                                            color: const Color(0xFFFCA5A5)),
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const Icon(
+                                            Icons.warning_amber_rounded,
+                                            color: Color(0xFFDC2626),
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              reportsProvider
+                                                  .processFlowMessage!,
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                color: const Color(0xFF991B1B),
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                  ],
-                                ),
+                                ],
                               );
                             },
                           ),
@@ -2132,7 +2149,10 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                               widget.task.taskId,
                                               widget.task.locationTracking == 1
                                                   ? await reportsProvider
-                                                      .getCurrentLocation()
+                                                      .resolveLocationForSave(
+                                                          _locationFuture ??
+                                                              reportsProvider
+                                                                  .getCurrentLocation())
                                                   : null,
                                               subStatus: selectedSubStatus,
                                               audioFiles: uploadedAudioFiles,

@@ -61,7 +61,7 @@ class _LeadDataPageState extends State<LeadDataPage> {
   late final ScrollController _scrollableVerticalController;
   late final ScrollController _mobileScrollController;
   bool _isSyncing = false;
-  int? _hoveredRowIndex;
+  final ValueNotifier<int?> _hoveredRowNotifier = ValueNotifier<int?>(null);
   int? _expandedIndex;
 
   String userName = "Admin";
@@ -175,6 +175,7 @@ class _LeadDataPageState extends State<LeadDataPage> {
     _fixedVerticalController.dispose();
     _scrollableVerticalController.dispose();
     _mobileScrollController.dispose();
+    _hoveredRowNotifier.dispose();
     super.dispose();
   }
 
@@ -899,19 +900,17 @@ class _LeadDataPageState extends State<LeadDataPage> {
                                                         _filteredLeads[index];
                                                     return MouseRegion(
                                                       onEnter: (_) {
-                                                        if (_hoveredRowIndex !=
+                                                        if (_hoveredRowNotifier.value !=
                                                             index) {
-                                                          setState(() =>
-                                                              _hoveredRowIndex =
-                                                                  index);
+                                                          _hoveredRowNotifier.value =
+                                                              index;
                                                         }
                                                       },
                                                       onExit: (_) {
-                                                        if (_hoveredRowIndex !=
-                                                            null) {
-                                                          setState(() =>
-                                                              _hoveredRowIndex =
-                                                                  null);
+                                                        if (_hoveredRowNotifier.value ==
+                                                            index) {
+                                                          _hoveredRowNotifier.value =
+                                                              null;
                                                         }
                                                       },
                                                       child: Container(
@@ -931,22 +930,28 @@ class _LeadDataPageState extends State<LeadDataPage> {
                                                               CrossAxisAlignment
                                                                   .center,
                                                           children: [
-                                                            Container(
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                shape: BoxShape
-                                                                    .circle,
-                                                                color: _hoveredRowIndex ==
-                                                                        index
-                                                                    ? const Color
-                                                                        .fromARGB(
-                                                                        255,
-                                                                        240,
-                                                                        237,
-                                                                        237)
-                                                                    : null,
-                                                              ),
-                                                              width: 80,
+                                                            ValueListenableBuilder<int?>(
+                                                              valueListenable: _hoveredRowNotifier,
+                                                              builder: (context, hoveredIdx, child) {
+                                                                return Container(
+                                                                  decoration:
+                                                                      BoxDecoration(
+                                                                    shape: BoxShape
+                                                                        .circle,
+                                                                    color: hoveredIdx ==
+                                                                            index
+                                                                        ? const Color
+                                                                            .fromARGB(
+                                                                            255,
+                                                                            240,
+                                                                            237,
+                                                                            237)
+                                                                        : null,
+                                                                  ),
+                                                                  width: 80,
+                                                                  child: child,
+                                                                );
+                                                              },
                                                               child: Padding(
                                                                 padding: const EdgeInsets
                                                                     .symmetric(
@@ -1441,19 +1446,17 @@ class _LeadDataPageState extends State<LeadDataPage> {
                                                                   index];
                                                           return MouseRegion(
                                                             onEnter: (_) {
-                                                              if (_hoveredRowIndex !=
+                                                              if (_hoveredRowNotifier.value !=
                                                                   index) {
-                                                                setState(() =>
-                                                                    _hoveredRowIndex =
-                                                                        index);
+                                                                _hoveredRowNotifier.value =
+                                                                    index;
                                                               }
                                                             },
                                                             onExit: (_) {
-                                                              if (_hoveredRowIndex !=
-                                                                  null) {
-                                                                setState(() =>
-                                                                    _hoveredRowIndex =
-                                                                        null);
+                                                              if (_hoveredRowNotifier.value ==
+                                                                  index) {
+                                                                _hoveredRowNotifier.value =
+                                                                    null;
                                                               }
                                                             },
                                                             child: Container(

@@ -95,7 +95,9 @@ class HttpRequest {
       );
 
       if (kDebugMode) {
-        print('get result $endPoint ====> $response  ');
+        final str = response.data?.toString() ?? '';
+        print(
+            'get result $endPoint ====> ${str.length > 200 ? '${str.substring(0, 200)}... (length: ${str.length})' : str}');
       }
 
       return response;
@@ -131,7 +133,9 @@ class HttpRequest {
         data: bodyData,
       );
       if (kDebugMode) {
-        print('post result  $endPoint ====> ${response.data}  ');
+        final str = response.data?.toString() ?? '';
+        print(
+            'post result  $endPoint ====> ${str.length > 200 ? '${str.substring(0, 200)}... (length: ${str.length})' : str}');
       }
 
       return response;
@@ -170,7 +174,9 @@ class HttpRequest {
         data: bodyData,
       );
       if (kDebugMode) {
-        print('delete result $endPoint ====> ${response.data}  ');
+        final str = response.data?.toString() ?? '';
+        print(
+            'delete result $endPoint ====> ${str.length > 200 ? '${str.substring(0, 200)}... (length: ${str.length})' : str}');
       }
 
       return response;
@@ -206,7 +212,9 @@ class HttpRequest {
         data: bodyData, // data remains the same
       );
       if (kDebugMode) {
-        print('put result  $endPoint ====> ${response.data}');
+        final str = response.data?.toString() ?? '';
+        print(
+            'put result  $endPoint ====> ${str.length > 200 ? '${str.substring(0, 200)}... (length: ${str.length})' : str}');
       }
 
       return response;
@@ -242,7 +250,9 @@ class HttpRequest {
         queryParameters: bodyData,
       );
       if (kDebugMode) {
-        print('put result  $endPoint ====> ${response.data}');
+        final str = response.data?.toString() ?? '';
+        print(
+            'put result  $endPoint ====> ${str.length > 200 ? '${str.substring(0, 200)}... (length: ${str.length})' : str}');
       }
 
       return response;

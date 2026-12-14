@@ -336,9 +336,9 @@ class LeadsProvider extends ChangeNotifier {
 
   String _entryType = 'myown';
   String get entryType => _entryType;
-  void setEntryType(String value) {
+  void setEntryType(String value, {bool notify = true}) {
     _entryType = value;
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   //from login details
@@ -660,9 +660,9 @@ class LeadsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void resetExpansion() {
+  void resetExpansion({bool notify = true}) {
     expandedIndex = null;
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   void toggleWarrentyCheckbox(bool value) {
@@ -856,8 +856,8 @@ class LeadsProvider extends ChangeNotifier {
   }
 
   void setSearchCriteria(String search, String fromDate, String toDate,
-      {String leadId = '0'}) {
-    leadData.clear();
+      {String leadId = '0', bool clearData = true, bool notify = true}) {
+    if (clearData) leadData.clear();
     _search = search;
     _leadId = leadId.isEmpty ? '0' : leadId;
     _fromDateS = fromDate;
@@ -874,7 +874,7 @@ class LeadsProvider extends ChangeNotifier {
     _endLimit = 20;
     currentPage = 1;
     hasMoreData = true;
-    notifyListeners(); // Notify listeners so that UI can rebuild
+    if (notify) notifyListeners(); // Notify listeners so that UI can rebuild
   }
 
   void toggleFilter() {
@@ -884,10 +884,10 @@ class LeadsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setFilter(bool filter) {
+  void setFilter(bool filter, {bool notify = true}) {
     _isFilter = filter;
 
-    notifyListeners(); // Notify listeners about the change
+    if (notify) notifyListeners(); // Notify listeners about the change
   }
 
   void clearAllFilters() {
@@ -1075,10 +1075,16 @@ class LeadsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _searchLeadsRequestId = 0;
+
   Future<void> getSearchLeads(BuildContext context,
       {bool isPagination = false,
       bool isWebPagination = false,
-      bool isSilent = false}) async {
+      bool isSilent = false,
+      bool showModalLoader = true}) async {
+    final int requestId = ++_searchLeadsRequestId;
+    final bool shouldShowModal =
+        showModalLoader && !isSilent && !isPagination && !isWebPagination;
     try {
       if (!isPagination && !isWebPagination) {
         if (!isSilent) {
@@ -1087,15 +1093,11 @@ class LeadsProvider extends ChangeNotifier {
         }
         currentPage = 1;
         hasMoreData = true;
-        _leadData.clear();
         if (scrollController.hasClients) {
           scrollController.jumpTo(0);
         }
       }
 
-      if (isWebPagination) {
-        _leadData.clear();
-      }
       pageSize =
           20; // Set pageSize to 20 for both web and mobile as per user request
 
@@ -1139,7 +1141,7 @@ class LeadsProvider extends ChangeNotifier {
       String branchIds = _selectedBranchIds.join(',');
       String departmentIds = _selectedDepartmentIds.join(',');
 
-      if (!isSilent && !isPagination && !isWebPagination) {
+      if (shouldShowModal) {
         Loader.showLoader(context);
       }
 
@@ -1148,6 +1150,8 @@ class LeadsProvider extends ChangeNotifier {
       final response = await HttpRequest.httpGetRequest(
           endPoint:
               '${HttpUrls.searchLead}?Customer_Name_=$_search&Phone_Number_=$_search&Consumer_Number_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&To_User_Id_=$toUserId&Login_User_Id_=$_loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$_enquiryForS&Enquiry_Source_Id_=$enquirySourceIds&Branch_Id_=$branchIds&Department_Id_=$departmentIds&User_Details_Id_=$_loginUserId&Lead_Id_=$_leadId&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType&Priority_Id_=$_selectedPriority');
+
+      if (requestId != _searchLeadsRequestId) return;
 
       if (response.statusCode == 200) {
         final data = response.data;
@@ -1160,9 +1164,13 @@ class LeadsProvider extends ChangeNotifier {
           List<SearchLeadModel> newItems =
               allItems.where((item) => item.tp == 1).toList();
 
-          if (newItems.isNotEmpty) {
+          if (!isPagination) {
+            _leadData = newItems;
+          } else if (newItems.isNotEmpty) {
             _leadData.addAll(newItems);
+          }
 
+          if (newItems.isNotEmpty) {
             if (_selectedSortOption == 4) {
               if (_sortOrder == 'ASC') {
                 _leadData.sort((a, b) => a.customerName
@@ -1193,6 +1201,7 @@ class LeadsProvider extends ChangeNotifier {
 
             hasMoreData = _leadData.length < _totalCount;
           } else {
+            if (!isPagination) _totalCount = 0;
             hasMoreData = false;
           }
         }
@@ -1207,9 +1216,11 @@ class LeadsProvider extends ChangeNotifier {
         const SnackBar(content: Text('An error occurred')),
       );
     } finally {
-      _isLoading = false;
-      notifyListeners();
-      if (!isSilent && !isPagination && !isWebPagination) {
+      if (requestId == _searchLeadsRequestId) {
+        _isLoading = false;
+        notifyListeners();
+      }
+      if (shouldShowModal) {
         Loader.stopLoader(context);
       }
     }
@@ -2375,7 +2386,7 @@ class LeadsProvider extends ChangeNotifier {
     }
   }
 
-  void removeStatus() {
+  void removeStatus({bool notify = true}) {
     _selectedStatus = null;
     _selectedUser = null;
     _selectedEnquiryFor = null;
@@ -2388,7 +2399,7 @@ class LeadsProvider extends ChangeNotifier {
     _selectedEnquirySourceIds = [0];
     _selectedBranchIds = [0];
     _selectedDepartmentIds = [0];
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   void setCutomerId(int customerId) {
