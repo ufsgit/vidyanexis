@@ -1092,6 +1092,40 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Dashboard Renvolt (Company Permission ID: 85)
+  /// Value = 1 -> Show Renvolt grouped dashboard using Get_Lead_Dashboard_Renvolt.
+  /// Value = 0 or absent -> Standard dashboard (no change).
+  int _dashboardRenvolt = 0;
+  int get dashboardRenvolt {
+    if (_companyDetails.isNotEmpty &&
+        _companyDetails[0].permissions.isNotEmpty) {
+      for (var p in _companyDetails[0].permissions) {
+        if (p.companyPermissionId == 85 ||
+            p.companyPermissionId.toString() == '85') {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+      for (var p in _companyDetails[0].permissions) {
+        final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+            .trim()
+            .toLowerCase();
+        if (cap.contains('dashboard renvolt') ||
+            cap.contains('dashboard_renvolt')) {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+    }
+    return (_dashboardRenvolt == 1 || _dashboardRenvolt.toString() == '1')
+        ? 1
+        : 0;
+  }
+
+  void setDashboardRenvolt(int value) {
+    _dashboardRenvolt = value;
+    _syncStateToPermissionsList(85, value);
+    notifyListeners();
+  }
+
   /// Lucid Periodic Service (Company Permission ID: 83)
   /// Value = 1 -> Show Technician Name & Service Name popup on interval completion.
   /// Value = 0 or absent -> Existing direct checkbox toggle behavior.
@@ -1611,6 +1645,11 @@ class SettingsProvider extends ChangeNotifier {
             (caption.toLowerCase().contains('admax_document_tabs') ||
                 caption.toLowerCase().contains('admax document tabs')))) {
       _admaxDocumentTabs = value;
+    } else if (permissionId == 85 ||
+        (caption != null &&
+            (caption.toLowerCase().contains('dashboard renvolt') ||
+                caption.toLowerCase().contains('dashboard_renvolt')))) {
+      _dashboardRenvolt = value;
     } else if (permissionId == 83 ||
         (caption != null &&
             (caption.toLowerCase().contains('lucid periodic service') ||
@@ -2000,6 +2039,17 @@ class SettingsProvider extends ChangeNotifier {
               cap.contains('admax document tabs');
         });
       }
+      if (index == -1 && permissionId == 85) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 85 ||
+              p.companyPermissionId.toString() == '85') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('dashboard renvolt') ||
+              cap.contains('dashboard_renvolt');
+        });
+      }
       if (index == -1 && permissionId == 83) {
         index = _companyDetails[0].permissions.indexWhere((p) {
           if (p.companyPermissionId == 83 ||
@@ -2187,6 +2237,17 @@ class SettingsProvider extends ChangeNotifier {
               .toLowerCase();
           return cap.contains('admax_document_tabs') ||
               cap.contains('admax document tabs');
+        });
+      }
+      if (index == -1 && permissionId == 85) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 85 ||
+              p.companyPermissionId.toString() == '85') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('dashboard renvolt') ||
+              cap.contains('dashboard_renvolt');
         });
       }
       if (index == -1 && permissionId == 83) {
