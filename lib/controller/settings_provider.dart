@@ -1058,6 +1058,40 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Admax Document Tabs (Company Permission ID: 86)
+  /// Value = 1 -> Show document buttons grouped in tabs (Bank Documents, Annexure 1, KSEB Documents).
+  /// Value = 0 or absent -> Show all document buttons directly without tabs.
+  int _admaxDocumentTabs = 0;
+  int get admaxDocumentTabs {
+    if (_companyDetails.isNotEmpty &&
+        _companyDetails[0].permissions.isNotEmpty) {
+      for (var p in _companyDetails[0].permissions) {
+        if (p.companyPermissionId == 86 ||
+            p.companyPermissionId.toString() == '86') {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+      for (var p in _companyDetails[0].permissions) {
+        final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+            .trim()
+            .toLowerCase();
+        if (cap.contains('admax_document_tabs') ||
+            cap.contains('admax document tabs')) {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+    }
+    return (_admaxDocumentTabs == 1 || _admaxDocumentTabs.toString() == '1')
+        ? 1
+        : 0;
+  }
+
+  void setAdmaxDocumentTabs(int value) {
+    _admaxDocumentTabs = value;
+    _syncStateToPermissionsList(86, value);
+    notifyListeners();
+  }
+
   /// Lucid Periodic Service (Company Permission ID: 83)
   /// Value = 1 -> Show Technician Name & Service Name popup on interval completion.
   /// Value = 0 or absent -> Existing direct checkbox toggle behavior.
@@ -1572,6 +1606,11 @@ class SettingsProvider extends ChangeNotifier {
             (caption.toLowerCase().contains('process flow combination') ||
                 caption.toLowerCase().contains('process_flow_combination')))) {
       _processFlowCombination = value;
+    } else if (permissionId == 86 ||
+        (caption != null &&
+            (caption.toLowerCase().contains('admax_document_tabs') ||
+                caption.toLowerCase().contains('admax document tabs')))) {
+      _admaxDocumentTabs = value;
     } else if (permissionId == 83 ||
         (caption != null &&
             (caption.toLowerCase().contains('lucid periodic service') ||
@@ -1950,6 +1989,17 @@ class SettingsProvider extends ChangeNotifier {
               cap.contains('process_flow_combination');
         });
       }
+      if (index == -1 && permissionId == 86) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 86 ||
+              p.companyPermissionId.toString() == '86') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('admax_document_tabs') ||
+              cap.contains('admax document tabs');
+        });
+      }
       if (index == -1 && permissionId == 83) {
         index = _companyDetails[0].permissions.indexWhere((p) {
           if (p.companyPermissionId == 83 ||
@@ -2126,6 +2176,17 @@ class SettingsProvider extends ChangeNotifier {
               .toLowerCase();
           return cap.contains('process flow combination') ||
               cap.contains('process_flow_combination');
+        });
+      }
+      if (index == -1 && permissionId == 86) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 86 ||
+              p.companyPermissionId.toString() == '86') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('admax_document_tabs') ||
+              cap.contains('admax document tabs');
         });
       }
       if (index == -1 && permissionId == 83) {
