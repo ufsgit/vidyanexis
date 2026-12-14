@@ -29,6 +29,7 @@ import 'package:vidyanexis/presentation/widgets/customer/add_task_mobile.dart';
 import 'package:vidyanexis/presentation/widgets/customer/upload_image.dart';
 import 'package:vidyanexis/presentation/widgets/home/new_drawer_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/table_cell.dart';
+import 'package:vidyanexis/presentation/widgets/home/table_skeleton_loader.dart';
 import 'package:vidyanexis/presentation/widgets/home/confirmation_dialog_widget.dart';
 import 'package:vidyanexis/controller/lead_details_provider.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -341,56 +342,80 @@ class _CustomerPageState extends State<CustomerPage> {
     const headerHeight = 60.0;
     const searchBarHeight = 70.0;
     const paginationHeight = 60.0;
-    const tableHeaderHeight = 40.0;
-    final double rowHeight = AppStyles.isWebScreen(context) ? 36.0 : 48.0;
+    const tableHeaderHeight = 44.0;
+    final double rowHeight = AppStyles.isWebScreen(context) ? 52.0 : 52.0;
     return Scaffold(
       key: _scaffoldKey,
       body: SafeArea(
         child: Container(
-          color: Colors.grey[50],
+          color: const Color(0xFFF8FAFC),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
               AppStyles.isWebScreen(context)
                   ? Padding(
-                      padding: const EdgeInsets.only(
-                          left: 16.0, right: 16.0, top: 8.0, bottom: 0),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0, vertical: 10.0),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          if (widget.fromDashBoard) ...[
-                            InkWell(
-                              onTap: () {
-                                Navigator.pop(context);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color:
-                                      AppColors.secondaryBlue.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(4),
+                          Row(
+                            children: [
+                              if (widget.fromDashBoard) ...[
+                                InkWell(
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                  },
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                          color: const Color(0xFFE2E8F0)),
+                                    ),
+                                    child: const Icon(
+                                      Icons.arrow_back,
+                                      size: 18,
+                                      color: Color(0xFF475569),
+                                    ),
+                                  ),
                                 ),
-                                child: Icon(
-                                  Icons.arrow_back,
-                                  size: 20,
-                                  color: AppColors.textGrey4,
+                                const SizedBox(width: 12),
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryBlue,
+                                    borderRadius: BorderRadius.circular(10),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.primaryBlue
+                                            .withValues(alpha: 0.2),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.group_outlined,
+                                    size: 20,
+                                    color: Colors.white,
+                                  ),
                                 ),
-                              ),
-                            ),
-                            const SizedBox(
-                              width: 20,
-                            ),
-                            Text(
-                              'Customers',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 22,
-                                color: const Color(0xFF1E293B),
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Spacer()
-                          ],
+                                const SizedBox(width: 12),
+                                Text(
+                                  'Customers',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 20,
+                                    color: const Color(0xFF0F172A),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -426,7 +451,6 @@ class _CustomerPageState extends State<CustomerPage> {
                                         child: Text(
                                           'ME',
                                           style: TextStyle(
-                                            fontFamily: 'PlusJakartaSans',
                                             color: customerProvider.entryType !=
                                                     'all'
                                                 ? AppColors.primaryBlue
@@ -467,7 +491,6 @@ class _CustomerPageState extends State<CustomerPage> {
                                         child: Text(
                                           'ALL',
                                           style: TextStyle(
-                                            fontFamily: 'PlusJakartaSans',
                                             color: customerProvider.entryType ==
                                                     'all'
                                                 ? AppColors.primaryBlue
@@ -489,13 +512,14 @@ class _CustomerPageState extends State<CustomerPage> {
                                 height: 38,
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
-                                      color: const Color(0xFFCBD5E1),
+                                      color: const Color(0xFFE2E8F0),
                                       width: 1.0),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.02),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.02),
                                       blurRadius: 4,
                                       offset: const Offset(0, 2),
                                     ),
@@ -536,7 +560,7 @@ class _CustomerPageState extends State<CustomerPage> {
                                   },
                                   decoration: InputDecoration(
                                     hintText: 'Search here...',
-                                    hintStyle: GoogleFonts.plusJakartaSans(
+                                    hintStyle: GoogleFonts.inter(
                                       color: const Color(0xFF94A3B8),
                                       fontSize: 13,
                                     ),
@@ -565,13 +589,27 @@ class _CustomerPageState extends State<CustomerPage> {
                                 ),
                               ),
                               PopupMenuButton<int>(
-                                icon: const Icon(Icons.sort,
-                                    color: Color(0xFF64748B)),
                                 tooltip: 'Sort By',
                                 onSelected: (int value) {
                                   customerProvider.setSortOption(
                                       value, context);
                                 },
+                                child: Container(
+                                  height: 38,
+                                  width: 38,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                        color: const Color(0xFFE2E8F0)),
+                                  ),
+                                  child: const Icon(
+                                    Icons.swap_vert_rounded,
+                                    color: Color(0xFF475569),
+                                    size: 18,
+                                  ),
+                                ),
                                 itemBuilder: (BuildContext context) => [
                                   const PopupMenuItem(
                                       value: 0, child: Text('Default')),
@@ -699,14 +737,14 @@ class _CustomerPageState extends State<CustomerPage> {
                                       const Icon(Icons.file_download, size: 16),
                                   label: Text(
                                     'Export Excel',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.inter(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.whiteColor,
-                                    foregroundColor: AppColors.secondaryBlue,
+                                    foregroundColor: const Color(0xFF334155),
                                     side: const BorderSide(
                                         color: Color(0xFFE2E8F0)),
                                     elevation: 0,
@@ -715,7 +753,7 @@ class _CustomerPageState extends State<CustomerPage> {
                                       vertical: 12,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4),
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
                                   ),
                                 ),
@@ -775,14 +813,14 @@ class _CustomerPageState extends State<CustomerPage> {
                                       const Icon(Icons.file_download, size: 16),
                                   label: Text(
                                     'Export Basic',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.inter(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.whiteColor,
-                                    foregroundColor: AppColors.secondaryBlue,
+                                    foregroundColor: const Color(0xFF334155),
                                     side: const BorderSide(
                                         color: Color(0xFFE2E8F0)),
                                     elevation: 0,
@@ -791,7 +829,7 @@ class _CustomerPageState extends State<CustomerPage> {
                                       vertical: 12,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4),
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
                                   ),
                                 ),
@@ -926,15 +964,17 @@ class _CustomerPageState extends State<CustomerPage> {
                     ),
               if (customerProvider.isFilter)
                 Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                  padding: const EdgeInsets.all(10.0),
+                  margin: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 4.0),
+                  padding: const EdgeInsets.all(12.0),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
-                        blurRadius: 4,
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
                     ],
@@ -951,33 +991,48 @@ class _CustomerPageState extends State<CustomerPage> {
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 6),
+                              horizontal: 14, vertical: 7),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                                 color: customerProvider.fromDate != null ||
                                         customerProvider.toDate != null
                                     ? AppColors.primaryBlue
-                                    : Colors.grey[300]!),
+                                    : const Color(0xFFE2E8F0)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 14,
+                                color: Color(0xFF64748B),
+                              ),
+                              const SizedBox(width: 6),
                               if (customerProvider.fromDate == null &&
                                   customerProvider.toDate == null)
-                                const Text('Follow Up Date: All'),
+                                const Text(
+                                  'Follow Up Date: All',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
                               if (customerProvider.fromDate != null &&
                                   customerProvider.toDate != null)
                                 Text(
-                                    'Follow Up Date : ${customerProvider.formattedFromDate} - ${customerProvider.formattedToDate}'),
-                              const SizedBox(
-                                width: 10,
-                              ),
+                                  'Follow Up Date : ${customerProvider.formattedFromDate} - ${customerProvider.formattedToDate}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
+                              const SizedBox(width: 8),
                               const Icon(
-                                Icons.arrow_drop_down_outlined,
-                                color: Colors.black45,
-                                size: 20,
+                                Icons.keyboard_arrow_down,
+                                color: Color(0xFF64748B),
+                                size: 18,
                               ),
                             ],
                           ),
@@ -989,33 +1044,48 @@ class _CustomerPageState extends State<CustomerPage> {
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 6),
+                              horizontal: 14, vertical: 7),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                                 color: customerProvider.amcFromDate != null ||
                                         customerProvider.amcToDate != null
                                     ? AppColors.primaryBlue
-                                    : Colors.grey[300]!),
+                                    : const Color(0xFFE2E8F0)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 14,
+                                color: Color(0xFF64748B),
+                              ),
+                              const SizedBox(width: 6),
                               if (customerProvider.amcFromDate == null &&
                                   customerProvider.amcToDate == null)
-                                const Text('AMC Date: All'),
+                                const Text(
+                                  'AMC Date: All',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
                               if (customerProvider.amcFromDate != null &&
                                   customerProvider.amcToDate != null)
                                 Text(
-                                    'AMC Date : ${customerProvider.formattedAmcFromDate} - ${customerProvider.formattedAmcToDate}'),
-                              const SizedBox(
-                                width: 10,
-                              ),
+                                  'AMC Date : ${customerProvider.formattedAmcFromDate} - ${customerProvider.formattedAmcToDate}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
+                              const SizedBox(width: 8),
                               const Icon(
-                                Icons.arrow_drop_down_outlined,
-                                color: Colors.black45,
-                                size: 20,
+                                Icons.keyboard_arrow_down,
+                                color: Color(0xFF64748B),
+                                size: 18,
                               ),
                             ],
                           ),
@@ -1027,33 +1097,48 @@ class _CustomerPageState extends State<CustomerPage> {
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 6),
+                              horizontal: 14, vertical: 7),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                                 color: customerProvider.wcFromDate != null ||
                                         customerProvider.wcToDate != null
                                     ? AppColors.primaryBlue
-                                    : Colors.grey[300]!),
+                                    : const Color(0xFFE2E8F0)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 14,
+                                color: Color(0xFF64748B),
+                              ),
+                              const SizedBox(width: 6),
                               if (customerProvider.wcFromDate == null &&
                                   customerProvider.wcToDate == null)
-                                const Text('Work Completion Date: All'),
+                                const Text(
+                                  'Work Completion Date: All',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
                               if (customerProvider.wcFromDate != null &&
                                   customerProvider.wcToDate != null)
                                 Text(
-                                    'Work Completion Date : ${customerProvider.formattedWcFromDate} - ${customerProvider.formattedWcToDate}'),
-                              const SizedBox(
-                                width: 10,
-                              ),
+                                  'Work Completion Date : ${customerProvider.formattedWcFromDate} - ${customerProvider.formattedWcToDate}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
+                              const SizedBox(width: 8),
                               const Icon(
-                                Icons.arrow_drop_down_outlined,
-                                color: Colors.black45,
-                                size: 20,
+                                Icons.keyboard_arrow_down,
+                                color: Color(0xFF64748B),
+                                size: 18,
                               ),
                             ],
                           ),
@@ -1101,13 +1186,14 @@ class _CustomerPageState extends State<CustomerPage> {
                           },
                           style: ElevatedButton.styleFrom(
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4)),
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppColors.textRed,
-                            side: BorderSide(color: AppColors.textRed),
+                                borderRadius: BorderRadius.circular(8)),
+                            backgroundColor: const Color(0xFFFCEAEB),
+                            foregroundColor: const Color(0xFFE12D4D),
+                            elevation: 0,
+                            side: const BorderSide(color: Color(0xFFF8B4BC)),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
+                              horizontal: 14,
+                              vertical: 10,
                             ),
                           ),
                           child: const Text('Reset'),
@@ -1117,25 +1203,23 @@ class _CustomerPageState extends State<CustomerPage> {
                 ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(
-                      left: 16.0,
-                      right: 16.0,
-                      top: 0,
-                      bottom: 4.0), // Further reduced vertical
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 4.0),
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.02),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
+                          color: Colors.black.withValues(alpha: 0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
                       child: AppStyles.isWebScreen(context)
                           ? _buildWebTable(
                               context,
@@ -1145,11 +1229,14 @@ class _CustomerPageState extends State<CustomerPage> {
                               rowHeight,
                               tableHeaderHeight,
                             )
-                          : _buildMobileList(
-                              context,
-                              customerProvider,
-                              settingsProvider,
-                              provider,
+                          : Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: _buildMobileList(
+                                context,
+                                customerProvider,
+                                settingsProvider,
+                                provider,
+                              ),
                             ),
                     ),
                   ),
@@ -1210,20 +1297,38 @@ class _CustomerPageState extends State<CustomerPage> {
             .map((f) => f.customerFieldsId!)
             .toList();
 
-    Widget headerCell(double w, String title) => TableWidget(
+    Widget headerCell(double w, String title,
+            {Alignment alignment = Alignment.centerLeft}) =>
+        TableWidget(
           width: w,
-          title: title,
-          fontWeight: FontWeight.normal,
-          padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
-          color: const Color(0xFFFFFFFF),
+          padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
+          alignment: alignment,
+          data: Text(
+            title.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.5,
+              color: Color(0xFF64748B),
+            ),
+          ),
         );
 
     Widget textCell(double w, String text) => TableWidget(
           width: w,
-          fontSize: 12,
-          fontWeight: FontWeight.normal,
-          padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
-          title: text,
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
+          data: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 13,
+            ),
+          ),
         );
 
     // Collect unique custom fields from customer data
@@ -1277,33 +1382,40 @@ class _CustomerPageState extends State<CustomerPage> {
           if (id == 7)
             TableWidget(
               width: 160,
+              alignment: Alignment.centerLeft,
               padding:
-                  const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
-              data: InkWell(
-                onTap: () => settingsProvider.customerStatusBlock == 1
-                    ? null
-                    : _onStatusClick(context, lead),
-                child: Container(
-                  padding: lead.statusName.isNotEmpty
-                      ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
-                      : EdgeInsets.zero,
-                  decoration: BoxDecoration(
-                    color: parseColor(lead.colorCode).withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                        color: parseColor(lead.colorCode).withOpacity(0.5),
-                        width: 0.5),
-                  ),
-                  child: Text(lead.statusName,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          color: parseColor(lead.colorCode),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12)),
-                ),
-              ),
+                  const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
+              data: lead.statusName.isEmpty
+                  ? const SizedBox.shrink()
+                  : Tooltip(
+                      message: lead.statusName,
+                      child: InkWell(
+                        onTap: () => settingsProvider.customerStatusBlock == 1
+                            ? null
+                            : _onStatusClick(context, lead),
+                        borderRadius: BorderRadius.circular(6),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: parseColor(lead.colorCode)
+                                .withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            lead.statusName.toUpperCase(),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: parseColor(lead.colorCode),
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.4,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
             ),
           if (id == 8)
             textCell(
@@ -1317,10 +1429,9 @@ class _CustomerPageState extends State<CustomerPage> {
             for (final cf in customFieldColumns)
               TableWidget(
                 width: 200,
-                fontSize: 12,
-                fontWeight: FontWeight.normal,
+                alignment: Alignment.centerLeft,
                 padding:
-                    const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
+                    const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
                 data: Tooltip(
                   message: lead.customFields
                       .firstWhere(
@@ -1345,10 +1456,7 @@ class _CustomerPageState extends State<CustomerPage> {
                         .datavalue,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        color: Colors.black,
-                        fontSize: 12),
+                    style: const TextStyle(color: Colors.black, fontSize: 13),
                   ),
                 ),
               ),
@@ -1401,74 +1509,40 @@ class _CustomerPageState extends State<CustomerPage> {
                 Container(
                   height: tableHeaderHeight,
                   decoration: const BoxDecoration(
-                    color: AppColors.primaryBlue,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(8),
-                      bottomLeft: Radius.circular(8),
+                    color: Color(0xFFF8FAFC),
+                    border: Border(
+                      bottom: BorderSide(
+                        color: Color(0xFFE2E8F0),
+                      ),
                     ),
                   ),
                   child: Row(
                     children: [
-                      const TableWidget(
-                        width: 80,
-                        title: 'Sl No.',
-                        fontWeight: FontWeight.normal,
-                        padding: EdgeInsets.symmetric(
-                            vertical: 4.0, horizontal: 12.0),
-                        color: Color(0xFFFFFFFF),
-                      ),
-                      if (showLeadCode)
-                        const TableWidget(
-                          width: 150,
-                          title: 'Lead Code',
-                          fontWeight: FontWeight.normal,
-                          padding: EdgeInsets.symmetric(
-                              vertical: 4.0, horizontal: 8.0),
-                          color: Color(0xFFFFFFFF),
-                        ), // lead code
-                      if (showCustomerCode)
-                        const TableWidget(
-                          width: 150,
-                          title: 'Customer Code',
-                          fontWeight: FontWeight.normal,
-                          padding: EdgeInsets.symmetric(
-                              vertical: 4.0, horizontal: 8.0),
-                          color: Color(0xFFFFFFFF),
-                        ),
+                      headerCell(80, 'Sl No.', alignment: Alignment.center),
+                      if (showLeadCode) headerCell(150, 'Lead Code'),
+                      if (showCustomerCode) headerCell(150, 'Customer Code'),
                       if (visible(1))
-                        TableWidget(
-                          width: 230,
-                          title: fieldName(1, 'Customer Name'),
-                          fontWeight: FontWeight.normal,
-                          padding: EdgeInsets.symmetric(
-                              vertical: 4.0, horizontal: 8.0),
-                          color: Color(0xFFFFFFFF),
-                        ),
+                        headerCell(230, fieldName(1, 'Customer Name')),
                       if (showConsumerName)
-                        TableWidget(
-                          width: 150,
-                          title: settingsProvider.getPermissionCaption(
+                        headerCell(
+                          150,
+                          settingsProvider.getPermissionCaption(
                               "Consumer Name", "Consumer Name"),
-                          fontWeight: FontWeight.normal,
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 4.0, horizontal: 8.0),
-                          color: const Color(0xFFFFFFFF),
                         ),
                       if (visible(3))
-                        TableWidget(
-                          width: 140,
-                          title: fieldName(3, 'Mobile no'),
-                          fontWeight: FontWeight.normal,
-                          padding: EdgeInsets.symmetric(
-                              vertical: 4.0, horizontal: 8.0),
-                          color: Color(0xFFFFFFFF),
-                        ),
+                        headerCell(140, fieldName(3, 'Mobile no')),
                     ],
                   ),
                 ),
                 // Fixed Data Rows
                 Expanded(
-                  child: customerProvider.customerData.isEmpty
+                  child: customerProvider.isLoading &&
+                          customerProvider.customerData.isEmpty
+                      ? TableSkeletonLoader(
+                          rowHeight: rowHeight,
+                          showAvatar: true,
+                        )
+                      : customerProvider.customerData.isEmpty
                       ? const CommonEmptyState(message: 'No data available')
                       : ScrollConfiguration(
                           behavior: ScrollConfiguration.of(context)
@@ -1503,13 +1577,13 @@ class _CustomerPageState extends State<CustomerPage> {
                                       height: rowHeight,
                                       decoration: BoxDecoration(
                                         color: index == hoveredIdx
-                                            ? const Color(0xFFE2E8F0)
-                                            : (index % 2 == 0
-                                                ? const Color(0xFFE8EDF2)
-                                                : const Color(0xFFF5F5F5)),
-                                        border: Border(
+                                            ? const Color(0xFFF1F5F9)
+                                            : (index.isEven
+                                                ? Colors.white
+                                                : const Color(0xFFFAFBFD)),
+                                        border: const Border(
                                             bottom: BorderSide(
-                                                color: Colors.grey.shade200)),
+                                                color: Color(0xFFF1F5F9))),
                                       ),
                                       child: child,
                                     );
@@ -1518,10 +1592,12 @@ class _CustomerPageState extends State<CustomerPage> {
                                     children: [
                                       TableWidget(
                                         width: 80,
-                                        fontSize: 12,
+                                        alignment: Alignment.center,
+                                        fontSize: 13,
+                                        color: Colors.black,
                                         fontWeight: FontWeight.normal,
                                         padding: const EdgeInsets.symmetric(
-                                            vertical: 6.0, horizontal: 12.0),
+                                            vertical: 4.0, horizontal: 12.0),
                                         title: ((index + 1) +
                                                 customerProvider.startLimit -
                                                 1)
@@ -1530,19 +1606,21 @@ class _CustomerPageState extends State<CustomerPage> {
                                       if (showLeadCode)
                                         TableWidget(
                                           width: 150,
-                                          fontSize: 12,
+                                          fontSize: 13,
+                                          color: Colors.black,
                                           fontWeight: FontWeight.normal,
                                           padding: const EdgeInsets.symmetric(
-                                              vertical: 6.0, horizontal: 8.0),
+                                              vertical: 4.0, horizontal: 12.0),
                                           title: lead.leadCode,
                                         ), // lead code
                                       if (showCustomerCode)
                                         TableWidget(
                                           width: 150,
-                                          fontSize: 12,
+                                          fontSize: 13,
+                                          color: Colors.black,
                                           fontWeight: FontWeight.normal,
                                           padding: const EdgeInsets.symmetric(
-                                              vertical: 6.0, horizontal: 8.0),
+                                              vertical: 4.0, horizontal: 12.0),
                                           title: settingsProvider
                                                       .showCustomerCode ==
                                                   1
@@ -1552,28 +1630,37 @@ class _CustomerPageState extends State<CustomerPage> {
                                       if (visible(1))
                                         TableWidget(
                                           width: 230,
+                                          alignment: Alignment.centerLeft,
                                           padding: const EdgeInsets.symmetric(
-                                              vertical: 2.0, horizontal: 8.0),
+                                              vertical: 4.0, horizontal: 12.0),
                                           data: Row(
                                             children: [
+                                              _buildCustomerInitialsAvatar(
+                                                  lead.customerName),
+                                              const SizedBox(width: 8),
                                               Expanded(
                                                 child: InkWell(
                                                   onTap: () => onItemClick(
                                                       lead.customerId),
                                                   child: Tooltip(
                                                     message: lead.customerName,
-                                                    child: Text(
-                                                      lead.customerName,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      maxLines: 1,
-                                                      style: const TextStyle(
-                                                        fontFamily:
-                                                            'PlusJakartaSans',
-                                                        color: Colors.blue,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        fontSize: 12,
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                              vertical: 2.0),
+                                                      child: Text(
+                                                        lead.customerName,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        maxLines: 1,
+                                                        style: const TextStyle(
+                                                          color:
+                                                              Color(0xFF3730A3),
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          fontSize: 13,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
@@ -1590,15 +1677,28 @@ class _CustomerPageState extends State<CustomerPage> {
                                                         controller.open();
                                                       }
                                                     },
-                                                    child: const Padding(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            6),
+                                                    child: Container(
                                                       padding:
-                                                          EdgeInsets.symmetric(
-                                                              horizontal: 4.0),
-                                                      child: Icon(
+                                                          const EdgeInsets.all(
+                                                              3),
+                                                      decoration: BoxDecoration(
+                                                        color: AppColors
+                                                            .primaryBlue
+                                                            .withValues(
+                                                                alpha: 0.1),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(6),
+                                                      ),
+                                                      child: const Icon(
                                                         Icons
                                                             .keyboard_arrow_down,
-                                                        size: 20,
-                                                        color: Colors.black,
+                                                        size: 18,
+                                                        color: AppColors
+                                                            .primaryBlue,
                                                       ),
                                                     ),
                                                   );
@@ -1941,7 +2041,7 @@ class _CustomerPageState extends State<CustomerPage> {
                                         TableWidget(
                                           width: 150,
                                           padding: const EdgeInsets.symmetric(
-                                              vertical: 6.0, horizontal: 8.0),
+                                              vertical: 4.0, horizontal: 12.0),
                                           alignment: Alignment.centerLeft,
                                           data: Tooltip(
                                             message: lead.consumerName,
@@ -1950,9 +2050,8 @@ class _CustomerPageState extends State<CustomerPage> {
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
-                                                fontFamily: 'PlusJakartaSans',
                                                 color: Colors.black,
-                                                fontSize: 12,
+                                                fontSize: 13,
                                               ),
                                             ),
                                           ),
@@ -1960,10 +2059,11 @@ class _CustomerPageState extends State<CustomerPage> {
                                       if (visible(3))
                                         TableWidget(
                                           width: 140,
-                                          fontSize: 12,
+                                          fontSize: 13,
+                                          color: Colors.black,
                                           fontWeight: FontWeight.normal,
                                           padding: const EdgeInsets.symmetric(
-                                              vertical: 6.0, horizontal: 8.0),
+                                              vertical: 4.0, horizontal: 12.0),
                                           title: lead.contactNumber,
                                         ),
                                     ],
@@ -1995,17 +2095,24 @@ class _CustomerPageState extends State<CustomerPage> {
                       Container(
                         height: tableHeaderHeight,
                         decoration: const BoxDecoration(
-                          color: AppColors.primaryBlue,
-                          borderRadius: BorderRadius.only(
-                            topRight: Radius.circular(8),
-                            bottomRight: Radius.circular(8),
+                          color: Color(0xFFF8FAFC),
+                          border: Border(
+                            bottom: BorderSide(
+                              color: Color(0xFFE2E8F0),
+                            ),
                           ),
                         ),
                         child: _buildScrollableHeader(),
                       ),
                       // Scrollable Data Rows
                       Expanded(
-                        child: customerProvider.customerData.isEmpty
+                        child: customerProvider.isLoading &&
+                                customerProvider.customerData.isEmpty
+                            ? TableSkeletonLoader(
+                                rowHeight: rowHeight,
+                                showAvatar: false,
+                              )
+                            : customerProvider.customerData.isEmpty
                             ? const SizedBox()
                             : ScrollConfiguration(
                                 behavior: ScrollConfiguration.of(context)
@@ -2045,15 +2152,15 @@ class _CustomerPageState extends State<CustomerPage> {
                                             height: rowHeight,
                                             decoration: BoxDecoration(
                                               color: index == hoveredIdx
-                                                  ? const Color(0xFFE2E8F0)
-                                                  : (index % 2 == 0
-                                                      ? const Color(0xFFE8EDF2)
+                                                  ? const Color(0xFFF1F5F9)
+                                                  : (index.isEven
+                                                      ? Colors.white
                                                       : const Color(
-                                                          0xFFF5F5F5)),
-                                              border: Border(
+                                                          0xFFFAFBFD)),
+                                              border: const Border(
                                                   bottom: BorderSide(
-                                                      color: Colors
-                                                          .grey.shade200)),
+                                                      color:
+                                                          Color(0xFFF1F5F9))),
                                             ),
                                             child: child,
                                           );
@@ -2274,7 +2381,7 @@ class _CustomerPageState extends State<CustomerPage> {
         : customerProvider.totalCount; // Ensure it doesn't exceed total count
 
     return SizedBox(
-      height: 60, // Reduced from 100
+      height: 50,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -2288,10 +2395,7 @@ class _CustomerPageState extends State<CustomerPage> {
           ),
           Text(
             'Showing $startItem / $endItem of ${customerProvider.totalCount}',
-            style: const TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                color: Colors.black,
-                fontSize: 16),
+            style: const TextStyle(color: Colors.black, fontSize: 16),
           ),
           IconButton(
             icon: const Icon(Icons.arrow_forward),
@@ -2302,6 +2406,49 @@ class _CustomerPageState extends State<CustomerPage> {
                 : null,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCustomerInitialsAvatar(String name) {
+    final trimmed = name.trim();
+    String initials = '?';
+    if (trimmed.isNotEmpty) {
+      final parts =
+          trimmed.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+      if (parts.length >= 2) {
+        initials = '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      } else {
+        initials = (trimmed.length >= 2 ? trimmed.substring(0, 2) : trimmed[0])
+            .toUpperCase();
+      }
+    }
+
+    const avatarColors = [
+      (Color(0xFFE6EEFB), Color(0xFF1D6FE8)),
+      (Color(0xFFE8E6F7), Color(0xFF5B4CE6)),
+      (Color(0xFFF1E4F4), Color(0xFFB832C7)),
+      (Color(0xFFFAE3E6), Color(0xFFE12D4D)),
+      (Color(0xFFE2F2E6), Color(0xFF16A34A)),
+      (Color(0xFFF7EADF), Color(0xFFEA8C00)),
+    ];
+    final palette = avatarColors[trimmed.hashCode.abs() % avatarColors.length];
+
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: palette.$1,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        initials,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: palette.$2,
+        ),
       ),
     );
   }
