@@ -4248,6 +4248,88 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                     );
                                                                   },
                                                                 ),
+                                                              if (sideprovider
+                                                                      .name !=
+                                                                  'Lead /')
+                                                                CustomElevatedButton(
+                                                                  radius: 4,
+                                                                  backgroundColor:
+                                                                      AppColors
+                                                                          .whiteColor,
+                                                                  borderColor:
+                                                                      AppColors
+                                                                          .bluebutton,
+                                                                  textColor:
+                                                                      AppColors
+                                                                          .bluebutton,
+                                                                  buttonText:
+                                                                      'Schedule to Net Meter',
+                                                                  onPressed:
+                                                                      () async {
+                                                                    PdfActionHelper
+                                                                        .showPdfOptions(
+                                                                      context:
+                                                                          context,
+                                                                      title:
+                                                                          'Schedule to Net Meter',
+                                                                      pdfUrl:
+                                                                          '${HttpUrls.getPdfScheduleNew}${widget.customerId}',
+                                                                      onGenerate:
+                                                                          () async {
+                                                                        await Loader.showLoader(
+                                                                            context);
+                                                                        final bytes =
+                                                                            await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfScheduleNew}${widget.customerId}');
+                                                                        Loader.stopLoader(
+                                                                            context);
+                                                                        return bytes ??
+                                                                            Uint8List(0);
+                                                                      },
+                                                                    );
+                                                                  },
+                                                                ),
+                                                              if ((settingsprovider.menuIsViewMap[259] == 1 ||
+                                                                      settingsprovider.menuIsViewMapPrint[259] == 1) &&
+                                                                  sideprovider
+                                                                          .name !=
+                                                                      'Lead /')
+                                                                CustomElevatedButton(
+                                                                  radius: 4,
+                                                                  backgroundColor:
+                                                                      AppColors
+                                                                          .whiteColor,
+                                                                  borderColor:
+                                                                      AppColors
+                                                                          .bluebutton,
+                                                                  textColor:
+                                                                      AppColors
+                                                                          .bluebutton,
+                                                                  buttonText:
+                                                                      'Net Meter Request Letter',
+                                                                  onPressed:
+                                                                      () async {
+                                                                    PdfActionHelper
+                                                                        .showPdfOptions(
+                                                                      context:
+                                                                          context,
+                                                                      title:
+                                                                          'Net Meter Request Letter',
+                                                                      pdfUrl:
+                                                                          '${HttpUrls.getPdfNetMeterRequest}${widget.customerId}',
+                                                                      onGenerate:
+                                                                          () async {
+                                                                        await Loader.showLoader(
+                                                                            context);
+                                                                        final bytes =
+                                                                            await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfNetMeterRequest}${widget.customerId}');
+                                                                        Loader.stopLoader(
+                                                                            context);
+                                                                        return bytes ??
+                                                                            Uint8List(0);
+                                                                      },
+                                                                    );
+                                                                  },
+                                                                ),
                                                               if (settingsprovider
                                                                               .menuIsViewMap[
                                                                           111] ==
@@ -4284,6 +4366,48 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                             context);
                                                                         final bytes =
                                                                             await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfVendorAgreement}${widget.customerId}');
+                                                                        Loader.stopLoader(
+                                                                            context);
+                                                                        return bytes ??
+                                                                            Uint8List(0);
+                                                                      },
+                                                                    );
+                                                                  },
+                                                                ),
+                                                              if ((settingsprovider.menuIsViewMap[260] == 1 ||
+                                                                
+                                                                  sideprovider
+                                                                          .name !=
+                                                                      'Lead /'))
+                                                                CustomElevatedButton(
+                                                                  radius: 4,
+                                                                  backgroundColor:
+                                                                      AppColors
+                                                                          .whiteColor,
+                                                                  borderColor:
+                                                                      AppColors
+                                                                          .bluebutton,
+                                                                  textColor:
+                                                                      AppColors
+                                                                          .bluebutton,
+                                                                  buttonText:
+                                                                      'VendorAgreement_sunfix',
+                                                                  onPressed:
+                                                                      () async {
+                                                                    PdfActionHelper
+                                                                        .showPdfOptions(
+                                                                      context:
+                                                                          context,
+                                                                      title:
+                                                                          'VendorAgreement_sunfix',
+                                                                      pdfUrl:
+                                                                          '${HttpUrls.getPdfVendorAgreementSunfix}${widget.customerId}',
+                                                                      onGenerate:
+                                                                          () async {
+                                                                        await Loader.showLoader(
+                                                                            context);
+                                                                        final bytes =
+                                                                            await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfVendorAgreementSunfix}${widget.customerId}');
                                                                         Loader.stopLoader(
                                                                             context);
                                                                         return bytes ??
@@ -7305,6 +7429,13 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           buttonText: 'Vendor Agreement A3s',
           urlEndpoint: HttpUrls.getPdfVendorAgreement,
         ),
+      if (hasMenuPerm(260))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'VendorAgreement_sunfix',
+          urlEndpoint: HttpUrls.getPdfVendorAgreementSunfix,
+        ),
       if (hasMenuPerm(62))
         CustomElevatedButton(
           radius: 4,
@@ -7450,6 +7581,20 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           buttonText: 'Schedule',
           urlEndpoint: HttpUrls.getPdfSchedule,
         ),
+ if (settingsprovider.menuIsViewMap[258] == 1 && isNotLead)
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Schedule to Net Meter',
+          urlEndpoint: HttpUrls.getPdfScheduleNew,
+        ),
+      if (settingsprovider.menuIsViewMap[259] == 1 && isNotLead)
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Net Meter Request Letter',
+          urlEndpoint: HttpUrls.getPdfNetMeterRequest,
+        ),
       if (hasMenuPerm(109))
         _buildPdfUrlActionButton(
           context: context,
@@ -7504,6 +7649,13 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
         _DocumentTabItem(title: 'KSEB Documents', children: ksebDocuments),
     ];
 
+    final List<Widget> allDocuments = [
+      ...bankDocuments,
+      ...annexure1Documents,
+      ...ksebDocuments,
+    ];
+    final bool showDocumentTabs = settingsprovider.admaxDocumentTabs == 1;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -7514,9 +7666,19 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
             crossAxisAlignment: WrapCrossAlignment.center,
             children: topActions,
           ),
-          if (tabs.isNotEmpty) const SizedBox(height: 12),
+          if (allDocuments.isNotEmpty) const SizedBox(height: 12),
         ],
-        if (tabs.isNotEmpty) _DocumentTabsCard(tabs: tabs),
+        if (showDocumentTabs) ...[
+          if (tabs.isNotEmpty) _DocumentTabsCard(tabs: tabs),
+        ] else ...[
+          if (allDocuments.isNotEmpty)
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: allDocuments,
+            ),
+        ],
       ],
     );
   }

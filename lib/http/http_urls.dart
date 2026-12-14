@@ -37,7 +37,7 @@ class HttpUrls {
 //   static String baseUrl = 'https://demo2api.ufstech.net.in/';
   // static String baseUrl = 'https://coopaenergyapi.ufstech.net.in/';
   // static String baseUrl = 'https://bodhieapi.ufstech.net.in/';
-  static String baseUrl = 'https://solarisapi.ufstech.net.in/';
+  static String baseUrl = 'https://28tzz0hf-3512.inc1.devtunnels.ms/';
   //anusree - static String baseUrl = 'https://28tzz0hf-3512.inc1.devtunnels.ms/';
 //dev
 
@@ -442,9 +442,13 @@ class HttpUrls {
   static String getPdfMnreAgreement = "lead/get_pdf_mnre_agreement/";
   static String getPdfLoanAgreement = "lead/get_pdf_loan_agreement/";
   static String getPdfSchedule = "lead/get_pdf_schedule/";
+  static String getPdfScheduleNew = "lead/get_pdf_schedule_pdf_new/";
+  static String getPdfNetMeterRequest = "lead/get_pdf_net_meter_request/";
   static String getPdfCompletionReport = "lead/get_pdf_completion_report/";
   static String getPdfKsebNetMeter = "lead/get_pdf_kseb_net_meter/";
   static String getPdfVendorAgreement = "lead/get_pdf_vendor_agreement/";
+  static String getPdfVendorAgreementSunfix =
+      "lead/get_pdf_vendor_agreement_sunfix/";
   static String getPdfVendorFeasibilityReport =
       "lead/get_pdf_vendor_feasibility_report/";
   static String Search_Stock_Report = "Item/Search_Stock_Report/";

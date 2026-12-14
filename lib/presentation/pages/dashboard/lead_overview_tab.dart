@@ -38,33 +38,28 @@ class _LeadsOverViewTabState extends State<LeadsOverViewTab> {
   Color _colorForTitle(String title) {
     final t = title.toLowerCase();
     switch (t) {
-      case 'new_leads':
-        return const Color(0xFFBAC5D0);
+      case 'total_leads':
+      case 'transferred_leads':
+        return const Color(0xFFE6EEFB);
       case 'followup_leads':
       case 'pending_followups':
       case 'pending_followup':
-        return const Color(0xFF90A1D6);
-      case 'closed_leads':
-        return const Color(0xFF9CC9BF);
+        return const Color(0xFFE8E6F7);
       case 'total_called':
-        return const Color(0xFF8699C9);
+      case 'total_task':
+        return const Color(0xFFF1E4F4);
+      case 'missed_leads':
+        return const Color(0xFFFAE3E6);
+      case 'closed_leads':
+      case 'new_leads':
+      case 'fresh_leads':
+        return const Color(0xFFE2F2E6);
       case 'not_interested':
       case 'not interested':
-        return const Color(0xFFE5D1B0);
-      case 'transferred_leads':
-        return const Color(0xFF9ABDE2);
-      case 'missed_leads':
-        return const Color(0xFFDEB0B9);
-      case 'fresh_leads':
-        return const Color(0xFFB4E4D7);
-      case 'total_leads':
-        return const Color(0xFFC5BAE0);
       case 'upcoming_followup':
-        return const Color(0xFFF5D6B3);
-      case 'total_task':
-        return const Color(0xFFD3D8E8);
+        return const Color(0xFFF7EADF);
       default:
-        return Colors.grey.shade300;
+        return const Color(0xFFE6EEFB);
     }
   }
 
@@ -114,13 +109,36 @@ class _LeadsOverViewTabState extends State<LeadsOverViewTab> {
               itemBuilder: (context, index) {
                 final item = leadCounts[index];
                 final color = _colorForTitle(item.title);
-                return Container(
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
+                bool isHovered = false;
+                return StatefulBuilder(
+                  builder: (context, setCardState) {
+                    return MouseRegion(
+                      onEnter: (_) => setCardState(() => isHovered = true),
+                      onExit: (_) => setCardState(() => isHovered = false),
+                      cursor: SystemMouseCursors.click,
+                      child: AnimatedScale(
+                        scale: isHovered ? 1.03 : 1.0,
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOutCubic,
+                          transform: Matrix4.translationValues(
+                              0, isHovered ? -4.0 : 0.0, 0),
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black
+                                    .withValues(alpha: isHovered ? 0.12 : 0.03),
+                                blurRadius: isHovered ? 14 : 6,
+                                offset: Offset(0, isHovered ? 6 : 2),
+                              ),
+                            ],
+                          ),
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -201,6 +219,10 @@ class _LeadsOverViewTabState extends State<LeadsOverViewTab> {
                       ),
                     ],
                   ),
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             );

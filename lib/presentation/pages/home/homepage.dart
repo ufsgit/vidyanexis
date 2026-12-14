@@ -897,10 +897,12 @@ class _HomePageState extends State<HomePage> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: AppColors.secondaryBlue.withOpacity(0.08),
+                            color: const Color(0xFF0052FF)
+                                .withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: AppColors.secondaryBlue.withOpacity(0.25),
+                              color: const Color(0xFF0052FF)
+                                  .withValues(alpha: 0.25),
                               width: 1,
                             ),
                           ),
@@ -909,12 +911,12 @@ class _HomePageState extends State<HomePage> {
                             children: [
                               CircleAvatar(
                                 radius: 12,
-                                backgroundColor: AppColors.textBlue800,
+                                backgroundColor: const Color(0xFF0052FF),
                                 child: Text(
                                   userName.isNotEmpty
                                       ? userName[0].toUpperCase()
                                       : 'U',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.inter(
                                     fontSize: 11,
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
@@ -924,9 +926,9 @@ class _HomePageState extends State<HomePage> {
                               const SizedBox(width: 6),
                               Text(
                                 userName,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 13,
-                                  color: AppColors.textBlue800,
+                                  color: const Color(0xFF0052FF),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -934,7 +936,8 @@ class _HomePageState extends State<HomePage> {
                               Icon(
                                 Icons.keyboard_arrow_down_rounded,
                                 size: 16,
-                                color: AppColors.textBlue800.withOpacity(0.7),
+                                color: const Color(0xFF0052FF)
+                                    .withValues(alpha: 0.8),
                               ),
                             ],
                           ),

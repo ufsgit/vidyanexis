@@ -350,6 +350,53 @@ class _DetailsTabMobileState extends State<DetailsTabMobile> {
                                       );
                                     },
                                   ),
+                                   if (settingsProvider.menuIsViewMap[258] == 1 && sideProvider.name != 'Lead /')
+                                  _buildActionBtn(
+                                    context,
+                                    text: 'Schedule to Net Meter',
+                                    icon: Icons.electric_bolt_outlined,
+                                    onTap: () async {
+                                      PdfActionHelper.showPdfOptions(
+                                        context: context,
+                                        title: 'Schedule to Net Meter',
+                                        pdfUrl:
+                                            '${HttpUrls.getPdfScheduleNew}${widget.customerId}',
+                                        onGenerate: () async {
+                                          await Loader.showLoader(context);
+                                          final bytes =
+                                              await customerDetailsProvider
+                                                  .getAnnexurePdfBytes(
+                                                      '${HttpUrls.getPdfScheduleNew}${widget.customerId}');
+                                          Loader.stopLoader(context);
+                                          return bytes ?? Uint8List(0);
+                                        },
+                                      );
+                                    },
+                                  ),
+                                if ((settingsProvider.menuIsViewMap[259] == 1 ||
+                                          sideProvider.name != 'Lead /'))
+                                  _buildActionBtn(
+                                    context,
+                                    text: 'Net Meter Request Letter',
+                                    icon: Icons.description_outlined,
+                                    onTap: () async {
+                                      PdfActionHelper.showPdfOptions(
+                                        context: context,
+                                        title: 'Net Meter Request Letter',
+                                        pdfUrl:
+                                            '${HttpUrls.getPdfNetMeterRequest}${widget.customerId}',
+                                        onGenerate: () async {
+                                          await Loader.showLoader(context);
+                                          final bytes =
+                                              await customerDetailsProvider
+                                                  .getAnnexurePdfBytes(
+                                                      '${HttpUrls.getPdfNetMeterRequest}${widget.customerId}');
+                                          Loader.stopLoader(context);
+                                          return bytes ?? Uint8List(0);
+                                        },
+                                      );
+                                    },
+                                  ),
                                 if (settingsProvider.menuIsViewMap[111] == 1 && sideProvider.name != 'Lead /')
                                   _buildActionBtn(
                                     context,
@@ -367,6 +414,31 @@ class _DetailsTabMobileState extends State<DetailsTabMobile> {
                                               await customerDetailsProvider
                                                   .getAnnexurePdfBytes(
                                                       '${HttpUrls.getPdfVendorAgreement}${widget.customerId}');
+                                          Loader.stopLoader(context);
+                                          return bytes ?? Uint8List(0);
+                                        },
+                                      );
+                                    },
+                                  ),
+                                if ((settingsProvider.menuIsViewMap[260] == 1 ||
+                                        
+                                    sideProvider.name != 'Lead /'))
+                                  _buildActionBtn(
+                                    context,
+                                    text: 'VendorAgreement_sunfix',
+                                    icon: Icons.handshake_outlined,
+                                    onTap: () async {
+                                      PdfActionHelper.showPdfOptions(
+                                        context: context,
+                                        title: 'VendorAgreement_sunfix',
+                                        pdfUrl:
+                                            '${HttpUrls.getPdfVendorAgreementSunfix}${widget.customerId}',
+                                        onGenerate: () async {
+                                          await Loader.showLoader(context);
+                                          final bytes =
+                                              await customerDetailsProvider
+                                                  .getAnnexurePdfBytes(
+                                                      '${HttpUrls.getPdfVendorAgreementSunfix}${widget.customerId}');
                                           Loader.stopLoader(context);
                                           return bytes ?? Uint8List(0);
                                         },

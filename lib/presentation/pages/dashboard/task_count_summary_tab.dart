@@ -162,10 +162,11 @@ class _TaskCountSummaryTabState extends State<TaskCountSummaryTab> {
                 icon: const Icon(Icons.refresh_rounded, size: 16),
                 label: const Text('Reload'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryBlue,
+                  backgroundColor: const Color(0xFF0052FF),
                   foregroundColor: Colors.white,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),

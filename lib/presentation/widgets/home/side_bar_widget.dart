@@ -159,20 +159,25 @@ class _CustomSidebarState extends State<CustomSidebar> {
                               isReportsExpanded = expanded;
                             });
                           },
-                          leading: SvgPicture.asset(
-                            'assets/images/Reports.svg',
-                            width: 24,
-                            height: 24,
-                            colorFilter: ColorFilter.mode(
-                              isReportsExpanded
-                                  ? AppColors.primaryBlue
-                                  : AppColors.textGrey4,
-                              BlendMode.srcIn,
+                          leading: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1E4F4),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: SvgPicture.asset(
+                              'assets/images/Reports.svg',
+                              width: 18,
+                              height: 18,
+                              colorFilter: const ColorFilter.mode(
+                                Color(0xFFB832C7),
+                                BlendMode.srcIn,
+                              ),
                             ),
                           ),
                           title: Text(
                             'Reports',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.inter(
                               color: isReportsExpanded
                                   ? AppColors.primaryBlue
                                   : AppColors.textGrey4,
@@ -211,20 +216,51 @@ class _CustomSidebarState extends State<CustomSidebar> {
     );
   }
 
+  (Color, Color) _getMenuIconPalette(String title) {
+    final lower = title.toLowerCase();
+    if (lower.contains('dashboard')) {
+      return (const Color(0xFFE6EEFB), const Color(0xFF1D6FE8));
+    } else if (lower.contains('lead')) {
+      return (const Color(0xFFE8E6F7), const Color(0xFF5B4CE6));
+    } else if (lower.contains('task')) {
+      return (const Color(0xFFE2F2E6), const Color(0xFF16A34A));
+    } else if (lower.contains('customer')) {
+      return (const Color(0xFFF7EADF), const Color(0xFFEA8C00));
+    } else if (lower.contains('setting')) {
+      return (const Color(0xFFF1E4F4), const Color(0xFFB832C7));
+    } else if (lower.contains('expense') ||
+        lower.contains('travel') ||
+        lower.contains('payment') ||
+        lower.contains('agency')) {
+      return (const Color(0xFFFAE3E6), const Color(0xFFE12D4D));
+    }
+    const palettes = [
+      (Color(0xFFE6EEFB), Color(0xFF1D6FE8)),
+      (Color(0xFFE8E6F7), Color(0xFF5B4CE6)),
+      (Color(0xFFF1E4F4), Color(0xFFB832C7)),
+      (Color(0xFFFAE3E6), Color(0xFFE12D4D)),
+      (Color(0xFFE2F2E6), Color(0xFF16A34A)),
+      (Color(0xFFF7EADF), Color(0xFFEA8C00)),
+    ];
+    return palettes[title.hashCode.abs() % palettes.length];
+  }
+
   Widget _buildMenuItem(BuildContext context, SidebarProvider provider,
       SidebarOption option, int index) {
     final bool isSelected = provider.selectedName == option.title;
+    final palette = _getMenuIconPalette(option.title);
     return Padding(
-      padding: const EdgeInsets.all(0),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       child: Container(
-        height: 35,
+        height: 40,
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.lightBlueColor
               : AppColors.whiteColor,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: InkWell(
+          borderRadius: BorderRadius.circular(8),
           onTap: () {
             provider.selectOption(name: option.title, index: index);
             context.go(HomePage.route);
@@ -234,27 +270,32 @@ class _CustomSidebarState extends State<CustomSidebar> {
           },
           child: Row(
             children: [
-              const SizedBox(width: 12),
-              SvgPicture.asset(
-                option.iconPath,
-                width: 24,
-                height: 24,
-                colorFilter: ColorFilter.mode(
-                  isSelected
-                      ? AppColors.primaryBlue
-                      : AppColors.textGrey4,
-                  BlendMode.srcIn,
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: palette.$1,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: SvgPicture.asset(
+                  option.iconPath,
+                  width: 18,
+                  height: 18,
+                  colorFilter: ColorFilter.mode(
+                    palette.$2,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Text(
                 option.title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.inter(
                   color: isSelected
                       ? AppColors.primaryBlue
                       : AppColors.textGrey4,
                   fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ],
@@ -291,7 +332,7 @@ class _CustomSidebarState extends State<CustomSidebar> {
             alignment: Alignment.centerLeft,
             child: Text(
               option.title,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.inter(
                 color: isSelected
                     ? AppColors.primaryBlue
                     : AppColors.textGrey4,
