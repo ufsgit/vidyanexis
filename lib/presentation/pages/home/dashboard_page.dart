@@ -27,6 +27,7 @@ import 'package:vidyanexis/presentation/pages/dashboard/work_overview_tab.dart';
 import 'package:vidyanexis/presentation/pages/dashboard/amc_notification_tab.dart';
 import 'package:vidyanexis/presentation/pages/dashboard/payment_reminder_tab.dart';
 import 'package:vidyanexis/presentation/pages/dashboard/dashboard_count_tab.dart';
+import 'package:vidyanexis/presentation/pages/dashboard/dashboard_renvolt_tab.dart';
 import 'package:vidyanexis/presentation/pages/dashboard/customer_outstanding_summary_tab.dart';
 import 'package:vidyanexis/presentation/pages/dashboard/user_activity_tab.dart';
 import 'package:vidyanexis/presentation/pages/dashboard/attendance_dashboard_tab.dart';
@@ -593,8 +594,11 @@ class _DashBoardPageState extends State<DashBoardPage> {
 
                 switch (activeTab) {
                   case 6:
-                    return DashboardCountTab(
-                        dashBoardProvider: dashBoardProvider);
+                    return settingsProvider.dashboardRenvolt == 1
+                        ? DashboardRenvoltTab(
+                            dashBoardProvider: dashBoardProvider)
+                        : DashboardCountTab(
+                            dashBoardProvider: dashBoardProvider);
                   case 0:
                     return LeadsOverViewTab(
                       dashBoardProvider: dashBoardProvider,

@@ -184,7 +184,9 @@ class HttpUrls {
   static String taskAllocationSummary = "lead/Task_Allocation_Summary";
   static String dashboardCount = "lead/Get_Dashboard_Count";
   static String getLeadDashboard = "lead/Get_Lead_Dashboard";
+  static String getLeadDashboardRenvolt = "lead/Get_Lead_Dashboard_Renvolt";
   static String searchLeadDashboard = "lead/Search_lead_Dashboard";
+  static String searchLeadDashboardRenvolt = "lead/Search_lead_dashboard_renvolt";
   static String workSummary = "lead/Customer_Work_Summary";
   static String getLeadStageReport = "lead/Get_Lead_Stage_Report";
   static String getLeadCountDayWise = "lead/Get_Lead_Count_Day_Wise";

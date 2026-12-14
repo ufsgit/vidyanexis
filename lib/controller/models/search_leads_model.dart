@@ -418,7 +418,7 @@ class SearchLeadModel {
       enquirySourceId: parseInt(json['Enquiry_Source_Id']),
       enquirySourceName: parseString(json['Enquiry_Source_Name']),
       tp: json['tp'] != null ? parseInt(json['tp']) : 1,
-      address: parseString(json['address']),
+      address: parseString(json['address'] ?? json['Address']),
       phoneNumber: parseString(json['Phone_Number']),
       isRegistered: json['Is_Registered'],
       registeredBy: parseString(json['Registered_By']),

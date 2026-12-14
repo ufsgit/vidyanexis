@@ -166,6 +166,7 @@ class DashboardProvider extends ChangeNotifier {
 
   /// map from keyword string to count returned by Get_Lead_Dashboard
   final Map<String, int> leadCountMap = {};
+  final List<RenvoltDashboardSection> renvoltDashboardSections = [];
   final Map<String, int> attendanceCountMap = {};
   List<SearchLeadModel> searchCustomer = [];
   List<dynamic> taskCount = [];
@@ -925,7 +926,7 @@ class DashboardProvider extends ChangeNotifier {
 
     final cacheKey =
         '$_formattedFromDate|$_formattedToDate|$_selectedUser|'
-        '${settingsProvider.newDashboardCount}';
+        '${settingsProvider.newDashboardCount}|${settingsProvider.dashboardRenvolt}';
 
     if (!forceRefresh &&
         isDashboardCountLoaded &&
@@ -949,10 +950,13 @@ class DashboardProvider extends ChangeNotifier {
       };
 
       print('[PERF-RELOAD] API getLeadDashboardCount started');
+      final bool isRenvolt = settingsProvider.dashboardRenvolt == 1;
       final response = await HttpRequest.httpGetRequest(
-          endPoint: settingsProvider.newDashboardCount == 1
-              ? HttpUrls.getNewLeadDashboard // only for comorin project
-              : HttpUrls.getLeadDashboard,
+          endPoint: isRenvolt
+              ? HttpUrls.getLeadDashboardRenvolt
+              : (settingsProvider.newDashboardCount == 1
+                  ? HttpUrls.getNewLeadDashboard // only for comorin project
+                  : HttpUrls.getLeadDashboard),
           bodyData: body);
 
       final apiTime = DateTime.now().millisecondsSinceEpoch - startTime;
@@ -966,6 +970,17 @@ class DashboardProvider extends ChangeNotifier {
       if (response.statusCode == 200) {
         final parseStart = DateTime.now().millisecondsSinceEpoch;
         var data = response.data;
+
+        if (isRenvolt) {
+          final parsedSections = _parseRenvoltDashboard(data);
+          renvoltDashboardSections.clear();
+          renvoltDashboardSections.addAll(parsedSections);
+          isDashboardCountLoaded = true;
+          _lastDashboardCountCacheKey = cacheKey;
+          print('[PERF-RELOAD] Renvolt parsing completed: ${DateTime.now().millisecondsSinceEpoch - parseStart} ms');
+          return;
+        }
+
         Map<String, dynamic> counts = {};
 
         if (data is List && data.isNotEmpty) {
@@ -1535,4 +1550,76 @@ class DashboardProvider extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+class RenvoltDashboardSection {
+  final String key;
+  final String title;
+  final bool isSalesSection;
+  final Map<String, int> counts;
+
+  const RenvoltDashboardSection({
+    required this.key,
+    required this.title,
+    required this.isSalesSection,
+    required this.counts,
+  });
+}
+
+List<RenvoltDashboardSection> _parseRenvoltDashboard(dynamic data) {
+  final List<RenvoltDashboardSection> sections = [];
+  if (data is! Map) return sections;
+
+  data.forEach((rawKey, rawValue) {
+    final keyStr = rawKey.toString();
+    final title = keyStr.replaceAll('_', ' ').trim();
+    final Map<String, int> counts = {};
+    bool isSales = keyStr.trim().toLowerCase() == 'sales';
+
+    if (rawValue is Map) {
+      rawValue.forEach((k, v) {
+        if (v is Map) {
+          if (k.toString().toLowerCase().contains('status_wise')) {
+            isSales = true;
+          }
+          v.forEach((innerK, innerV) {
+            counts[innerK.toString()] =
+                int.tryParse(innerV?.toString() ?? '0') ?? 0;
+          });
+        } else {
+          counts[k.toString()] = int.tryParse(v?.toString() ?? '0') ?? 0;
+        }
+      });
+    } else if (rawValue is List) {
+      for (final item in rawValue) {
+        if (item is Map) {
+          item.forEach((k, v) {
+            if (v is Map) {
+              if (k.toString().toLowerCase().contains('status_wise')) {
+                isSales = true;
+              }
+              v.forEach((innerK, innerV) {
+                counts[innerK.toString()] =
+                    int.tryParse(innerV?.toString() ?? '0') ?? 0;
+              });
+            } else {
+              counts[k.toString()] = int.tryParse(v?.toString() ?? '0') ?? 0;
+            }
+          });
+        }
+      }
+    }
+
+    if (counts.isNotEmpty) {
+      sections.add(RenvoltDashboardSection(
+        key: keyStr,
+        title: title.isNotEmpty ? title : keyStr,
+        isSalesSection: isSales,
+        counts: counts,
+      ));
+    }
+  });
+
+  return sections;
+}
+
 
