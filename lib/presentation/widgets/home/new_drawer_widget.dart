@@ -690,12 +690,26 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
     super.dispose();
   }
 
+  Widget _buildSectionCard({required Widget child}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final leadProvider = Provider.of<LeadsProvider>(context);
 
     final settingsProvider = Provider.of<SettingsProvider>(context);
-    final displayLogo = settingsProvider.displayLogo;
     print(leadProvider.enquirySourceController.text);
 
     return Consumer<DropDownProvider>(
@@ -709,118 +723,85 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
             child: Container(
               width: MediaQuery.of(context).size.width,
               height: MediaQuery.of(context).size.height,
-              color: Colors.white,
+              color: const Color(0xFFF8FAFC),
               child: Column(
                 children: [
-                  // Scrollable content
+                  // Header
                   Container(
-                    padding: const EdgeInsets.only(top: 16.0, bottom: 8.0),
-                    color: Colors.white,
-                    child: Column(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0, vertical: 12.0),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      border: Border(
+                        bottom: BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Row(
-                                children: [
-                                  IconButton(
-                                    icon: Icon(Icons.close,
-                                        color: AppColors.textGrey3),
-                                    onPressed: () {
-                                      Navigator.of(context).pop();
-                                      _onDrawerClosed(context);
-                                    },
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Container(
-                                    padding: const EdgeInsets.all(2),
-                                    decoration: const BoxDecoration(
-                                      color: Colors.transparent,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: CircleAvatar(
-                                      radius: 4,
-                                      backgroundColor: Colors.transparent,
-                                      child: ClipOval(
-                                        child: displayLogo.startsWith('http')
-                                            ? Image.network(
-                                                displayLogo,
-                                                width: 24,
-                                                height: 24,
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (context, error,
-                                                        stackTrace) =>
-                                                    const Icon(Icons.business,
-                                                        color: Colors.red,
-                                                        size: 24),
-                                              )
-                                            : Image.asset(
-                                                AppStyles.logo(),
-                                                width: 24,
-                                                height: 24,
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (context, error,
-                                                        stackTrace) =>
-                                                    const Icon(Icons.business,
-                                                        color: Colors.red,
-                                                        size: 24),
-                                              ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        widget.isEdit
-                                            ? 'Edit Lead details'
-                                            : 'Add New Lead',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          color: AppColors.textBlack,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              if (!widget.isEdit ||
-                                  (settingsProvider.menuIsEditMap[3] == 1))
-                                ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primaryBlue,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 24, vertical: 12),
-                                  ),
-                                  onPressed: _isProcessingClick
-                                      ? null
-                                      : () {
-                                          print('Lead save');
-                                          _saveLead();
-                                        },
-                                  child: Text(
-                                    'Save',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+                        Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                _onDrawerClosed(context);
+                              },
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                width: 32,
+                                height: 32,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFF1F5F9),
+                                  shape: BoxShape.circle,
                                 ),
-                            ],
-                          ),
+                                child: const Icon(
+                                  Icons.close,
+                                  size: 16,
+                                  color: Color(0xFF475569),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              widget.isEdit
+                                  ? 'Edit Lead details'
+                                  : 'Add New Lead',
+                              style: GoogleFonts.inter(
+                                color: const Color(0xFF0F172A),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
-                        // Segment controls and spacing removed
+                        if (!widget.isEdit ||
+                            (settingsProvider.menuIsEditMap[3] == 1))
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryBlue,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 22, vertical: 11),
+                            ),
+                            onPressed: _isProcessingClick
+                                ? null
+                                : () {
+                                    print('Lead save');
+                                    _saveLead();
+                                  },
+                            child: Text(
+                              'Save',
+                              style: GoogleFonts.inter(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -828,35 +809,46 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                     child: ListView(
                       controller: _scrollController,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16.0, vertical: 8.0),
+                          horizontal: 24.0, vertical: 18.0),
                       children: [
                         //basic
-                        ExpansionTile(
-                          key: _basicDetailsKey,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.zero,
-                          ),
-                          title: Text(
-                            'Basic details',
-                            style: GoogleFonts.plusJakartaSans(
-                              color: AppColors.textGrey3,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                        _buildSectionCard(
+                          child: ExpansionTile(
+                            key: _basicDetailsKey,
+                            shape: const RoundedRectangleBorder(
+                              side: BorderSide.none,
                             ),
-                          ),
-                          tilePadding: EdgeInsets.zero,
-                          initiallyExpanded: true,
-                          children: [
-                            const SizedBox(
-                              height: 5,
+                            collapsedShape: const RoundedRectangleBorder(
+                              side: BorderSide.none,
                             ),
-                            const SizedBox(height: 10),
+                            title: Text(
+                              'Basic details',
+                              style: GoogleFonts.inter(
+                                color: const Color(0xFF1E293B),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            iconColor: AppColors.primaryBlue,
+                            collapsedIconColor: const Color(0xFF64748B),
+                            tilePadding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 4),
+                            childrenPadding:
+                                const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                            initiallyExpanded: true,
+                            children: [
+                              const SizedBox(height: 8),
                             ...(() {
                               List<Widget> fields = [
                                 // 1. Lead Name
                                 Expanded(
                                   child: CustomTextField(
                                     height: 54,
+                                    borderRadius: 8,
+                                    borderColor: const Color(0xFFE2E8F0),
+                                    focusedBorderColor: AppColors.primaryBlue,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        vertical: 14, horizontal: 14),
                                     controller:
                                         leadProvider.leadNameController,
                                     hintText:
@@ -901,6 +893,16 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                                   hintText: 'Mobile No*',
                                                   labelText: '',
                                                   height: 54,
+                                                  borderRadius: 8,
+                                                  borderColor:
+                                                      const Color(0xFFE2E8F0),
+                                                  focusedBorderColor:
+                                                      AppColors.primaryBlue,
+                                                  contentPadding:
+                                                      const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 14,
+                                                          horizontal: 14),
                                                   showError: _fieldErrors
                                                       .containsKey('mobile'),
                                                   onChanged: (_) =>
@@ -932,6 +934,14 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                                 "Enable to validate phone number",
                                             child: Checkbox(
                                               value: validatePhone,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                              ),
+                                              side: const BorderSide(
+                                                color: Color(0xFFCBD5E1),
+                                                width: 1.4,
+                                              ),
                                               onChanged: (checked) {
                                                 setState(() {
                                                   validatePhone =
@@ -949,6 +959,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller: leadProvider.cityController,
                                       hintText: 'Place',
                                       labelText: '',
@@ -967,6 +983,17 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                             CommonDropdown<int>(
                                               hintText:
                                                   'Enquiry Source${settingsProvider.enquirySourceMandatory == 1 ? '*' : ''}',
+                                              borderRadius: 8,
+                                              borderColor:
+                                                  const Color(0xFFE2E8F0),
+                                              focusedBorderColor:
+                                                  AppColors.primaryBlue,
+                                              floatingLabelBehavior:
+                                                  FloatingLabelBehavior.always,
+                                              contentPadding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 14,
+                                                      horizontal: 14),
                                               items: dropDownProvider
                                                   .enquiryData
                                                   .map((source) =>
@@ -1052,6 +1079,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller: leadProvider
                                           .referenceNameController,
                                       hintText: 'Reference Name',
@@ -1070,6 +1103,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller: leadProvider
                                           .consumerNameController,
                                       hintText: leadProvider
@@ -1083,6 +1122,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                     child: CustomTextField(
                                       readOnly: false,
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller: leadProvider
                                           .consumerNoController,
                                       hintText: 'Consumer no',
@@ -1101,6 +1146,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller: leadProvider
                                           .consumerContactNoController,
                                       hintText: leadProvider
@@ -1127,6 +1178,16 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                       children: [
                                         CommonDropdown<int>(
                                           hintText: 'District*',
+                                          borderRadius: 8,
+                                          borderColor:
+                                              const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          floatingLabelBehavior:
+                                              FloatingLabelBehavior.always,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
                                           items: dropDownProvider
                                               .districtList
                                               .map((status) =>
@@ -1200,6 +1261,14 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                       children: [
                                         CustomTextField(
                                           height: 54,
+                                          borderRadius: 8,
+                                          borderColor:
+                                              const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
                                           controller: leadProvider
                                               .cityController,
                                           hintText: 'Place*',
@@ -1226,6 +1295,14 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CommonDropdown<int>(
                                       hintText: 'Priority',
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      floatingLabelBehavior:
+                                          FloatingLabelBehavior.always,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       items: settingsProvider.priorities
                                           .map((source) =>
                                               DropdownItem<int>(
@@ -1258,6 +1335,14 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CommonDropdown<int>(
                                       hintText: 'Location',
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      floatingLabelBehavior:
+                                          FloatingLabelBehavior.always,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       items: dropDownProvider
                                           .locationList
                                           .map((loc) =>
@@ -1281,6 +1366,14 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CommonDropdown<int>(
                                       hintText: 'Source',
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      floatingLabelBehavior:
+                                          FloatingLabelBehavior.always,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       items: settingsProvider
                                           .searchSourceCategory
                                           .map((source) =>
@@ -1337,6 +1430,18 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                                 isMultiLine: true,
                                                 hintText:
                                                     'Enquiry For${settingsProvider.enquiryForMandatory == 1 ? '*' : ''}',
+                                                borderRadius: 8,
+                                                borderColor:
+                                                    const Color(0xFFE2E8F0),
+                                                focusedBorderColor:
+                                                    AppColors.primaryBlue,
+                                                floatingLabelBehavior:
+                                                    FloatingLabelBehavior
+                                                        .always,
+                                                contentPadding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 14,
+                                                        horizontal: 14),
                                                 enabled: dropDownProvider
                                                         .selectedSourceId !=
                                                     null,
@@ -1449,6 +1554,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller: leadProvider
                                           .referenceNameController,
                                       hintText: 'Reference Name',
@@ -1490,7 +1601,7 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                     ],
                                   ),
                                 );
-                                rows.add(const SizedBox(height: 8));
+                                rows.add(const SizedBox(height: 12));
                               }
                               return rows;
                             })(),
@@ -1498,34 +1609,48 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                               _buildEnquiryCustomFields(
                                   leadProvider, dropDownProvider),                          ],
                         ),
+                        ),
                         //address
                         if (settingsProvider.menuIsViewMap[205] == 1)
-                          ExpansionTile(
-                            key: _addressKey,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                            title: Text(
-                              'Address',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: AppColors.textGrey3,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                          _buildSectionCard(
+                            child: ExpansionTile(
+                              key: _addressKey,
+                              shape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
                               ),
-                            ),
-                            tilePadding: EdgeInsets.zero,
-                            initiallyExpanded:
-                                settingsProvider.expandAddressSection,
-                            children: [
-                              const SizedBox(
-                                height: 10,
+                              collapsedShape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
                               ),
+                              title: Text(
+                                'Address',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF1E293B),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              iconColor: AppColors.primaryBlue,
+                              collapsedIconColor: const Color(0xFF64748B),
+                              tilePadding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 4),
+                              childrenPadding:
+                                  const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                              initiallyExpanded:
+                                  settingsProvider.expandAddressSection,
+                              children: [
+                                const SizedBox(height: 8),
                               ...(() {
                                 List<Widget> fields = [
                                   // 1. Address
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller:
                                           leadProvider.addressController,
                                       hintText: 'Address',
@@ -1540,6 +1665,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller:
                                           leadProvider.postOfficeController,
                                       hintText: 'Post Office',
@@ -1550,6 +1681,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller: leadProvider.cityController,
                                       hintText: 'Place',
                                       labelText: '',
@@ -1559,6 +1696,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller:
                                           leadProvider.landmarkController,
                                       hintText: 'Landmark',
@@ -1569,6 +1712,12 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CustomTextField(
                                       height: 54,
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       controller:
                                           leadProvider.pincodeController,
                                       hintText: 'Pincode',
@@ -1583,6 +1732,14 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CommonDropdown<int>(
                                       hintText: 'District',
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      floatingLabelBehavior:
+                                          FloatingLabelBehavior.always,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       items: dropDownProvider.districtList
                                           .map((status) => DropdownItem<int>(
                                                 id: status.districtId ?? 0,
@@ -1623,6 +1780,14 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   Expanded(
                                     child: CommonDropdown<int>(
                                       hintText: 'State',
+                                      borderRadius: 8,
+                                      borderColor: const Color(0xFFE2E8F0),
+                                      focusedBorderColor: AppColors.primaryBlue,
+                                      floatingLabelBehavior:
+                                          FloatingLabelBehavior.always,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 14),
                                       items: dropDownProvider.stateList
                                           .map((status) => DropdownItem<int>(
                                                 id: status.stateId ?? 0,
@@ -1669,10 +1834,19 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                         children: [
                                           CustomTextField(
                                             height: 54,
+                                            borderRadius: 8,
+                                            borderColor:
+                                                const Color(0xFFE2E8F0),
+                                            focusedBorderColor:
+                                                AppColors.primaryBlue,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                    vertical: 14,
+                                                    horizontal: 14),
                                             controller: leadProvider
                                                 .mapLinkController,
                                             hintText: 'Map link',
-                                            labelText: '',
+                                            labelText: 'Select map link',
                                             onChanged: (value) {
                                               leadProvider
                                                   .extractCoordinates();
@@ -1688,11 +1862,11 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 PopupMenuButton<String>(
-                                                  icon: Icon(
+                                                  icon: const Icon(
                                                       Icons
                                                           .keyboard_arrow_down_rounded,
-                                                      color:
-                                                          AppColors.textBlack),
+                                                      size: 18,
+                                                      color: Color(0xFF475569)),
                                                   onSelected: (String value) {
                                                     if (value == 'current') {
                                                       leadProvider
@@ -1738,6 +1912,13 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                     Expanded(
                                       child: CustomTextField(
                                         height: 54,
+                                        borderRadius: 8,
+                                        borderColor: const Color(0xFFE2E8F0),
+                                        focusedBorderColor:
+                                            AppColors.primaryBlue,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                                vertical: 14, horizontal: 14),
                                         controller:
                                             leadProvider.latitudeController,
                                         hintText: 'Latitude',
@@ -1749,6 +1930,13 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                     Expanded(
                                       child: CustomTextField(
                                         height: 54,
+                                        borderRadius: 8,
+                                        borderColor: const Color(0xFFE2E8F0),
+                                        focusedBorderColor:
+                                            AppColors.primaryBlue,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                                vertical: 14, horizontal: 14),
                                         controller:
                                             leadProvider.longitudeController,
                                         hintText: 'Longitude',
@@ -1774,115 +1962,145 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                       ],
                                     ),
                                   );
-                                  rows.add(const SizedBox(height: 8));
+                                  rows.add(const SizedBox(height: 12));
                                 }
                                 return rows;
                               })(),
                             ],
                           ),
+                        ),
 
                         // Project Details
                         if (settingsProvider.menuIsViewMap[248] == 1)
-                          ExpansionTile(
-                            key: _projectDetailsKey,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                            title: Text(
-                              'Project Details',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: AppColors.textGrey3,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                          _buildSectionCard(
+                            child: ExpansionTile(
+                              key: _projectDetailsKey,
+                              shape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
                               ),
-                            ),
-                            tilePadding: EdgeInsets.zero,
-                            initiallyExpanded: false,
-                            children: [
-                              const SizedBox(
-                                height: 10,
+                              collapsedShape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
                               ),
-                              ...(() {
-                                List<Widget> fields = [
-                                  // 1. Commission
-                                  if (settingsProvider.menuIsViewMap[199] == 1)
-                                    Expanded(
-                                      child: CustomTextField(
-                                        height: 54,
-                                        controller: leadProvider
-                                            .commissionController,
-                                        hintText: 'Commission',
-                                        labelText: '',
-                                        keyboardType:
-                                            TextInputType.number,
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter
-                                              .digitsOnly,
-                                        ],
+                              title: Text(
+                                'Project Details',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF1E293B),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              iconColor: AppColors.primaryBlue,
+                              collapsedIconColor: const Color(0xFF64748B),
+                              tilePadding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 4),
+                              childrenPadding:
+                                  const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                              initiallyExpanded: false,
+                              children: [
+                                const SizedBox(height: 8),
+                                ...(() {
+                                  List<Widget> fields = [
+                                    // 1. Commission
+                                    if (settingsProvider.menuIsViewMap[199] == 1)
+                                      Expanded(
+                                        child: CustomTextField(
+                                          height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          controller: leadProvider
+                                              .commissionController,
+                                          hintText: 'Commission',
+                                          labelText: '',
+                                          keyboardType:
+                                              TextInputType.number,
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter
+                                                .digitsOnly,
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  // 2. Total Project Cost
-                                  if (settingsProvider.menuIsViewMap[198] == 1)
-                                    Expanded(
-                                      child: CustomTextField(
-                                        height: 54,
-                                        controller: leadProvider
-                                            .projectCostController,
-                                        hintText: 'Total Project Cost',
-                                        labelText: '',
-                                        keyboardType:
-                                            TextInputType.number,
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter
-                                              .digitsOnly,
-                                        ],
+                                    // 2. Total Project Cost
+                                    if (settingsProvider.menuIsViewMap[198] == 1)
+                                      Expanded(
+                                        child: CustomTextField(
+                                          height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          controller: leadProvider
+                                              .projectCostController,
+                                          hintText: 'Total Project Cost',
+                                          labelText: '',
+                                          keyboardType:
+                                              TextInputType.number,
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter
+                                                .digitsOnly,
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  // 3. Subsidy Amount
-                                  if (settingsProvider.menuIsViewMap[200] == 1)
-                                    Expanded(
-                                      child: CustomTextField(
-                                        height: 54,
-                                        controller: leadProvider
-                                            .leadSubsidyController,
-                                        hintText: 'Subsidy Amount',
-                                        labelText: '',
-                                        showError: dropDownProvider
-                                                .showValidation &&
-                                            !_isFieldValid(leadProvider
-                                                .leadSubsidyController
-                                                .text),
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter
-                                              .allow(RegExp(
-                                                  r'^\d+\.?\d{0,2}')),
-                                        ],
+                                    // 3. Subsidy Amount
+                                    if (settingsProvider.menuIsViewMap[200] == 1)
+                                      Expanded(
+                                        child: CustomTextField(
+                                          height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          controller: leadProvider
+                                              .leadSubsidyController,
+                                          hintText: 'Subsidy Amount',
+                                          labelText: '',
+                                          showError: dropDownProvider
+                                                  .showValidation &&
+                                              !_isFieldValid(leadProvider
+                                                  .leadSubsidyController
+                                                  .text),
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter
+                                                .allow(RegExp(
+                                                    r'^\d+\.?\d{0,2}')),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                ];
+                                  ];
 
-                                List<Widget> rows = [];
-                                for (int i = 0; i < fields.length; i += 3) {
-                                  rows.add(
-                                    ResponsiveRow(
-                                      children: [
-                                        fields[i],
-                                        if (i + 1 < fields.length)
-                                          fields[i + 1]
-                                        else
-                                          const Expanded(child: SizedBox()),
-                                        if (i + 2 < fields.length)
-                                          fields[i + 2]
-                                        else
-                                          const Expanded(child: SizedBox()),
-                                      ],
-                                    ),
-                                  );
-                                  rows.add(const SizedBox(height: 8));
-                                }
-                                return rows;
-                              })(),
-                            ],
+                                  List<Widget> rows = [];
+                                  for (int i = 0; i < fields.length; i += 3) {
+                                    rows.add(
+                                      ResponsiveRow(
+                                        children: [
+                                          fields[i],
+                                          if (i + 1 < fields.length)
+                                            fields[i + 1]
+                                          else
+                                            const Expanded(child: SizedBox()),
+                                          if (i + 2 < fields.length)
+                                            fields[i + 2]
+                                          else
+                                            const Expanded(child: SizedBox()),
+                                        ],
+                                      ),
+                                    );
+                                    rows.add(const SizedBox(height: 12));
+                                  }
+                                  return rows;
+                                })(),
+                              ],
+                            ),
                           ),
 
                         //invertor and panel
@@ -2039,186 +2257,260 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
 
                         // consumer details
                         if (settingsProvider.menuIsViewMap[206] == 1)
-                          ExpansionTile(
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-
-                            title: Text(
-                              'Additional details',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: AppColors.textGrey3,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                          _buildSectionCard(
+                            child: ExpansionTile(
+                              shape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
                               ),
-                            ),
-                            tilePadding: EdgeInsets.zero,
-                            initiallyExpanded: false,
-                            // leadProvider.consumerNoController.text.isEmpty
-                            //     ? false
-                            //     : true,
-                            children: [
-                              const SizedBox(
-                                height: 5,
+                              collapsedShape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
                               ),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Padding(
-                                      padding:
-                                          const EdgeInsets.only(right: 8.0),
-                                      child: CustomTextField(
-                                        readOnly: false,
-                                        height: 54,
-                                        controller: leadProvider
-                                            .electricalSectionController,
-                                        hintText: 'Electrical Section',
-                                        labelText: '',
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 4.0),
-                                      child: CustomTextField(
-                                        readOnly: false,
-                                        height: 54,
-                                        controller: leadProvider
-                                            .connectedLoadController,
-                                        hintText: 'Connected load',
-                                        labelText: '',
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter.digitsOnly
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const Expanded(
-                                    child: SizedBox.shrink(),
-                                  ),
-                                ],
+                              title: Text(
+                                'Additional details',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF1E293B),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                              const SizedBox(height: 8),
-                              // Row 2: REP, Lead By, Work Type
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Padding(
-                                      padding:
-                                          const EdgeInsets.only(right: 8.0),
-                                      child: CustomTextField(
-                                        readOnly: false,
-                                        height: 54,
-                                        controller: leadProvider.repController,
-                                        hintText: 'REP',
-                                        labelText: '',
+                              iconColor: AppColors.primaryBlue,
+                              collapsedIconColor: const Color(0xFF64748B),
+                              tilePadding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 4),
+                              childrenPadding:
+                                  const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                              initiallyExpanded: false,
+                              // leadProvider.consumerNoController.text.isEmpty
+                              //     ? false
+                              //     : true,
+                              children: [
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 8.0),
+                                        child: CustomTextField(
+                                          readOnly: false,
+                                          height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          controller: leadProvider
+                                              .electricalSectionController,
+                                          hintText: 'Electrical Section',
+                                          labelText: '',
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 4.0),
-                                      child: CustomTextField(
-                                        readOnly: false,
-                                        height: 54,
-                                        controller:
-                                            leadProvider.leadByController,
-                                        hintText: 'Lead By',
-                                        labelText: '',
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 4.0),
+                                        child: CustomTextField(
+                                          readOnly: false,
+                                          height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          controller: leadProvider
+                                              .connectedLoadController,
+                                          hintText: 'Connected load',
+                                          labelText: '',
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter
+                                                .digitsOnly
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: CommonDropdown<int>(
-                                        hintText: 'Work Type',
-                                        items: (leadProvider.leadDropdownData
-                                                    ?.workType ??
-                                                [])
-                                            .map((status) => DropdownItem<int>(
-                                                  id: status.workTypeId,
-                                                  name: status.workTypeName,
-                                                ))
-                                            .toList(),
-                                        controller:
-                                            leadProvider.workTypeController,
-                                        onItemSelected: (selectedId) {
-                                          leadProvider
-                                              .setWorkTypeId(selectedId);
-                                          final selectedItem = leadProvider
-                                              .leadDropdownData!.workType
-                                              .firstWhere((status) =>
-                                                  status.workTypeId ==
-                                                  selectedId);
-                                          leadProvider.workTypeController.text =
-                                              selectedItem.workTypeName ?? '';
-                                        },
-                                        selectedValue:
-                                            leadProvider.selectedWorkTypeId,
+                                    const Expanded(
+                                      child: SizedBox.shrink(),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                // Row 2: REP, Lead By, Work Type
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 8.0),
+                                        child: CustomTextField(
+                                          readOnly: false,
+                                          height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          controller:
+                                              leadProvider.repController,
+                                          hintText: 'REP',
+                                          labelText: '',
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              // Row 3: Additional Comments, Roof Type, Empty space
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Padding(
-                                      padding:
-                                          const EdgeInsets.only(right: 8.0),
-                                      child: CustomTextField(
-                                        readOnly: false,
-                                        height: 54,
-                                        controller: leadProvider
-                                            .additionalCommentscONTROLLER,
-                                        hintText: 'Any Additional Comments',
-                                        labelText: '',
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 4.0),
+                                        child: CustomTextField(
+                                          readOnly: false,
+                                          height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          controller:
+                                              leadProvider.leadByController,
+                                          hintText: 'Lead By',
+                                          labelText: '',
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 4.0),
-                                      child: CommonDropdown<int>(
-                                        hintText: 'Roof Type',
-                                        items: (leadProvider.leadDropdownData
-                                                    ?.roofType ??
-                                                [])
-                                            .map((status) => DropdownItem<int>(
-                                                  id: status.roofTypeId,
-                                                  name: status.roofTypeName,
-                                                ))
-                                            .toList(),
-                                        controller:
-                                            leadProvider.roofTypeController,
-                                        onItemSelected: (selectedId) {
-                                          leadProvider
-                                              .setRoofTypeId(selectedId);
-                                          final selectedItem = leadProvider
-                                              .leadDropdownData!.roofType
-                                              .firstWhere((status) =>
-                                                  status.roofTypeId ==
-                                                  selectedId);
-                                          leadProvider.roofTypeController.text =
-                                              selectedItem.roofTypeName ?? '';
-                                        },
-                                        selectedValue:
-                                            leadProvider.selectedRoofId,
+                                    Expanded(
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(left: 8.0),
+                                        child: CommonDropdown<int>(
+                                          hintText: 'Work Type',
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          floatingLabelBehavior:
+                                              FloatingLabelBehavior.always,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          items: (leadProvider.leadDropdownData
+                                                      ?.workType ??
+                                                  [])
+                                              .map((status) =>
+                                                  DropdownItem<int>(
+                                                    id: status.workTypeId,
+                                                    name: status.workTypeName,
+                                                  ))
+                                              .toList(),
+                                          controller:
+                                              leadProvider.workTypeController,
+                                          onItemSelected: (selectedId) {
+                                            leadProvider
+                                                .setWorkTypeId(selectedId);
+                                            final selectedItem = leadProvider
+                                                .leadDropdownData!.workType
+                                                .firstWhere((status) =>
+                                                    status.workTypeId ==
+                                                    selectedId);
+                                            leadProvider.workTypeController
+                                                    .text =
+                                                selectedItem.workTypeName ?? '';
+                                          },
+                                          selectedValue:
+                                              leadProvider.selectedWorkTypeId,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: CustomTextField(
-                                        readOnly: true,
-                                        height: 54,
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                // Row 3: Additional Comments, Roof Type, Empty space
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 8.0),
+                                        child: CustomTextField(
+                                          readOnly: false,
+                                          height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          controller: leadProvider
+                                              .additionalCommentscONTROLLER,
+                                          hintText: 'Any Additional Comments',
+                                          labelText: '',
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 4.0),
+                                        child: CommonDropdown<int>(
+                                          hintText: 'Roof Type',
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          floatingLabelBehavior:
+                                              FloatingLabelBehavior.always,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
+                                          items: (leadProvider.leadDropdownData
+                                                      ?.roofType ??
+                                                  [])
+                                              .map((status) =>
+                                                  DropdownItem<int>(
+                                                    id: status.roofTypeId,
+                                                    name: status.roofTypeName,
+                                                  ))
+                                              .toList(),
+                                          controller:
+                                              leadProvider.roofTypeController,
+                                          onItemSelected: (selectedId) {
+                                            leadProvider
+                                                .setRoofTypeId(selectedId);
+                                            final selectedItem = leadProvider
+                                                .leadDropdownData!.roofType
+                                                .firstWhere((status) =>
+                                                    status.roofTypeId ==
+                                                    selectedId);
+                                            leadProvider.roofTypeController
+                                                    .text =
+                                                selectedItem.roofTypeName ?? '';
+                                          },
+                                          selectedValue:
+                                              leadProvider.selectedRoofId,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(left: 8.0),
+                                        child: CustomTextField(
+                                          readOnly: true,
+                                          height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
                                         controller: leadProvider
                                             .workCompletionDateController,
                                         hintText: 'Work Completion Date',
@@ -2317,70 +2609,100 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                               ),
                             ],
                           ),
+                          ),
 
                         // More Info
                         if (settingsProvider.isJbMoreInfoEnabled)
-                          ExpansionTile(
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                            title: Text(
-                              'More Info',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: AppColors.textGrey3,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                          _buildSectionCard(
+                            child: ExpansionTile(
+                              shape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
                               ),
+                              collapsedShape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
+                              ),
+                              title: Text(
+                                'More Info',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF1E293B),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              iconColor: AppColors.primaryBlue,
+                              collapsedIconColor: const Color(0xFF64748B),
+                              tilePadding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 4),
+                              childrenPadding:
+                                  const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                              initiallyExpanded: false,
+                              children: [
+                                const SizedBox(height: 8),
+                                _buildEnquiryCustomFields(
+                                    leadProvider, dropDownProvider),
+                                const SizedBox(height: 8),
+                              ],
                             ),
-                            tilePadding: EdgeInsets.zero,
-                            initiallyExpanded: false,
-                            children: [
-                              const SizedBox(height: 5),
-                              _buildEnquiryCustomFields(
-                                  leadProvider, dropDownProvider),
-                              const SizedBox(height: 8),
-                            ],
                           ),
 
                         //follow up
                         if (widget.isEdit == false)
-                          ExpansionTile(
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                            title: Text(
-                              'Follow-up Details',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: AppColors.textGrey3,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                          _buildSectionCard(
+                            child: ExpansionTile(
+                              shape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
                               ),
-                            ),
-                            tilePadding: EdgeInsets.zero,
-                            initiallyExpanded: true,
-                            children: [
-                              const SizedBox(
-                                height: 10,
+                              collapsedShape: const RoundedRectangleBorder(
+                                side: BorderSide.none,
                               ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const SizedBox(height: 10),
-                                  // Row 1: Follow-up Status, Secondary Status, Amount
-                                  ResponsiveRow(
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  CommonDropdown<int>(
-                                                    hintText:
-                                                        'Follow-up Status*',
+                              title: Text(
+                                'Follow-up Details',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF1E293B),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              iconColor: AppColors.primaryBlue,
+                              collapsedIconColor: const Color(0xFF64748B),
+                              tilePadding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 4),
+                              childrenPadding:
+                                  const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                              initiallyExpanded: true,
+                              children: [
+                                const SizedBox(height: 8),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // Row 1: Follow-up Status, Secondary Status, Amount
+                                    ResponsiveRow(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    CommonDropdown<int>(
+                                                      hintText:
+                                                          'Follow-up Status*',
+                                                      borderRadius: 8,
+                                                      borderColor:
+                                                          const Color(0xFFE2E8F0),
+                                                      focusedBorderColor:
+                                                          AppColors.primaryBlue,
+                                                      floatingLabelBehavior:
+                                                          FloatingLabelBehavior
+                                                              .always,
+                                                      contentPadding:
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                              vertical: 14,
+                                                              horizontal: 14),
                                                     showError: _fieldErrors
                                                         .containsKey(
                                                             'followUpStatus'),
@@ -2727,6 +3049,17 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                         Expanded(
                                           child: CommonDropdown<int>(
                                             hintText: 'Secondary Status',
+                                            borderRadius: 8,
+                                            borderColor:
+                                                const Color(0xFFE2E8F0),
+                                            focusedBorderColor:
+                                                AppColors.primaryBlue,
+                                            floatingLabelBehavior:
+                                                FloatingLabelBehavior.always,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                    vertical: 14,
+                                                    horizontal: 14),
                                             items: _filteredTransferStatuses
                                                 .where((status) =>
                                                     status.statusId != null)
@@ -2805,6 +3138,15 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                           child: CustomTextField(
                                             readOnly: false,
                                             height: 54,
+                                            borderRadius: 8,
+                                            borderColor:
+                                                const Color(0xFFE2E8F0),
+                                            focusedBorderColor:
+                                                AppColors.primaryBlue,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                    vertical: 14,
+                                                    horizontal: 14),
                                             controller: leadProvider
                                                 .followupAmountController,
                                             hintText: 'Amount',
@@ -2822,7 +3164,7 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                   ),
                                   // Row 2 Branch, Department, Staff
                                   if (showTransfer) ...[
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: 12),
                                     ResponsiveRow(
                                       children: [
                                         Expanded(
@@ -2833,6 +3175,18 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                             children: [
                                               CommonDropdown<int>(
                                                 hintText: 'Branch*',
+                                                borderRadius: 8,
+                                                borderColor:
+                                                    const Color(0xFFE2E8F0),
+                                                focusedBorderColor:
+                                                    AppColors.primaryBlue,
+                                                floatingLabelBehavior:
+                                                    FloatingLabelBehavior
+                                                        .always,
+                                                contentPadding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 14,
+                                                        horizontal: 14),
                                                 showError: _fieldErrors
                                                     .containsKey('branch'),
                                                 selectedValue: settingsProvider
@@ -2902,6 +3256,18 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                                 key: ValueKey(settingsProvider
                                                     .selectedBranchId),
                                                 hintText: 'Department*',
+                                                borderRadius: 8,
+                                                borderColor:
+                                                    const Color(0xFFE2E8F0),
+                                                focusedBorderColor:
+                                                    AppColors.primaryBlue,
+                                                floatingLabelBehavior:
+                                                    FloatingLabelBehavior
+                                                        .always,
+                                                contentPadding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 14,
+                                                        horizontal: 14),
                                                 showError: _fieldErrors
                                                     .containsKey('department'),
                                                 selectedValue: settingsProvider
@@ -3030,6 +3396,18 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                             children: [
                                               CommonDropdown<int>(
                                                 hintText: 'Assigned Staff*',
+                                                borderRadius: 8,
+                                                borderColor:
+                                                    const Color(0xFFE2E8F0),
+                                                focusedBorderColor:
+                                                    AppColors.primaryBlue,
+                                                floatingLabelBehavior:
+                                                    FloatingLabelBehavior
+                                                        .always,
+                                                contentPadding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 14,
+                                                        horizontal: 14),
                                                 showError: _fieldErrors
                                                     .containsKey('staff'),
                                                 items: dropDownProvider
@@ -3078,12 +3456,19 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                     ),
                                   ],
                                   // Row 3 Remarks,Next Follow-up Time
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 12),
                                   ResponsiveRow(
                                     children: [
                                       Expanded(
                                         child: CustomTextField(
                                           height: 54,
+                                          borderRadius: 8,
+                                          borderColor: const Color(0xFFE2E8F0),
+                                          focusedBorderColor:
+                                              AppColors.primaryBlue,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 14, horizontal: 14),
                                           controller:
                                               leadProvider.remarksController,
                                           hintText: 'Remarks',
@@ -3125,6 +3510,15 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                                 },
                                                 readOnly: true,
                                                 height: 54,
+                                                borderRadius: 8,
+                                                borderColor:
+                                                    const Color(0xFFE2E8F0),
+                                                focusedBorderColor:
+                                                    AppColors.primaryBlue,
+                                                contentPadding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 14,
+                                                        horizontal: 14),
                                                 showError:
                                                     _fieldErrors.containsKey(
                                                         'followUpDate'),
@@ -3161,6 +3555,15 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                             },
                                             readOnly: true,
                                             height: 54,
+                                            borderRadius: 8,
+                                            borderColor:
+                                                const Color(0xFFE2E8F0),
+                                            focusedBorderColor:
+                                                AppColors.primaryBlue,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                    vertical: 14,
+                                                    horizontal: 14),
                                             controller: leadProvider
                                                 .followUpTimeController,
                                             hintText: 'Time',
@@ -3199,7 +3602,8 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                               ),
                             ],
                           ),
-                        const SizedBox(height: 250),
+                          ),
+                        const SizedBox(height: 80),
                       ],
                     ),
                   ),
@@ -3231,7 +3635,7 @@ class ResponsiveRow extends StatelessWidget {
       return Row(
         mainAxisAlignment: mainAxisAlignment,
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
+        spacing: 14,
         children: children,
       );
     }
@@ -3472,6 +3876,11 @@ class _CustomerReferenceFieldState extends State<_CustomerReferenceField> {
       link: _layerLink,
       child: CustomTextField(
         height: 54,
+        borderRadius: 8,
+        borderColor: const Color(0xFFE2E8F0),
+        focusedBorderColor: AppColors.primaryBlue,
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
         controller: widget.controller,
         hintText: 'Customer Reference',
         labelText: '',

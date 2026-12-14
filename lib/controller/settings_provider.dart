@@ -2490,11 +2490,31 @@ class SettingsProvider extends ChangeNotifier {
     branchCampaignController.clear();
   }
 
+  Future<void>? _searchBranchFuture;
+
   Future<void> searchBranch(BuildContext context,
       {String query = '', bool forceRefresh = false}) async {
     if (query.isEmpty && !forceRefresh && _allBranchModel.isNotEmpty) return;
+    if (query.isEmpty && !forceRefresh && _searchBranchFuture != null) {
+      return _searchBranchFuture;
+    }
+    final future = _performSearchBranch(context, query: query, forceRefresh: forceRefresh);
+    if (query.isEmpty) {
+      _searchBranchFuture = future;
+    }
     try {
-      if (_allBranchModel.isEmpty || query.isEmpty) {
+      await future;
+    } finally {
+      if (query.isEmpty) {
+        _searchBranchFuture = null;
+      }
+    }
+  }
+
+  Future<void> _performSearchBranch(BuildContext context,
+      {String query = '', bool forceRefresh = false}) async {
+    try {
+      if (_allBranchModel.isEmpty || (query.isEmpty && forceRefresh) || (query.isEmpty && _allBranchModel.isEmpty)) {
         final response =
             await HttpRequest.httpGetRequest(endPoint: HttpUrls.getAllBranch);
 
@@ -3572,7 +3592,7 @@ class SettingsProvider extends ChangeNotifier {
         Navigator.pop(context);
         Loader.stopLoader(context);
         print(data);
-        getMenuPermissionData(userId.toString(), context);
+        getMenuPermissionData(userId.toString(), context, forceRefresh: true);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Server error')),
@@ -3648,7 +3668,30 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getMenuPermissionData(
+  String? _lastMenuPermissionUserId;
+  final Map<String, Future<void>> _menuPermissionFutures = {};
+
+  Future<void> getMenuPermissionData(String userId, BuildContext context,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _lastMenuPermissionUserId == userId &&
+        _getMenuPermission.isNotEmpty &&
+        _menuIsViewMap.isNotEmpty) {
+      return;
+    }
+    if (!forceRefresh && _menuPermissionFutures.containsKey(userId)) {
+      return _menuPermissionFutures[userId];
+    }
+    final future = _performGetMenuPermissionData(userId, context);
+    _menuPermissionFutures[userId] = future;
+    try {
+      await future;
+    } finally {
+      _menuPermissionFutures.remove(userId);
+    }
+  }
+
+  Future<void> _performGetMenuPermissionData(
       String userId, BuildContext context) async {
     final startTime = DateTime.now().millisecondsSinceEpoch;
     print('[PERF-RELOAD] getMenuPermissionData START for userId = $userId');
@@ -3868,6 +3911,7 @@ class SettingsProvider extends ChangeNotifier {
             _menuIsSaveMap.clear();
             _menuIsSaveMap.addAll(newSaveMap);
           }
+          _lastMenuPermissionUserId = userId;
           print(
               '[PERF-RELOAD] getMenuPermissionData COMPLETE: ${DateTime.now().millisecondsSinceEpoch - startTime} ms for userId = $userId');
           notifyListeners();
@@ -4520,10 +4564,30 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
+  Future<void>? _sourceCategoryFuture;
+
   Future<void> searchsourceCategoryData(String query, BuildContext context,
       {bool forceRefresh = false}) async {
     if (query.isEmpty && !forceRefresh && _searchSourceCategory.isNotEmpty)
       return;
+    if (query.isEmpty && !forceRefresh && _sourceCategoryFuture != null) {
+      return _sourceCategoryFuture;
+    }
+    final future = _performSearchSourceCategoryData(query, context);
+    if (query.isEmpty) {
+      _sourceCategoryFuture = future;
+    }
+    try {
+      await future;
+    } finally {
+      if (query.isEmpty) {
+        _sourceCategoryFuture = null;
+      }
+    }
+  }
+
+  Future<void> _performSearchSourceCategoryData(
+      String query, BuildContext context) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -5698,9 +5762,29 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
+  Future<void>? _searchDepartmentFuture;
+
   Future<void> searchDepartment(String search, BuildContext context,
       {bool forceRefresh = false}) async {
     if (search.isEmpty && !forceRefresh && _departmentModel.isNotEmpty) return;
+    if (search.isEmpty && !forceRefresh && _searchDepartmentFuture != null) {
+      return _searchDepartmentFuture;
+    }
+    final future = _performSearchDepartment(search, context);
+    if (search.isEmpty) {
+      _searchDepartmentFuture = future;
+    }
+    try {
+      await future;
+    } finally {
+      if (search.isEmpty) {
+        _searchDepartmentFuture = null;
+      }
+    }
+  }
+
+  Future<void> _performSearchDepartment(
+      String search, BuildContext context) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -6144,10 +6228,14 @@ class SettingsProvider extends ChangeNotifier {
     );
   }
 
+  bool _hasLoadedCompanyDetails = false;
   Future<void>? _getCompanyDetailsFuture;
 
-  Future<void> getCompanyDetails() async {
-    if (_getCompanyDetailsFuture != null) {
+  Future<void> getCompanyDetails({bool forceRefresh = false}) async {
+    if (!forceRefresh && _hasLoadedCompanyDetails) {
+      return;
+    }
+    if (!forceRefresh && _getCompanyDetailsFuture != null) {
       print('getCompanyDetails: awaiting existing request...');
       return _getCompanyDetailsFuture;
     }
@@ -6163,8 +6251,11 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> _performGetCompanyDetails() async {
     final startTime = DateTime.now().millisecondsSinceEpoch;
     print('[PERF-RELOAD] getCompanyDetails START');
-    _isLogoLoading = true;
-    notifyListeners();
+    final bool shouldShowLogoLoader = logo.isEmpty;
+    if (shouldShowLogoLoader) {
+      _isLogoLoading = true;
+      notifyListeners();
+    }
     try {
       await _initCache(); // Ensure cache is loaded first
 
@@ -6444,7 +6535,7 @@ class SettingsProvider extends ChangeNotifier {
             _updateAppSwitcher();
           }
 
-          notifyListeners();
+          _hasLoadedCompanyDetails = true;
         } else {
           print('getCompanyDetails: No company data found in response');
         }
@@ -6521,7 +6612,7 @@ class SettingsProvider extends ChangeNotifier {
         Navigator.pop(context);
         Loader.stopLoader(context);
         print(data);
-        getCompanyDetails();
+        getCompanyDetails(forceRefresh: true);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Server Error')),
@@ -6672,7 +6763,39 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> searchPermission(BuildContext context) async {
+  void clearSessionCaches() {
+    _hasLoadedCompanyDetails = false;
+    _lastMenuPermissionUserId = null;
+    _getMenuPermission.clear();
+    _menuIsViewMap.clear();
+    _menuIsEditMap.clear();
+    _menuIsDeleteMap.clear();
+    _menuIsSaveMap.clear();
+    _showMenu.clear();
+    _priorities.clear();
+    _allBranchModel.clear();
+    _branchModel.clear();
+    _departmentModel.clear();
+    _searchSourceCategory.clear();
+  }
+
+  Future<void>? _searchPermissionFuture;
+
+  Future<void> searchPermission(BuildContext context,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh && _showMenu.isNotEmpty) return;
+    if (!forceRefresh && _searchPermissionFuture != null) {
+      return _searchPermissionFuture;
+    }
+    _searchPermissionFuture = _performSearchPermission(context);
+    try {
+      await _searchPermissionFuture;
+    } finally {
+      _searchPermissionFuture = null;
+    }
+  }
+
+  Future<void> _performSearchPermission(BuildContext context) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -7062,9 +7185,23 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
+  Future<void>? _prioritiesFuture;
+
   Future<void> getPriorities(BuildContext context,
       {bool forceRefresh = false}) async {
-    // if (!forceRefresh && _priorities.isNotEmpty) return;
+    if (!forceRefresh && _priorities.isNotEmpty) return;
+    if (!forceRefresh && _prioritiesFuture != null) {
+      return _prioritiesFuture;
+    }
+    _prioritiesFuture = _performGetPriorities(context);
+    try {
+      await _prioritiesFuture;
+    } finally {
+      _prioritiesFuture = null;
+    }
+  }
+
+  Future<void> _performGetPriorities(BuildContext context) async {
     try {
       final response = await HttpRequest.httpGetRequest(
         endPoint: HttpUrls.getPriority,
@@ -7118,7 +7255,7 @@ class SettingsProvider extends ChangeNotifier {
       );
 
       if (response != null && response.statusCode == 200) {
-        getPriorities(context);
+        getPriorities(context, forceRefresh: true);
         Navigator.pop(context);
         Loader.stopLoader(context);
       } else {
@@ -7151,7 +7288,7 @@ class SettingsProvider extends ChangeNotifier {
           alert(context,
               "You are attempting to delete a Priority \n that is currently in use!");
         } else {
-          getPriorities(context);
+          getPriorities(context, forceRefresh: true);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Priority deleted successfully')),
           );

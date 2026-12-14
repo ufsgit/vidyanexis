@@ -56,13 +56,14 @@ class _HomePageMobileState extends State<HomePageMobile> {
         try {
           String? topicnameLocal =
               preferences.getString('cached_company_notification_topic');
-          print("Subscribing to topic12: $topicnameLocal");
-          String topicName = topicnameLocal ?? '';
-          topicName = '$topicName-$userId';
-          print("Subscribing to topic: $topicName");
-          await FirebaseMessaging.instance.subscribeToTopic(topicName);
+          String topicName = '${topicnameLocal ?? ''}-$userId';
+          FirebaseMessaging.instance
+              .subscribeToTopic(topicName)
+              .catchError((e) {
+            if (kDebugMode) print('Topic subscribe error: $e');
+          });
         } catch (e) {
-          print(e);
+          if (kDebugMode) print(e);
         }
       }
       final settingsProvider =

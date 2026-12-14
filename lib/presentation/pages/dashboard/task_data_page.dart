@@ -799,9 +799,10 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                       ),
                                       InkWell(
                                         onTap: () {
-                                          statusDialog(task).then((_) {
-                                            if (!mounted) return;
-                                            _fetchTasks();
+                                          statusDialog(task).then((value) {
+                                            if (mounted && value == true) {
+                                              _fetchTasks();
+                                            }
                                           });
                                         },
                                         child: TableWidget(
@@ -1593,6 +1594,10 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
         // Create a future to fetch the status options
         final Future<List<TaskTypeStatusModel>> statusOptionsFuture =
             getStatusType(context, task.taskTypeId.toString());
+        final List<TaskTypeStatusModel>? cachedStatusOptions =
+            Provider.of<DropDownProvider>(context, listen: false)
+                .getCachedStatusByTaskTypeId(task.taskTypeId.toString(), '3');
+        bool hasInitializedDialog = false;
         final settingsProvider =
             Provider.of<SettingsProvider>(context, listen: false);
 
@@ -1752,8 +1757,10 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                 Expanded(
                   child: FutureBuilder<List<TaskTypeStatusModel>>(
                     future: statusOptionsFuture,
+                    initialData: cachedStatusOptions,
                     builder: (contextBuilder, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
+                      if (snapshot.connectionState == ConnectionState.waiting &&
+                          !snapshot.hasData) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 40.0),
                           child: Column(
@@ -1819,40 +1826,40 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                         final leadProvider =
                             Provider.of<LeadsProvider>(context, listen: false);
 
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          reportsProvider.clearProcessFlowData();
-                          final formProvider =
-                              Provider.of<FormProvider>(context, listen: false);
-                          formProvider.clearForms();
-                          dropDownProvider.getUserDetails(context);
-                          reportsProvider.clearTaskUserAssignments();
-                          reportsProvider.clearDescription();
-                          Provider.of<AudioFileProvider>(context, listen: false)
-                              .clearAudios();
+                        if (!hasInitializedDialog) {
+                          hasInitializedDialog = true;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            reportsProvider.clearProcessFlowData(
+                                clearTextFields: true, notify: false);
+                            final formProvider = Provider.of<FormProvider>(
+                                context,
+                                listen: false);
+                            formProvider.clearForms();
+                            dropDownProvider.getUserDetails(context);
+                            Provider.of<AudioFileProvider>(context,
+                                    listen: false)
+                                .clearAudios();
 
-                          // formProvider.getFormDataByCustomer(
-                          //   task.customerId.toString(),
-                          //   enquiryForId: task.enquiryForId.toString(),
-                          // );
-                          formProvider.fetchAvailableFields(context);
+                            formProvider.fetchAvailableFields(context);
 
-                          // Pre-fill Description and Follow-Up Date if available
-                          reportsProvider.descriptionController.clear();
-                          if (task.nextFollowupDate != null &&
-                              task.nextFollowupDate!.isNotEmpty) {
-                            try {
-                              DateTime parsedDate =
-                                  DateTime.parse(task.nextFollowupDate!);
-                              reportsProvider.followUpDateController.text =
-                                  DateFormat('dd MMM yyyy').format(parsedDate);
-                            } catch (e) {
-                              reportsProvider.followUpDateController.text =
-                                  task.nextFollowupDate!;
+                            // Pre-fill Description and Follow-Up Date if available
+                            if (task.nextFollowupDate != null &&
+                                task.nextFollowupDate!.isNotEmpty) {
+                              try {
+                                DateTime parsedDate =
+                                    DateTime.parse(task.nextFollowupDate!);
+                                reportsProvider.followUpDateController.text =
+                                    DateFormat('dd MMM yyyy')
+                                        .format(parsedDate);
+                              } catch (e) {
+                                reportsProvider.followUpDateController.text =
+                                    task.nextFollowupDate!;
+                              }
                             }
-                          } else {
-                            reportsProvider.followUpDateController.clear();
-                          }
-                        });
+                            reportsProvider.clearProcessFlowData(
+                                clearTextFields: false, notify: true);
+                          });
+                        }
 
                         // final ValueNotifier<TaskTypeStatusModel>
                         //     selectedStatus = ValueNotifier(defaultStatus);
@@ -4756,7 +4763,9 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                                                 selectedStatus
                                                                     .value,
                                                                 task.taskId,
-                                                                await locationFuture,
+                                                                await provider
+                                                                    .resolveLocationForSave(
+                                                                        locationFuture),
                                                                 subStatus:
                                                                     selectedSubStatus
                                                                         .value,

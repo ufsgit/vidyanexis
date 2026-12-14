@@ -106,6 +106,7 @@ Future<void> main() async {
   final bootStart = DateTime.now().millisecondsSinceEpoch;
   print('[PERF-BOOT] main() started');
   WidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
   print('[PERF-BOOT] Flutter engine initialized');
 
   print('[PERF-BOOT] initialization started');

@@ -101,7 +101,22 @@ class CustomerProvider extends ChangeNotifier {
   List<CustomerField> _customerFields = [];
   List<CustomerField> get customerFields => _customerFields;
 
-  Future<void> getCustomerFieldsApi() async {
+  Future<void>? _customerFieldsFuture;
+
+  Future<void> getCustomerFieldsApi({bool forceRefresh = false}) async {
+    if (!forceRefresh && _customerFields.isNotEmpty) return;
+    if (!forceRefresh && _customerFieldsFuture != null) {
+      return _customerFieldsFuture;
+    }
+    _customerFieldsFuture = _performGetCustomerFieldsApi();
+    try {
+      await _customerFieldsFuture;
+    } finally {
+      _customerFieldsFuture = null;
+    }
+  }
+
+  Future<void> _performGetCustomerFieldsApi() async {
     try {
       final response = await HttpRequest.httpGetRequest(
           endPoint: HttpUrls.getCustomerFields);
@@ -189,7 +204,7 @@ class CustomerProvider extends ChangeNotifier {
 
   String _entryType = 'myown';
   String get entryType => _entryType;
-  void setEntryType(String value) {
+  void setEntryType(String value, {bool notify = true}) {
     _entryType = value;
     _startLimit = 1;
     _endLimit = 20;
@@ -198,7 +213,7 @@ class CustomerProvider extends ChangeNotifier {
     if (scrollController.hasClients) {
       scrollController.jumpTo(0);
     }
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   int? expandedIndex;
@@ -213,7 +228,7 @@ class CustomerProvider extends ChangeNotifier {
   int _currentSortOptionIndex = 0;
   int get currentSortOptionIndex => _currentSortOptionIndex;
 
-  void setSortOption(int option, BuildContext context) {
+  void setSortOption(int option, BuildContext context, {bool fetchData = true}) {
     _currentSortOptionIndex = option;
     switch (option) {
       case 0:
@@ -276,9 +291,11 @@ class CustomerProvider extends ChangeNotifier {
     currentPage = 1;
     _startLimit = 1;
     _endLimit = 20;
-    _customerData.clear();
-    notifyListeners();
-    getSearchCustomers(context);
+    if (fetchData) {
+      _customerData.clear();
+      notifyListeners();
+      getSearchCustomers(context);
+    }
   }
 
   void toggleSortOrder(BuildContext context) {
@@ -378,8 +395,12 @@ class CustomerProvider extends ChangeNotifier {
             hasMoreData = false;
           } else {
             _customerData.addAll(newItems);
-            fetchAmcDatesForCustomers(newItems);
-            fetchWorkCompletionDatesForCustomers(newItems);
+            if (_customerFields.isEmpty || isCustomerFieldVisible(4)) {
+              fetchAmcDatesForCustomers(newItems);
+            }
+            if (_customerFields.isEmpty || isCustomerFieldVisible(5)) {
+              fetchWorkCompletionDatesForCustomers(newItems);
+            }
 
             if (_selectedSortOption == 4) {
               if (_sortOrder == 'ASC') {
@@ -437,8 +458,10 @@ class CustomerProvider extends ChangeNotifier {
       {String? amcFromDate,
       String? amcToDate,
       String? wcFromDate,
-      String? wcToDate}) {
-    _customerData.clear();
+      String? wcToDate,
+      bool clearData = true,
+      bool notify = true}) {
+    if (clearData) _customerData.clear();
     _search = search;
     _fromDateS = fromDate;
     _toDateS = toDate;
@@ -451,7 +474,7 @@ class CustomerProvider extends ChangeNotifier {
     _endLimit = 20;
     currentPage = 1;
     hasMoreData = true;
-    notifyListeners(); // Notify listeners so that UI can rebuild
+    if (notify) notifyListeners(); // Notify listeners so that UI can rebuild
   }
 
   void toggleFilter() {
@@ -474,9 +497,9 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setFilter(bool filter) {
+  void setFilter(bool filter, {bool notify = true}) {
     _isFilter = filter;
-    notifyListeners(); // Notify listeners about the change
+    if (notify) notifyListeners(); // Notify listeners about the change
   }
 
   void clearAllFilters() {
@@ -520,9 +543,9 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void resetExpansion() {
+  void resetExpansion({bool notify = true}) {
     expandedIndex = null;
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   void toggleStatus(int value) {
@@ -931,8 +954,13 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _searchCustomersRequestId = 0;
+  Future<void>? _statusDataFuture;
+
   Future<void> getSearchCustomers(BuildContext context,
-      {bool isSilent = false}) async {
+      {bool isSilent = false, bool showModalLoader = true}) async {
+    final int requestId = ++_searchCustomersRequestId;
+    final bool shouldShowModal = showModalLoader && !isSilent;
     try {
       if (!isSilent) {
         _isLoading = true;
@@ -940,9 +968,9 @@ class CustomerProvider extends ChangeNotifier {
       }
       _status = _selectedStatusIds.join(',');
 
-      // Fetch statuses if missing, don't block
-      if (_statusData.isEmpty) {
-        HttpRequest.httpGetRequest(
+      // Fetch statuses if missing, don't block (deduplicated)
+      if (_statusData.isEmpty && _statusDataFuture == null) {
+        _statusDataFuture = HttpRequest.httpGetRequest(
                 endPoint:
                     '${HttpUrls.searchStatus}?status_Name=&Page_Index=1&PageSize=1000&ViewIn_Id=2')
             .then((response) {
@@ -952,7 +980,9 @@ class CustomerProvider extends ChangeNotifier {
                 .toList();
             notifyListeners();
           }
-        }).catchError((e) => log("Error fetching statuses: $e"));
+        }).catchError((e) => log("Error fetching statuses: $e")).whenComplete(() {
+          _statusDataFuture = null;
+        });
       }
 
       if (_status.isEmpty || _status == 'null') {
@@ -976,15 +1006,21 @@ class CustomerProvider extends ChangeNotifier {
       String userIdPref = preferences.getString('userId') ?? "0";
       int loginUserId = int.parse(userIdPref);
 
-      if (!isSilent) {
+      if (shouldShowModal) {
         Loader.showLoader(context);
       }
 
       int apiSortOption = _selectedSortOption == 4 ? 0 : _selectedSortOption;
 
+      // Ensure customer field visibility is known before deciding on N+1 queries
+      final fieldsFuture =
+          _customerFields.isEmpty ? getCustomerFieldsApi() : null;
+
       final response = await HttpRequest.httpGetRequest(
           endPoint:
               '${HttpUrls.searchCustomer}?Customer_Name_=$_search&Phone_Number_=$_search&Consumer_Number_=$_search&Is_Date_=$isDate&Fromdate_=$_fromDateS&Todate_=$_toDateS&Is_AMC_Date_=$isAmcDate&AMC_Fromdate_=$_amcFromDateS&AMC_Todate_=$_amcToDateS&Is_Work_Completion_Date_=$isWcDate&Work_Completion_Fromdate_=$_wcFromDateS&Work_Completion_Todate_=$_wcToDateS&To_User_Id_=$toUserId&Login_User_Id_=$loginUserId&Status_Id_=$_status&Page_Index1_=$_startLimit&Page_Index2_=$_endLimit&Enquiry_For_Id_=$enquiryForId&Enquiry_Source_Id_=$enquirySourceId&Branch_Id_=$branchIds&Department_Id_=$departmentIds&User_Details_Id_=$loginUserId&Lead_Id_=0&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType');
+
+      if (requestId != _searchCustomersRequestId) return;
 
       if (response.statusCode == 200) {
         var data = response.data;
@@ -1018,8 +1054,19 @@ class CustomerProvider extends ChangeNotifier {
           }
 
           hasMoreData = _customerData.length < _totalCount;
-          fetchAmcDatesForCustomers(_customerData);
-          fetchWorkCompletionDatesForCustomers(_customerData);
+
+          if (fieldsFuture != null) {
+            await fieldsFuture;
+            if (requestId != _searchCustomersRequestId) return;
+          }
+
+          if (_customerFields.isEmpty || isCustomerFieldVisible(4)) {
+            fetchAmcDatesForCustomers(_customerData, requestId: requestId);
+          }
+          if (_customerFields.isEmpty || isCustomerFieldVisible(5)) {
+            fetchWorkCompletionDatesForCustomers(_customerData,
+                requestId: requestId);
+          }
         } else {
           log('API Error: Data is not a list or is null');
         }
@@ -1035,9 +1082,11 @@ class CustomerProvider extends ChangeNotifier {
         const SnackBar(content: Text('An error occurred')),
       );
     } finally {
-      _isLoading = false;
-      notifyListeners();
-      if (!isSilent) {
+      if (requestId == _searchCustomersRequestId) {
+        _isLoading = false;
+        notifyListeners();
+      }
+      if (shouldShowModal) {
         Loader.stopLoader(context);
       }
     }
@@ -1180,7 +1229,9 @@ class CustomerProvider extends ChangeNotifier {
           }
 
           hasMoreData = _customerData.length < _totalCount;
-          fetchAmcDatesForCustomers(_customerData);
+          if (_customerFields.isEmpty || isCustomerFieldVisible(4)) {
+            fetchAmcDatesForCustomers(_customerData);
+          }
         }
       }
     } catch (e) {
@@ -1237,7 +1288,7 @@ class CustomerProvider extends ChangeNotifier {
   final Map<int, String> _customerAmcDateCache = {};
 
   Future<void> fetchAmcDatesForCustomers(
-      List<SearchLeadModel> customers) async {
+      List<SearchLeadModel> customers, {int? requestId}) async {
     final uncachedCustomerIds = customers
         .where((c) =>
             (c.amcDate.isEmpty || c.amcDate == '-') &&
@@ -1254,6 +1305,9 @@ class CustomerProvider extends ChangeNotifier {
 
     const batchSize = 6;
     for (int i = 0; i < uncachedCustomerIds.length; i += batchSize) {
+      if (requestId != null && requestId != _searchCustomersRequestId) {
+        return;
+      }
       final end = (i + batchSize < uncachedCustomerIds.length)
           ? i + batchSize
           : uncachedCustomerIds.length;
@@ -1329,7 +1383,7 @@ class CustomerProvider extends ChangeNotifier {
   final Map<int, String> _customerWcDateCache = {};
 
   Future<void> fetchWorkCompletionDatesForCustomers(
-      List<SearchLeadModel> customers) async {
+      List<SearchLeadModel> customers, {int? requestId}) async {
     final uncachedCustomerIds = customers
         .where((c) =>
             (c.workCompletionDate.isEmpty || c.workCompletionDate == '-') &&
@@ -1344,6 +1398,9 @@ class CustomerProvider extends ChangeNotifier {
 
     const batchSize = 6;
     for (int i = 0; i < uncachedCustomerIds.length; i += batchSize) {
+      if (requestId != null && requestId != _searchCustomersRequestId) {
+        return;
+      }
       final end = (i + batchSize < uncachedCustomerIds.length)
           ? i + batchSize
           : uncachedCustomerIds.length;

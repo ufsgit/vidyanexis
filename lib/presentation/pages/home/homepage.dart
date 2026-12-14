@@ -244,6 +244,7 @@ class _HomePageState extends State<HomePage> {
 
                 await prefs.clear();
                 HttpRequest.clearCachedToken();
+                SettingsProvider().clearSessionCaches();
 
                 // Restore attendance state
                 if (userId != null) {

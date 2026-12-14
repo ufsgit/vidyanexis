@@ -221,26 +221,24 @@ class _LeadsPageState extends State<LeadPage> {
       final provider = Provider.of<DropDownProvider>(context, listen: false);
       final settingsProvider =
           Provider.of<SettingsProvider>(context, listen: false);
+      if (!settingsProvider.canViewLeadMeAndAll) {
+        leadProvider.setEntryType('myown', notify: false);
+      }
+      leadProvider.setSearchCriteria('', '', '',
+          clearData: false, notify: false);
+      // Priority 1: Load lead rows first without modal blocking or competing dropdown calls
+      await leadProvider.getSearchLeads(context, showModalLoader: false);
+      if (!mounted) return;
+
+      // Priority 2: Load user prefs & background dropdowns
       SharedPreferences preferences = await SharedPreferences.getInstance();
+      if (!mounted) return;
       userId = int.tryParse(preferences.getString('userId') ?? "0") ?? 0;
       userName = preferences.getString('userName') ?? "";
       userType = preferences.getString('userType') ?? "";
-      if (!settingsProvider.canViewLeadMeAndAll) {
-        leadProvider.setEntryType('myown');
-      }
-      leadProvider.setSearchCriteria('', '', '');
-      await leadProvider.getSearchLeads(context);
       provider.getUserDetails(context);
       provider.getTaskType(context);
 
-      //search
-      // searchController.addListener(() {
-      //   leadProvider.selectDateFilterOption(null);
-      //   leadProvider.removeStatus();
-      //   String query = searchController.text;
-      //   print(query);
-      //   leadProvider.getSearchLeads(query, '', '', '', context);
-      // });
       if (mounted) {
         setState(() {});
       }

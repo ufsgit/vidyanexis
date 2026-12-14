@@ -110,19 +110,34 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
 
       final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
       if (!settingsProvider.canViewLeadMeAndAll) {
-        leadProvider.setEntryType('myown');
+        leadProvider.setEntryType('myown', notify: false);
       }
       final provider = Provider.of<DropDownProvider>(context, listen: false);
+      leadProvider.setFilter(false, notify: false);
+      leadProvider.resetExpansion(notify: false);
+      leadProvider.removeStatus(notify: false);
+      leadProvider.setSearchCriteria(
+        '',
+        '',
+        '',
+        leadId: '0',
+        clearData: false,
+        notify: false,
+      );
+
+      // Priority 1: Load leads immediately without competing dropdown calls
+      await leadProvider.getSearchLeads(context, showModalLoader: false);
+      if (!mounted) return;
+
+      // Priority 2: Load user prefs & background dropdowns
       SharedPreferences preferences = await SharedPreferences.getInstance();
+      if (!mounted) return;
       userId = int.tryParse(preferences.getString('userId') ?? "0") ?? 0;
       userName = preferences.getString('userName') ?? "";
       userType = preferences.getString('userType') ?? "";
 
-      // leadProvider.leadData.clear();
-      leadProvider.setFilter(false);
       settingsProvider.searchBranch(context);
       settingsProvider.searchDepartment('', context);
-      leadProvider.resetExpansion();
       provider.getEnquirySource(context);
       provider.getEnquiryFor(context);
       provider.getUserDetails(context);
@@ -130,25 +145,6 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
       settingsProvider.searchsourceCategoryData('', context);
       provider.getDistricts(context);
       provider.getStatesDropdown(context);
-      leadProvider.totalCount;
-
-      leadProvider.selectedStatusIds.clear();
-      leadProvider.selectedStatusIds.add(0);
-      leadProvider.selectedUserIds.clear();
-      leadProvider.selectedUserIds.add(0);
-      leadProvider.selectedEnquiryForIds.clear();
-      leadProvider.selectedEnquiryForIds.add(0);
-      leadProvider.selectedEnquirySourceIds.clear();
-      leadProvider.selectedEnquirySourceIds.add(0);
-      leadProvider.removeStatus();
-
-      leadProvider.setSearchCriteria(
-        '',
-        '',
-        '',
-        leadId: '0',
-      );
-      leadProvider.getSearchLeads(context);
     });
     Provider.of<LeadsProvider>(context, listen: false)
         .scrollController
@@ -777,7 +773,9 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
                             delegate: SliverChildBuilderDelegate(
                               (context, index) {
                                 if (index == leadProvider.leadData.length) {
-                                  return leadProvider.isLoadingMore
+                                  return (leadProvider.isLoadingMore ||
+                                          (leadProvider.isLoading &&
+                                              leadProvider.leadData.isEmpty))
                                       ? const Padding(
                                           padding: EdgeInsets.all(16),
                                           child: Center(

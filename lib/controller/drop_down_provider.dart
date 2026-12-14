@@ -398,8 +398,21 @@ class DropDownProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void getDistricts(BuildContext context, {bool forceRefresh = false}) async {
+  Future<void>? _districtsFuture;
+
+  Future<void> getDistricts(BuildContext context,
+      {bool forceRefresh = false}) async {
     if (!forceRefresh && _districtList.isNotEmpty) return;
+    if (!forceRefresh && _districtsFuture != null) return _districtsFuture;
+    _districtsFuture = _performGetDistricts(context);
+    try {
+      await _districtsFuture;
+    } finally {
+      _districtsFuture = null;
+    }
+  }
+
+  Future<void> _performGetDistricts(BuildContext context) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -465,8 +478,21 @@ class DropDownProvider extends ChangeNotifier {
     }
   }
 
-  void getStatesDropdown(BuildContext context, {bool forceRefresh = false}) async {
+  Future<void>? _statesFuture;
+
+  Future<void> getStatesDropdown(BuildContext context,
+      {bool forceRefresh = false}) async {
     if (!forceRefresh && _stateList.isNotEmpty) return;
+    if (!forceRefresh && _statesFuture != null) return _statesFuture;
+    _statesFuture = _performGetStatesDropdown(context);
+    try {
+      await _statesFuture;
+    } finally {
+      _statesFuture = null;
+    }
+  }
+
+  Future<void> _performGetStatesDropdown(BuildContext context) async {
     try {
       final response =
           await HttpRequest.httpGetRequest(endPoint: HttpUrls.getStatesDropdown);
@@ -904,9 +930,23 @@ class DropDownProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void>? _enquirySourceFuture;
+
   Future<void> getEnquirySource(BuildContext context,
       {bool fetchUserSpecific = false, bool forceRefresh = false}) async {
     if (!forceRefresh && _enquiryData.isNotEmpty) return;
+    if (!forceRefresh && _enquirySourceFuture != null) {
+      return _enquirySourceFuture;
+    }
+    _enquirySourceFuture = _performGetEnquirySource(context);
+    try {
+      await _enquirySourceFuture;
+    } finally {
+      _enquirySourceFuture = null;
+    }
+  }
+
+  Future<void> _performGetEnquirySource(BuildContext context) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -1001,9 +1041,21 @@ class DropDownProvider extends ChangeNotifier {
     }
   }
 
+  Future<void>? _enquiryForFuture;
+
   Future<void> getEnquiryFor(BuildContext context,
       {bool fetchUserSpecific = false, bool forceRefresh = false}) async {
     if (!forceRefresh && _enquiryForList.isNotEmpty) return;
+    if (!forceRefresh && _enquiryForFuture != null) return _enquiryForFuture;
+    _enquiryForFuture = _performGetEnquiryFor(context);
+    try {
+      await _enquiryForFuture;
+    } finally {
+      _enquiryForFuture = null;
+    }
+  }
+
+  Future<void> _performGetEnquiryFor(BuildContext context) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -1047,8 +1099,21 @@ class DropDownProvider extends ChangeNotifier {
     _searchUserDetails.clear();
   }
 
-  Future<void> getUserDetails(BuildContext context, {bool forceRefresh = false}) async {
+  Future<void>? _userDetailsFuture;
+
+  Future<void> getUserDetails(BuildContext context,
+      {bool forceRefresh = false}) async {
     if (!forceRefresh && _searchUserDetails.isNotEmpty) return;
+    if (!forceRefresh && _userDetailsFuture != null) return _userDetailsFuture;
+    _userDetailsFuture = _performGetUserDetails(context);
+    try {
+      await _userDetailsFuture;
+    } finally {
+      _userDetailsFuture = null;
+    }
+  }
+
+  Future<void> _performGetUserDetails(BuildContext context) async {
     final startTime = DateTime.now().millisecondsSinceEpoch;
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
@@ -1080,12 +1145,29 @@ class DropDownProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getFollowUpStatus(BuildContext context, String viewId, {bool forceRefresh = false}) async {
+  final Map<String, Future<void>> _followUpStatusFutures = {};
+
+  Future<void> getFollowUpStatus(BuildContext context, String viewId,
+      {bool forceRefresh = false}) async {
     if (!forceRefresh) {
       if (viewId == "1" && _leadStatuses.isNotEmpty) return;
       if (viewId == "3" && _taskStatuses.isNotEmpty) return;
       if (viewId != "1" && viewId != "3" && _followUpstatus.isNotEmpty) return;
+      if (_followUpStatusFutures.containsKey(viewId)) {
+        return _followUpStatusFutures[viewId];
+      }
     }
+    final future = _performGetFollowUpStatus(context, viewId);
+    _followUpStatusFutures[viewId] = future;
+    try {
+      await future;
+    } finally {
+      _followUpStatusFutures.remove(viewId);
+    }
+  }
+
+  Future<void> _performGetFollowUpStatus(
+      BuildContext context, String viewId) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -1157,8 +1239,24 @@ class DropDownProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getFollowUpStatusCustomer(BuildContext context, {bool forceRefresh = false}) async {
+  Future<void>? _followUpStatusCustomerFuture;
+
+  Future<void> getFollowUpStatusCustomer(BuildContext context,
+      {bool forceRefresh = false}) async {
     if (!forceRefresh && _followUpstatus.isNotEmpty) return;
+    if (!forceRefresh && _followUpStatusCustomerFuture != null) {
+      return _followUpStatusCustomerFuture;
+    }
+    _followUpStatusCustomerFuture =
+        _performGetFollowUpStatusCustomer(context);
+    try {
+      await _followUpStatusCustomerFuture;
+    } finally {
+      _followUpStatusCustomerFuture = null;
+    }
+  }
+
+  Future<void> _performGetFollowUpStatusCustomer(BuildContext context) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -1205,9 +1303,29 @@ class DropDownProvider extends ChangeNotifier {
     }
   }
 
-  void getTaskType(BuildContext context,
-      {String enquiryForId = '0', bool fetchUserSpecific = true, bool forceRefresh = false}) async {
+  final Map<String, Future<void>> _taskTypeFutures = {};
+
+  Future<void> getTaskType(BuildContext context,
+      {String enquiryForId = '0',
+      bool fetchUserSpecific = true,
+      bool forceRefresh = false}) async {
     if (!forceRefresh && _taskType.isNotEmpty) return;
+    final key = '$enquiryForId|$fetchUserSpecific';
+    if (!forceRefresh && _taskTypeFutures.containsKey(key)) {
+      return _taskTypeFutures[key];
+    }
+    final future = _performGetTaskType(context,
+        enquiryForId: enquiryForId, fetchUserSpecific: fetchUserSpecific);
+    _taskTypeFutures[key] = future;
+    try {
+      await future;
+    } finally {
+      _taskTypeFutures.remove(key);
+    }
+  }
+
+  Future<void> _performGetTaskType(BuildContext context,
+      {String enquiryForId = '0', bool fetchUserSpecific = true}) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -1281,8 +1399,21 @@ class DropDownProvider extends ChangeNotifier {
     }
   }
 
-  void getAMCStatus(BuildContext context, {bool forceRefresh = false}) async {
+  Future<void>? _amcStatusFuture;
+
+  Future<void> getAMCStatus(BuildContext context,
+      {bool forceRefresh = false}) async {
     if (!forceRefresh && _amcStatus.isNotEmpty) return;
+    if (!forceRefresh && _amcStatusFuture != null) return _amcStatusFuture;
+    _amcStatusFuture = _performGetAMCStatus(context);
+    try {
+      await _amcStatusFuture;
+    } finally {
+      _amcStatusFuture = null;
+    }
+  }
+
+  Future<void> _performGetAMCStatus(BuildContext context) async {
     try {
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
@@ -1315,6 +1446,11 @@ class DropDownProvider extends ChangeNotifier {
 
   final Map<String, List<TaskTypeStatusModel>> _taskTypeStatusCache = {};
   final Map<String, Future<List<TaskTypeStatusModel>>> _taskTypeStatusPendingFutures = {};
+
+  List<TaskTypeStatusModel>? getCachedStatusByTaskTypeId(
+      String taskTypeId, String viewInId) {
+    return _taskTypeStatusCache['$taskTypeId-$viewInId'];
+  }
 
   Future<List<TaskTypeStatusModel>> getStatusByTaskTypeId(
       BuildContext context, String taskTypeId, String viewInId,

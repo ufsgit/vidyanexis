@@ -195,7 +195,22 @@ class TaskPageProvider extends ChangeNotifier {
   List<TaskField> _taskFields = [];
   List<TaskField> get taskFields => _taskFields;
 
-  Future<void> getTaskFieldsApi() async {
+  Future<void>? _taskFieldsFuture;
+
+  Future<void> getTaskFieldsApi({bool forceRefresh = false}) async {
+    if (!forceRefresh && _taskFields.isNotEmpty) return;
+    if (!forceRefresh && _taskFieldsFuture != null) {
+      return _taskFieldsFuture;
+    }
+    _taskFieldsFuture = _performGetTaskFieldsApi();
+    try {
+      await _taskFieldsFuture;
+    } finally {
+      _taskFieldsFuture = null;
+    }
+  }
+
+  Future<void> _performGetTaskFieldsApi() async {
     try {
       final response = await HttpRequest.httpGetRequest(
           endPoint: HttpUrls.getTaskFields);
@@ -401,6 +416,13 @@ class TaskPageProvider extends ChangeNotifier {
   Future<void>? get activeFetchTaskTypesFuture => _activeFetchTaskTypesFuture;
   bool _isFetchingTaskTypes = false;
   bool get isFetchingTaskTypes => _isFetchingTaskTypes;
+  bool _hasFetchedProcessFlow = false;
+  int _processFlowRequestId = 0;
+
+  Map<String, dynamic>? _cachedLocationData;
+  DateTime? _cachedLocationTime;
+  Future<Map<String, dynamic>>? _pendingLocationFuture;
+  final Map<String, String> _reverseGeocodeCache = {};
 
   int _lastTaskTypeId = 0;
   int _lastStatusId = 0;
@@ -426,12 +448,12 @@ class TaskPageProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void clearTaskUserAssignments() {
+  void clearTaskUserAssignments({bool notify = true}) {
     _taskTypeToUserMap.clear();
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
-  void clearProcessFlowData() {
+  void clearProcessFlowData({bool clearTextFields = false, bool notify = true}) {
     _flowId = 0;
     _taskTypeModel = [];
     _documentTypeModel = [];
@@ -442,7 +464,20 @@ class TaskPageProvider extends ChangeNotifier {
     _processFlowMessage = null;
     _activeFetchTaskTypesFuture = null;
     _isFetchingTaskTypes = false;
-    notifyListeners();
+    _hasFetchedProcessFlow = false;
+    _lastFetchPayload = "";
+    _lastTaskTypeId = 0;
+    _lastStatusId = 0;
+    _lastCustomerId = 0;
+    _lastEnquiryForId = 0;
+    _processFlowRequestId++;
+    if (clearTextFields) {
+      descriptionController.clear();
+      remarksController.clear();
+      followUpDateController.clear();
+      followUpTimeController.clear();
+    }
+    if (notify) notifyListeners();
   }
 
   void removePendingDocument(int documentTypeId) {
@@ -475,12 +510,12 @@ class TaskPageProvider extends ChangeNotifier {
   final TextEditingController followUpDateController = TextEditingController();
   final TextEditingController followUpTimeController = TextEditingController();
 
-  void clearDescription() {
+  void clearDescription({bool notify = true}) {
     descriptionController.clear();
     remarksController.clear();
     followUpDateController.clear();
     followUpTimeController.clear();
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   int _pageIndex = 1;
@@ -508,10 +543,15 @@ class TaskPageProvider extends ChangeNotifier {
   }
 
   Future<String> _getOnlineAddress(double latitude, double longitude) async {
+    final cacheKey =
+        '${latitude.toStringAsFixed(3)}|${longitude.toStringAsFixed(3)}';
+    final cached = _reverseGeocodeCache[cacheKey];
+    if (cached != null) return cached;
+
     try {
       final dioInstance = dio.Dio(dio.BaseOptions(
-        connectTimeout: const Duration(seconds: 4),
-        receiveTimeout: const Duration(seconds: 4),
+        connectTimeout: const Duration(seconds: 2),
+        receiveTimeout: const Duration(seconds: 2),
         headers: {
           "User-Agent": "SuryaprabhaApp/1.0",
         },
@@ -531,7 +571,9 @@ class TaskPageProvider extends ChangeNotifier {
         if (data is Map) {
           final displayName = data["display_name"];
           if (displayName != null && displayName.toString().isNotEmpty) {
-            return displayName.toString();
+            final resolved = displayName.toString();
+            _reverseGeocodeCache[cacheKey] = resolved;
+            return resolved;
           }
 
           final addressMap = data["address"];
@@ -547,22 +589,57 @@ class TaskPageProvider extends ChangeNotifier {
             if (city != null) parts.add(city.toString());
             if (state != null) parts.add(state.toString());
             if (parts.isNotEmpty) {
-              return parts.join(", ");
+              final resolved = parts.join(", ");
+              _reverseGeocodeCache[cacheKey] = resolved;
+              return resolved;
             }
           }
         }
       }
     } catch (e) {
-      print("Error fetching online address from Nominatim: $e");
+      debugPrint("Error fetching online address from Nominatim: $e");
     }
     return "";
   }
 
-  Future<Map<String, dynamic>> getCurrentLocation() async {
+  Future<Map<String, dynamic>> resolveLocationForSave(
+      Future<Map<String, dynamic>>? locationFuture,
+      {Duration timeout = const Duration(seconds: 2)}) async {
+    if (locationFuture == null) return _cachedLocationData ?? {};
+    try {
+      final result = await locationFuture.timeout(timeout);
+      return result;
+    } catch (_) {
+      return _cachedLocationData ?? {};
+    }
+  }
+
+  Future<Map<String, dynamic>> getCurrentLocation(
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _cachedLocationData != null &&
+        _cachedLocationTime != null &&
+        DateTime.now().difference(_cachedLocationTime!).inSeconds < 90) {
+      return _cachedLocationData!;
+    }
+    if (!forceRefresh && _pendingLocationFuture != null) {
+      return _pendingLocationFuture!;
+    }
+    final future = _fetchCurrentLocationInternal();
+    _pendingLocationFuture = future;
+    try {
+      return await future;
+    } finally {
+      if (_pendingLocationFuture == future) {
+        _pendingLocationFuture = null;
+      }
+    }
+  }
+
+  Future<Map<String, dynamic>> _fetchCurrentLocationInternal() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        print("Location services are disabled");
         return {};
       }
 
@@ -573,34 +650,32 @@ class TaskPageProvider extends ChangeNotifier {
         }
         if (permission == LocationPermission.denied ||
             permission == LocationPermission.deniedForever) {
-          print("Location permissions are denied");
           return {};
         }
       }
 
-      print("Getting current position...");
       LocationSettings locationSettings;
       if (kIsWeb) {
         locationSettings = WebSettings(
-          accuracy: LocationAccuracy.best,
-          maximumAge: Duration.zero,
-          timeLimit: const Duration(seconds: 15),
+          accuracy: LocationAccuracy.medium,
+          maximumAge: const Duration(minutes: 2),
+          timeLimit: const Duration(seconds: 4),
         );
       } else if (defaultTargetPlatform == TargetPlatform.android) {
         locationSettings = AndroidSettings(
-          accuracy: LocationAccuracy.best,
+          accuracy: LocationAccuracy.medium,
           forceLocationManager: true,
-          timeLimit: const Duration(seconds: 15),
+          timeLimit: const Duration(seconds: 4),
         );
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         locationSettings = AppleSettings(
-          accuracy: LocationAccuracy.best,
-          timeLimit: const Duration(seconds: 15),
+          accuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 4),
         );
       } else {
         locationSettings = const LocationSettings(
-          accuracy: LocationAccuracy.best,
-          timeLimit: Duration(seconds: 15),
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 4),
         );
       }
 
@@ -608,18 +683,19 @@ class TaskPageProvider extends ChangeNotifier {
       try {
         position = await Geolocator.getCurrentPosition(
           locationSettings: locationSettings,
-        ).timeout(const Duration(seconds: 15));
+        ).timeout(const Duration(seconds: 4));
       } catch (e) {
-        print("Error/Timeout getting current position, trying last known: $e");
-        position = await Geolocator.getLastKnownPosition();
+        if (!kIsWeb) {
+          try {
+            position = await Geolocator.getLastKnownPosition();
+          } catch (_) {}
+        }
       }
 
       if (position == null) {
-        print("Could not obtain any position.");
-        return {};
+        return _cachedLocationData ?? {};
       }
 
-      print("Position obtained: ${position.latitude}, ${position.longitude}");
       String address = "";
 
       // Try native geocoding first (only on Mobile)
@@ -628,7 +704,7 @@ class TaskPageProvider extends ChangeNotifier {
           List<Placemark> placemarks = await placemarkFromCoordinates(
             position.latitude,
             position.longitude,
-          ).timeout(const Duration(seconds: 3));
+          ).timeout(const Duration(seconds: 2));
 
           if (placemarks.isNotEmpty) {
             Placemark place = placemarks.first;
@@ -652,28 +728,27 @@ class TaskPageProvider extends ChangeNotifier {
             }
 
             address = addressParts.join(', ');
-            print("Resolved Native Address: $address");
           }
-        } catch (geoError) {
-          print("Error in native geocoding: $geoError");
-        }
+        } catch (_) {}
       }
 
       // If native geocoding fails or is empty, or if we are on Web, fallback to online OSM reverse geocoding API
       if (address.isEmpty) {
-        print("Fetching address using online Nominatim geocoder...");
         address =
             await _getOnlineAddress(position.latitude, position.longitude);
       }
 
-      return {
+      final resolvedLocation = {
         "latitude": position.latitude,
         "longitude": position.longitude,
         "address": address.isNotEmpty ? address : "Unknown Location"
       };
+      _cachedLocationData = resolvedLocation;
+      _cachedLocationTime = DateTime.now();
+      return resolvedLocation;
     } catch (e) {
-      print("General error in getCurrentLocation: $e");
-      return {};
+      debugPrint("General error in getCurrentLocation: $e");
+      return _cachedLocationData ?? {};
     }
   }
 
@@ -1236,13 +1311,6 @@ class TaskPageProvider extends ChangeNotifier {
           final newData = data['data'] ?? [];
 
           // Convert new data to TaskReportModel list
-          if (newData.isNotEmpty) {
-            print(
-                "================ DEBUG TASK JSON (searchTaskByCustomer) ================");
-            print(newData[0]);
-            print(
-                "=========================================================================");
-          }
           final newTasks = (newData as List<dynamic>)
               .map((item) => TaskReportModel.fromJson(item))
               .toList();
@@ -1404,8 +1472,12 @@ class TaskPageProvider extends ChangeNotifier {
       int cId = customerId ?? _lastCustomerId;
       int eId = enquiryForId ?? _lastEnquiryForId;
 
-      // 3. Fallback: If task types have never been fetched for this status, fetch them now
-      if (_taskTypeModel.isEmpty &&
+      // 3. Fallback: If process flow has never been fetched for this status, fetch it now
+      final bool alreadyFetchedForSelection = _hasFetchedProcessFlow &&
+          (_lastStatusId == sId ||
+              (subStatus != null && _lastStatusId == subStatus.subStatusId));
+      if (!alreadyFetchedForSelection &&
+          _taskTypeModel.isEmpty &&
           _selectedTaskTypeIds.isEmpty &&
           sId != 0 &&
           (cId != 0 || eId != 0)) {
@@ -1420,7 +1492,7 @@ class TaskPageProvider extends ChangeNotifier {
 
       // 4. Ensure _selectedTaskTypeIds is populated if _taskTypeModel has items
       if (_selectedTaskTypeIds.isEmpty && _taskTypeModel.isNotEmpty) {
-        initializeSelectedTaskTypes();
+        initializeSelectedTaskTypes(notify: false);
       }
 
       // 5. Construct Tasks payload string
@@ -1500,12 +1572,23 @@ class TaskPageProvider extends ChangeNotifier {
         if (data != null) {
           bool isSuccess = data["success"];
           if (isSuccess) {
-            descriptionController.clear();
-            remarksController.clear();
-            clearTaskUserAssignments();
-            _flowId = 0;
-            _taskTypeModel = [];
-            _selectedTaskTypeIds.clear();
+            final String? updatedFollowUp =
+                (statusModel.followup == 1 || statusModel.viewDateFollowup == 1)
+                    ? (followUpDateController.text.trim().isNotEmpty
+                        ? followUpDateController.text.toyyyymmdd()
+                        : null)
+                    : null;
+            final int taskIdx =
+                _taskReport.indexWhere((t) => t.taskId == taskId);
+            if (taskIdx != -1) {
+              _taskReport[taskIdx] = _taskReport[taskIdx].copyWith(
+                taskStatusId: statusModel.statusId,
+                taskStatusName: statusModel.statusName,
+                colorCode: statusModel.colorCode,
+                nextFollowupDate: updatedFollowUp,
+              );
+            }
+            clearProcessFlowData(clearTextFields: true, notify: true);
             try {
               final dbProvider =
                   Provider.of<DashboardProvider>(context, listen: false);
@@ -1758,7 +1841,7 @@ class TaskPageProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void initializeSelectedTaskTypes() {
+  void initializeSelectedTaskTypes({bool notify = true}) {
     // Clear any existing selections
     _selectedTaskTypeIds.clear();
 
@@ -1767,7 +1850,7 @@ class TaskPageProvider extends ChangeNotifier {
       _selectedTaskTypeIds.add(task.uniqueId ?? task.taskTypeId.toString());
     }
 
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   //
@@ -1777,11 +1860,14 @@ class TaskPageProvider extends ChangeNotifier {
     _lastStatusId = statusId;
     _lastCustomerId = customerId;
     _lastEnquiryForId = enquiryForId;
+    _hasFetchedProcessFlow = false;
     _isFetchingTaskTypes = true;
+    final int requestId = ++_processFlowRequestId;
     notifyListeners();
 
     final future = _fetchTaskTypesInternal(
-        tasktypeId, statusId, customerId, enquiryForId, context);
+        tasktypeId, statusId, customerId, enquiryForId, context,
+        requestId: requestId);
     _activeFetchTaskTypesFuture = future;
     try {
       await future;
@@ -1797,9 +1883,9 @@ class TaskPageProvider extends ChangeNotifier {
   void _applyProcessFlowResponse(dynamic data, BuildContext context,
       {bool preserveCustomFieldsIfEmpty = false}) {
     if (data == null || data is! Map<String, dynamic>) {
-      Loader.stopLoader(context);
       return;
     }
+    _hasFetchedProcessFlow = true;
 
     _selectedTaskTypeIds.clear();
     final newData = data['data'] ?? data['task_types'] ?? [];
@@ -1906,7 +1992,7 @@ class TaskPageProvider extends ChangeNotifier {
           .toList();
     }
 
-    initializeSelectedTaskTypes(); // deafult checkbox
+    initializeSelectedTaskTypes(notify: false); // deafult checkbox
 
     for (var task in _taskTypeModel) {
       final taskKey = task.uniqueId ?? task.taskTypeId.toString();
@@ -1922,47 +2008,40 @@ class TaskPageProvider extends ChangeNotifier {
               .add(Duration(days: _taskTypeModel.first.duration)));
     }
 
-    _documentTypeModel = (documentData as List<dynamic>).map((item) {
-      debugPrint("DEBUG DOCUMENT JSON: $item");
-      return DocumentTypeModel.fromJson(item);
-    }).toList();
+    _documentTypeModel = (documentData as List<dynamic>)
+        .map((item) => DocumentTypeModel.fromJson(item))
+        .toList();
 
     _statusData = (statusData as List<dynamic>)
         .map((item) => MandatoryStatusModel.fromJson(item))
         .toList();
 
     if (customFieldData is List && customFieldData.isNotEmpty) {
-      debugPrint("DEBUG raw customFieldData: $customFieldData");
       _showCustomFields = (customFieldData as List)
           .map((e) => CustomFieldByStatusId.fromJson(e))
           .toList();
-      debugPrint(
-          "DEBUG parsed _showCustomFields: ${_showCustomFields.map((f) => '${f.customFieldName}: id=${f.customFieldId}, isMandatory=${f.isMandatory}, typeId=${f.customFieldTypeId}').toList()}");
     } else if (!preserveCustomFieldsIfEmpty) {
       _showCustomFields = [];
     }
 
     // Update forms in FormProvider if present
-    try {
-      final formProvider = Provider.of<FormProvider>(context, listen: false);
-      formProvider.setCustomerForms(data);
-    } catch (e) {
-      debugPrint("Error updating customer forms: $e");
+    if (context.mounted) {
+      try {
+        final formProvider = Provider.of<FormProvider>(context, listen: false);
+        formProvider.setCustomerForms(data);
+      } catch (e) {
+        debugPrint("Error updating customer forms: $e");
+      }
     }
-
-    Loader.stopLoader(context);
-    notifyListeners();
   }
 
   Future<void> _fetchTaskTypesInternal(int tasktypeId, int statusId,
-      int customerId, int enquiryForId, BuildContext context) async {
-    print(statusId);
-    print(tasktypeId);
+      int customerId, int enquiryForId, BuildContext context,
+      {required int requestId}) async {
     _lastFetchPayload = "";
     try {
-      Loader.showLoader(context);
-
       SharedPreferences preferences = await SharedPreferences.getInstance();
+      if (requestId != _processFlowRequestId) return;
       String userId = preferences.getString('userId') ?? "";
       _loginUserId = userId;
 
@@ -1979,27 +2058,27 @@ class TaskPageProvider extends ChangeNotifier {
         bodyData: queryParams,
       );
 
+      if (requestId != _processFlowRequestId) return;
+
       if (response.statusCode == 200) {
         final data = response.data;
 
         if (data != null) {
           _applyProcessFlowResponse(data, context,
               preserveCustomFieldsIfEmpty: false);
-        } else {
-          Loader.stopLoader(context);
         }
-      } else {
-        Loader.stopLoader(context);
+      } else if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Server Error')),
         );
       }
     } catch (e) {
-      Loader.stopLoader(context);
-      print('Exception occurred: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('An error occurred')),
-      );
+      debugPrint('Exception occurred in _fetchTaskTypesInternal: $e');
+      if (requestId == _processFlowRequestId && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('An error occurred')),
+        );
+      }
     }
   }
 
@@ -2011,11 +2090,12 @@ class TaskPageProvider extends ChangeNotifier {
     _lastCustomerId = customerId;
     _lastEnquiryForId = enquiryForId;
     _isFetchingTaskTypes = true;
+    final int requestId = ++_processFlowRequestId;
     notifyListeners();
 
     final future = _fetchTaskTypesWithCustomFieldsInternal(
         tasktypeId, statusId, customerId, enquiryForId, context,
-        forceRefresh: forceRefresh);
+        forceRefresh: forceRefresh, requestId: requestId);
     _activeFetchTaskTypesFuture = future;
     try {
       await future;
@@ -2034,9 +2114,8 @@ class TaskPageProvider extends ChangeNotifier {
       int customerId,
       int enquiryForId,
       BuildContext context,
-      {bool forceRefresh = false}) async {
-    print(statusId);
-    print(tasktypeId);
+      {bool forceRefresh = false,
+      required int requestId}) async {
 
     // Check if there are custom fields with is_checked == 1
     final checkedFields = _showCustomFields
@@ -2107,8 +2186,6 @@ class TaskPageProvider extends ChangeNotifier {
         _lastFetchPayload = combination;
 
         try {
-          Loader.showLoader(context);
-
           final Map<String, dynamic> queryParams = {
             "combination": combination,
             if (customerId > 0) "Customer_Id": customerId,
@@ -2119,26 +2196,26 @@ class TaskPageProvider extends ChangeNotifier {
             bodyData: queryParams,
           );
 
+          if (requestId != _processFlowRequestId) return;
+
           if (response.statusCode == 200) {
             final data = response.data;
             if (data != null) {
               _applyProcessFlowResponse(data, context,
                   preserveCustomFieldsIfEmpty: true);
-            } else {
-              Loader.stopLoader(context);
             }
-          } else {
-            Loader.stopLoader(context);
+          } else if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Server Error')),
             );
           }
         } catch (e) {
-          Loader.stopLoader(context);
-          print('Exception occurred: $e');
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('An error occurred')),
-          );
+          debugPrint('Exception occurred in custom field combination: $e');
+          if (requestId == _processFlowRequestId && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('An error occurred')),
+            );
+          }
         }
         return;
       } else {
@@ -2168,8 +2245,6 @@ class TaskPageProvider extends ChangeNotifier {
       _lastFetchPayload = cacheKey;
 
       try {
-        Loader.showLoader(context);
-
         final Map<String, dynamic> queryParams = {
           "Task_Type_Id": tasktypeId,
           "Status_Id": statusId,
@@ -2184,26 +2259,26 @@ class TaskPageProvider extends ChangeNotifier {
           bodyData: queryParams,
         );
 
+        if (requestId != _processFlowRequestId) return;
+
         if (response.statusCode == 200) {
           final data = response.data;
           if (data != null) {
             _applyProcessFlowResponse(data, context,
                 preserveCustomFieldsIfEmpty: true);
-          } else {
-            Loader.stopLoader(context);
           }
-        } else {
-          Loader.stopLoader(context);
+        } else if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Server Error')),
           );
         }
       } catch (e) {
-        Loader.stopLoader(context);
-        print('Exception occurred: $e');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('An error occurred')),
-        );
+        debugPrint('Exception occurred in custom field process flow: $e');
+        if (requestId == _processFlowRequestId && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('An error occurred')),
+          );
+        }
       }
       return;
     }

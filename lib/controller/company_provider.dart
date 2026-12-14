@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 
@@ -86,6 +87,7 @@ class CompanyProvider extends ChangeNotifier {
     await prefs.setBool('IsLoggedIn', false);
     await prefs.remove('token');
     HttpRequest.clearCachedToken();
+    SettingsProvider().clearSessionCaches();
 
     _baseUrl = targetUrl;
     _companyCode = code;

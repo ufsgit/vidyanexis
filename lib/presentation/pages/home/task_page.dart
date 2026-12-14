@@ -343,7 +343,7 @@ class _tasksPageReportState extends State<TaskPage> {
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getTaskType(context);
-      provider.getFollowUpStatus(context, "3", forceRefresh: true);
+      provider.getFollowUpStatus(context, "3");
       provider.getEnquiryFor(context);
 
       provider.getEnquirySource(context);
@@ -2752,7 +2752,9 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                   true) {
                                                                 reportsProvider
                                                                     .searchTaskByCustomer(
-                                                                        context);
+                                                                        context,
+                                                                        isShowLoader:
+                                                                            false);
                                                               }
                                                             });
                                                           } else {
@@ -2763,7 +2765,9 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                   true) {
                                                                 reportsProvider
                                                                     .searchTaskByCustomer(
-                                                                        context);
+                                                                        context,
+                                                                        isShowLoader:
+                                                                            false);
                                                               }
                                                             });
                                                           }
@@ -3304,7 +3308,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                               .then((value) {
                                                                             if (value ==
                                                                                 true) {
-                                                                              reportsProvider.searchTaskByCustomer(context);
+                                                                              reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
                                                                             }
                                                                           });
                                                                         },
@@ -3332,7 +3336,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                         if (value ==
                                                                             true) {
                                                                           reportsProvider
-                                                                              .searchTaskByCustomer(context);
+                                                                              .searchTaskByCustomer(context, isShowLoader: false);
                                                                         }
                                                                       });
                                                                     } else {
@@ -3343,7 +3347,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                             .then((value) {
                                                                           if (value ==
                                                                               true) {
-                                                                            reportsProvider.searchTaskByCustomer(context);
+                                                                            reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
                                                                           }
                                                                         });
                                                                       } else {
@@ -3351,7 +3355,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                             .then((value) {
                                                                           if (value ==
                                                                               true) {
-                                                                            reportsProvider.searchTaskByCustomer(context);
+                                                                            reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
                                                                           }
                                                                         });
                                                                       }
@@ -3642,20 +3646,20 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                 if (task.customerName.isEmpty) {
                                                                                   updateStatusDialogWithoutTask(task).then((value) {
                                                                                     if (value == true) {
-                                                                                      reportsProvider.searchTaskByCustomer(context);
+                                                                                      reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
                                                                                     }
                                                                                   });
                                                                                 } else {
                                                                                   if (AppStyles.isWebScreen(context)) {
                                                                                     statusDialog(task).then((value) {
                                                                                       if (value == true) {
-                                                                                        reportsProvider.searchTaskByCustomer(context);
+                                                                                        reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
                                                                                       }
                                                                                     });
                                                                                   } else {
                                                                                     statusDialogMobile(task).then((value) {
                                                                                       if (value == true) {
-                                                                                        reportsProvider.searchTaskByCustomer(context);
+                                                                                        reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
                                                                                       }
                                                                                     });
                                                                                   }
@@ -3814,7 +3818,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                         if (value ==
                                                                             true) {
                                                                           reportsProvider
-                                                                              .searchTaskByCustomer(context);
+                                                                              .searchTaskByCustomer(context, isShowLoader: false);
                                                                         }
                                                                       });
                                                                     } else {
@@ -3825,7 +3829,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                             .then((value) {
                                                                           if (value ==
                                                                               true) {
-                                                                            reportsProvider.searchTaskByCustomer(context);
+                                                                            reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
                                                                           }
                                                                         });
                                                                       } else {
@@ -3833,7 +3837,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                             .then((value) {
                                                                           if (value ==
                                                                               true) {
-                                                                            reportsProvider.searchTaskByCustomer(context);
+                                                                            reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
                                                                           }
                                                                         });
                                                                       }
@@ -4143,6 +4147,10 @@ class _tasksPageReportState extends State<TaskPage> {
         final theme = Theme.of(context);
         final Future<List<TaskTypeStatusModel>> statusOptionsFuture =
             getStatusType(context, task.taskTypeId.toString());
+        final List<TaskTypeStatusModel>? cachedStatusOptions =
+            Provider.of<DropDownProvider>(context, listen: false)
+                .getCachedStatusByTaskTypeId(task.taskTypeId.toString(), '3');
+        bool hasInitializedDialog = false;
         final reportsProvider =
             Provider.of<TaskPageProvider>(context, listen: false);
         final settingsProvider =
@@ -4216,8 +4224,10 @@ class _tasksPageReportState extends State<TaskPage> {
                 Flexible(
                   child: FutureBuilder<List<TaskTypeStatusModel>>(
                     future: statusOptionsFuture,
+                    initialData: cachedStatusOptions,
                     builder: (contextBuilder, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
+                      if (snapshot.connectionState == ConnectionState.waiting &&
+                          !snapshot.hasData) {
                         return const Padding(
                           padding: EdgeInsets.symmetric(vertical: 40.0),
                           child: Center(child: CircularProgressIndicator()),
@@ -4249,12 +4259,16 @@ class _tasksPageReportState extends State<TaskPage> {
                             ValueNotifier(false);
                         final ValueNotifier<Set<String>> userErrorTaskKeys =
                             ValueNotifier<Set<String>>({});
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          reportsProvider.clearProcessFlowData();
-                          reportsProvider.clearDescription();
-                          Provider.of<AudioFileProvider>(context, listen: false)
-                              .clearAudios();
-                        });
+                        if (!hasInitializedDialog) {
+                          hasInitializedDialog = true;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            reportsProvider.clearProcessFlowData(
+                                clearTextFields: true, notify: true);
+                            Provider.of<AudioFileProvider>(context,
+                                    listen: false)
+                                .clearAudios();
+                          });
+                        }
 
                         Widget formFields = Container(
                           padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
@@ -4421,48 +4435,67 @@ class _tasksPageReportState extends State<TaskPage> {
                               // Process Flow / Mandatory Task message banner
                               Consumer<TaskPageProvider>(
                                 builder: (context, reportsProvider, child) {
-                                  if (reportsProvider.processFlowMessage ==
-                                          null ||
-                                      reportsProvider
-                                          .processFlowMessage!.trim().isEmpty) {
+                                  final hasMessage = reportsProvider
+                                              .processFlowMessage !=
+                                          null &&
+                                      reportsProvider.processFlowMessage!
+                                          .trim()
+                                          .isNotEmpty;
+                                  if (!reportsProvider.isFetchingTaskTypes &&
+                                      !hasMessage) {
                                     return const SizedBox.shrink();
                                   }
-                                  return Container(
-                                    width: double.infinity,
-                                    margin: const EdgeInsets.only(
-                                        top: 10, bottom: 6),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 14, vertical: 10),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFFEF2F2),
-                                      borderRadius:
-                                          BorderRadius.circular(4),
-                                      border: Border.all(
-                                          color: const Color(0xFFFCA5A5)),
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        const Icon(
-                                          Icons.warning_amber_rounded,
-                                          color: Color(0xFFDC2626),
-                                          size: 20,
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (reportsProvider.isFetchingTaskTypes)
+                                        const Padding(
+                                          padding: EdgeInsets.only(top: 6),
+                                          child: LinearProgressIndicator(
+                                              minHeight: 2),
                                         ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            reportsProvider.processFlowMessage!,
-                                            style:
-                                                GoogleFonts.inter(
-                                              color: const Color(0xFF991B1B),
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                                      if (hasMessage)
+                                        Container(
+                                          width: double.infinity,
+                                          margin: const EdgeInsets.only(
+                                              top: 10, bottom: 6),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 14, vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFFEF2F2),
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                            border: Border.all(
+                                                color: const Color(0xFFFCA5A5)),
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              const Icon(
+                                                Icons.warning_amber_rounded,
+                                                color: Color(0xFFDC2626),
+                                                size: 20,
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Text(
+                                                  reportsProvider
+                                                      .processFlowMessage!,
+                                                  style: GoogleFonts
+                                                      .plusJakartaSans(
+                                                    color:
+                                                        const Color(0xFF991B1B),
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                    ],
                                   );
                                 },
                               ),
@@ -4896,7 +4929,9 @@ class _tasksPageReportState extends State<TaskPage> {
                                                     context,
                                                     selectedStatus.value,
                                                     task.taskId,
-                                                    await locationFuture,
+                                                    await reportsProvider
+                                                        .resolveLocationForSave(
+                                                            locationFuture),
                                                     subStatus:
                                                         selectedSubStatus.value,
                                                     audioFiles:
@@ -5025,8 +5060,6 @@ class _tasksPageReportState extends State<TaskPage> {
 
     // Get task assigned user ID.
     final int assignedUserId = task.toUserId ?? 0;
-    print(loggedInUserId);
-    print(assignedUserId);
 
     return loggedInUserId != 0 && loggedInUserId == assignedUserId;
   }
@@ -5055,6 +5088,10 @@ class _tasksPageReportState extends State<TaskPage> {
         // Create a future to fetch the status options
         final Future<List<TaskTypeStatusModel>> statusOptionsFuture =
             getStatusType(context, task.taskTypeId.toString());
+        final List<TaskTypeStatusModel>? cachedStatusOptions =
+            Provider.of<DropDownProvider>(context, listen: false)
+                .getCachedStatusByTaskTypeId(task.taskTypeId.toString(), '3');
+        bool hasInitializedDialog = false;
         final settingsProvider =
             Provider.of<SettingsProvider>(context, listen: false);
 
@@ -5198,8 +5235,10 @@ class _tasksPageReportState extends State<TaskPage> {
                 Expanded(
                   child: FutureBuilder<List<TaskTypeStatusModel>>(
                     future: statusOptionsFuture,
+                    initialData: cachedStatusOptions,
                     builder: (contextBuilder, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
+                      if (snapshot.connectionState == ConnectionState.waiting &&
+                          !snapshot.hasData) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 40.0),
                           child: Column(
@@ -5263,40 +5302,40 @@ class _tasksPageReportState extends State<TaskPage> {
                         final leadProvider =
                             Provider.of<LeadsProvider>(context, listen: false);
 
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          reportsProvider.clearProcessFlowData();
-                          final formProvider =
-                              Provider.of<FormProvider>(context, listen: false);
-                          formProvider.clearForms();
-                          dropDownProvider.getUserDetails(context);
-                          reportsProvider.clearTaskUserAssignments();
-                          reportsProvider.clearDescription();
-                          Provider.of<AudioFileProvider>(context, listen: false)
-                              .clearAudios();
+                        if (!hasInitializedDialog) {
+                          hasInitializedDialog = true;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            reportsProvider.clearProcessFlowData(
+                                clearTextFields: true, notify: false);
+                            final formProvider = Provider.of<FormProvider>(
+                                context,
+                                listen: false);
+                            formProvider.clearForms();
+                            dropDownProvider.getUserDetails(context);
+                            Provider.of<AudioFileProvider>(context,
+                                    listen: false)
+                                .clearAudios();
 
-                          // formProvider.getFormDataByCustomer(
-                          //   task.customerId.toString(),
-                          //   enquiryForId: task.enquiryForId.toString(),
-                          // );
-                          formProvider.fetchAvailableFields(context);
+                            formProvider.fetchAvailableFields(context);
 
-                          // Pre-fill Description and Follow-Up Date if available
-                          reportsProvider.descriptionController.clear();
-                          if (task.nextFollowupDate != null &&
-                              task.nextFollowupDate!.isNotEmpty) {
-                            try {
-                              DateTime parsedDate =
-                                  DateTime.parse(task.nextFollowupDate!);
-                              reportsProvider.followUpDateController.text =
-                                  DateFormat('dd MMM yyyy').format(parsedDate);
-                            } catch (e) {
-                              reportsProvider.followUpDateController.text =
-                                  task.nextFollowupDate!;
+                            // Pre-fill Description and Follow-Up Date if available
+                            if (task.nextFollowupDate != null &&
+                                task.nextFollowupDate!.isNotEmpty) {
+                              try {
+                                DateTime parsedDate =
+                                    DateTime.parse(task.nextFollowupDate!);
+                                reportsProvider.followUpDateController.text =
+                                    DateFormat('dd MMM yyyy')
+                                        .format(parsedDate);
+                              } catch (e) {
+                                reportsProvider.followUpDateController.text =
+                                    task.nextFollowupDate!;
+                              }
                             }
-                          } else {
-                            reportsProvider.followUpDateController.clear();
-                          }
-                        });
+                            reportsProvider.clearProcessFlowData(
+                                clearTextFields: false, notify: true);
+                          });
+                        }
 
                         // final ValueNotifier<TaskTypeStatusModel>
                         //     selectedStatus = ValueNotifier(defaultStatus);
@@ -5358,21 +5397,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                         sId,
                                                         customerId,
                                                         enquiryForId,
-                                                        context);
-                                                final formProvider =
-                                                    Provider.of<FormProvider>(
-                                                        context,
-                                                        listen: false);
-                                                // await formProvider
-                                                //     .getFormDataByCustomer(
-                                                //   task.customerId.toString(),
-                                                //   enquiryForId: task
-                                                //       .enquiryForId
-                                                //       .toString(),
-                                                //   taskTypeId: tId.toString(),
-                                                // );
-                                                formProvider
-                                                    .fetchAvailableFields(
                                                         context);
                                               },
                                             );
@@ -5465,22 +5489,6 @@ class _tasksPageReportState extends State<TaskPage> {
                                                     task.enquiryForId,
                                                     context,
                                                   );
-                                                  final formProvider =
-                                                      Provider.of<FormProvider>(
-                                                          context,
-                                                          listen: false);
-                                                  // await formProvider
-                                                  //     .getFormDataByCustomer(
-                                                  //   task.customerId.toString(),
-                                                  //   enquiryForId: task
-                                                  //       .enquiryForId
-                                                  //       .toString(),
-                                                  //   taskTypeId: task.taskTypeId
-                                                  //       .toString(),
-                                                  // );
-                                                  formProvider
-                                                      .fetchAvailableFields(
-                                                          context);
                                                 }
                                               },
                                               items:
@@ -5507,48 +5515,68 @@ class _tasksPageReportState extends State<TaskPage> {
                               // Process Flow / Mandatory Task message banner
                               Consumer<TaskPageProvider>(
                                 builder: (context, reportsProvider, child) {
-                                  if (reportsProvider.processFlowMessage ==
-                                          null ||
-                                      reportsProvider
-                                          .processFlowMessage!.trim().isEmpty) {
+                                  final hasMessage = reportsProvider
+                                              .processFlowMessage !=
+                                          null &&
+                                      reportsProvider.processFlowMessage!
+                                          .trim()
+                                          .isNotEmpty;
+                                  if (!reportsProvider.isFetchingTaskTypes &&
+                                      !hasMessage) {
                                     return const SizedBox.shrink();
                                   }
-                                  return Container(
-                                    width: double.infinity,
-                                    margin: const EdgeInsets.only(
-                                        top: 10, bottom: 6),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 14, vertical: 10),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFFEF2F2),
-                                      borderRadius:
-                                          BorderRadius.circular(4),
-                                      border: Border.all(
-                                          color: const Color(0xFFFCA5A5)),
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        const Icon(
-                                          Icons.warning_amber_rounded,
-                                          color: Color(0xFFDC2626),
-                                          size: 20,
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (reportsProvider.isFetchingTaskTypes)
+                                        const Padding(
+                                          padding: EdgeInsets.only(top: 6),
+                                          child: LinearProgressIndicator(
+                                              minHeight: 2),
                                         ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            reportsProvider.processFlowMessage!,
-                                            style:
-                                                GoogleFonts.inter(
-                                              color: const Color(0xFF991B1B),
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+
+                                      if (hasMessage)
+                                        Container(
+                                          width: double.infinity,
+                                          margin: const EdgeInsets.only(
+                                              top: 10, bottom: 6),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 14, vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFFEF2F2),
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                            border: Border.all(
+                                                color: const Color(0xFFFCA5A5)),
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              const Icon(
+                                                Icons.warning_amber_rounded,
+                                                color: Color(0xFFDC2626),
+                                                size: 20,
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Text(
+                                                  reportsProvider
+                                                      .processFlowMessage!,
+                                                  style: GoogleFonts
+                                                      .plusJakartaSans(
+                                                    color:
+                                                        const Color(0xFF991B1B),
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                    ],
                                   );
                                 },
                               ),
@@ -7921,6 +7949,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                           10),
                                                                   const Text(
                                                                     "Unable to Save",
+
                                                                     style:
                                                                         TextStyle(
                                                                       color: Colors
@@ -7942,6 +7971,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                 children: [
                                                                   const Text(
                                                                     "Please fill mandatory custom fields:",
+
                                                                     style: TextStyle(
                                                                       color: Colors.black,
                                                                       fontSize: 16,
@@ -8052,7 +8082,9 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                 selectedStatus
                                                                     .value,
                                                                 task.taskId,
-                                                                await locationFuture,
+                                                                await provider
+                                                                    .resolveLocationForSave(
+                                                                        locationFuture),
                                                                 subStatus:
                                                                     selectedSubStatus
                                                                         .value,

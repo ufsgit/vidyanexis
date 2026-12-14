@@ -3271,10 +3271,29 @@ class CustomerDetailsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  String? _inFlightLeadDetailsCustomerId;
+  Future<void>? _inFlightLeadDetailsFuture;
+
   // Method to fetch search leads
   Future<void> fetchLeadDetails(String customerId, BuildContext context) async {
-    notifyListeners();
+    if (_inFlightLeadDetailsCustomerId == customerId &&
+        _inFlightLeadDetailsFuture != null) {
+      return _inFlightLeadDetailsFuture;
+    }
+    _inFlightLeadDetailsCustomerId = customerId;
+    _inFlightLeadDetailsFuture = _performFetchLeadDetails(customerId, context);
+    try {
+      await _inFlightLeadDetailsFuture;
+    } finally {
+      if (_inFlightLeadDetailsCustomerId == customerId) {
+        _inFlightLeadDetailsCustomerId = null;
+        _inFlightLeadDetailsFuture = null;
+      }
+    }
+  }
 
+  Future<void> _performFetchLeadDetails(
+      String customerId, BuildContext context) async {
     try {
       final response = await HttpRequest.httpGetRequest(
           endPoint: '${HttpUrls.leadDetails}?Customer_Id=$customerId');
