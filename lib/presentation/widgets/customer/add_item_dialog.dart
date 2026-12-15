@@ -396,8 +396,9 @@ class _AddItemDialogState extends State<AddItemDialog> {
     final double divisor = 1.0 + (gstPercent / 100.0);
     final double baseTotal =
         divisor > 0 ? (inclusiveAfterOtherTax / divisor) : inclusiveAfterOtherTax;
-    final double gstAmount = inclusiveAfterOtherTax - baseTotal;
-    final double unitPrice = baseTotal / quantity;
+    final double unitPrice =
+        double.parse((baseTotal / quantity).toStringAsFixed(2));
+    final double gstAmount = inclusiveAfterOtherTax - (unitPrice * quantity);
 
     provider.itemPriceController.text = unitPrice.toStringAsFixed(2);
     provider.itemGstController.text = gstAmount.toStringAsFixed(2);
