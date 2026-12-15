@@ -150,7 +150,9 @@ class _AddItemDialogState extends State<AddItemDialog> {
                                 : parsedGst.toString();
                       }
                     }
-                    provider.calculateTotalAmount();
+                    if (!isAmountEditable) {
+                      provider.calculateTotalAmount();
+                    }
                   },
                 ),
                 const SizedBox(height: 16),
@@ -219,7 +221,9 @@ class _AddItemDialogState extends State<AddItemDialog> {
                       RegExp(r'^\d*\.?\d{0,2}'),
                     ),
                   ],
-                  onChanged: (_) => provider.calculateTotalAmount(),
+                  onChanged: isAmountEditable
+                      ? null
+                      : (_) => provider.calculateTotalAmount(),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -236,7 +240,16 @@ class _AddItemDialogState extends State<AddItemDialog> {
                   focusedBorderColor: AppColors.bluebutton,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onChanged: (_) => provider.calculateTotalAmount(),
+                  onChanged: isAmountEditable
+                      ? (_) {
+                          if (provider.itemTotalController.text
+                              .trim()
+                              .isNotEmpty) {
+                            _reverseCalculateFromAmount(
+                                provider, provider.itemTotalController.text);
+                          }
+                        }
+                      : (_) => provider.calculateTotalAmount(),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -258,7 +271,16 @@ class _AddItemDialogState extends State<AddItemDialog> {
                       RegExp(r'^\d*\.?\d{0,2}'),
                     ),
                   ],
-                  onChanged: (_) => provider.calculateTotalAmount(),
+                  onChanged: isAmountEditable
+                      ? (_) {
+                          if (provider.itemTotalController.text
+                              .trim()
+                              .isNotEmpty) {
+                            _reverseCalculateFromAmount(
+                                provider, provider.itemTotalController.text);
+                          }
+                        }
+                      : (_) => provider.calculateTotalAmount(),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -295,7 +317,16 @@ class _AddItemDialogState extends State<AddItemDialog> {
                       RegExp(r'^\d*\.?\d{0,2}'),
                     ),
                   ],
-                  onChanged: (_) => provider.calculateTotalAmount(),
+                  onChanged: isAmountEditable
+                      ? (_) {
+                          if (provider.itemTotalController.text
+                              .trim()
+                              .isNotEmpty) {
+                            _reverseCalculateFromAmount(
+                                provider, provider.itemTotalController.text);
+                          }
+                        }
+                      : (_) => provider.calculateTotalAmount(),
                 ),
                 const SizedBox(height: 16),
               ],

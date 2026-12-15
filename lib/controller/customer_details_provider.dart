@@ -2709,6 +2709,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
   
   // Common function to calculate total amount
   void calculateTotalAmount() {
+    if (SettingsProvider().quotationItemAdhyaglobal == 1) return;
     final unitPrice = double.tryParse(itemPriceController.text) ?? 0.0;
     final quantity = int.tryParse(itemQuantityController.text) ?? 1;
     final gstPercent = double.tryParse(itemGstPercentController.text) ?? 0.0;
