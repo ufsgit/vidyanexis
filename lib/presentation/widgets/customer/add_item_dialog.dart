@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
+import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_button_widget.dart';
@@ -44,6 +45,8 @@ class _AddItemDialogState extends State<AddItemDialog> {
   Widget build(BuildContext context) {
     final provider = Provider.of<CustomerDetailsProvider>(context);
     final expenseProvider = Provider.of<ExpenseProvider>(context);
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final bool isAmountEditable = settingsProvider.quotationItemAdhyaglobal == 1;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
@@ -297,7 +300,7 @@ class _AddItemDialogState extends State<AddItemDialog> {
                 const SizedBox(height: 16),
               ],
 
-              // Amount (read-only)
+              // Amount (editable when permission 88 == 1, otherwise read-only)
               if (provider.isQuotationFieldVisible(9)) ...[
                 CustomTextField(
                   controller: provider.itemTotalController,
@@ -307,7 +310,20 @@ class _AddItemDialogState extends State<AddItemDialog> {
                   borderRadius: 12,
                   borderColor: const Color(0xFFD0D5DD),
                   focusedBorderColor: AppColors.bluebutton,
-                  readOnly: true,
+                  readOnly: !isAmountEditable,
+                  keyboardType: isAmountEditable
+                      ? const TextInputType.numberWithOptions(decimal: true)
+                      : TextInputType.text,
+                  inputFormatters: isAmountEditable
+                      ? [
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r'^\d*\.?\d{0,2}'),
+                          ),
+                        ]
+                      : null,
+                  onChanged: isAmountEditable
+                      ? (value) => _reverseCalculateFromAmount(provider, value)
+                      : null,
                 ),
                 const SizedBox(height: 24),
               ],
@@ -349,6 +365,42 @@ class _AddItemDialogState extends State<AddItemDialog> {
         ),
       ),
     );
+  }
+
+  void _reverseCalculateFromAmount(
+      CustomerDetailsProvider provider, String rawAmount) {
+    final trimmed = rawAmount.trim();
+    if (trimmed.isEmpty) {
+      provider.itemPriceController.clear();
+      provider.itemGstController.clear();
+      return;
+    }
+
+    final double totalAmount = double.tryParse(trimmed) ?? 0.0;
+    double quantity =
+        double.tryParse(provider.itemQuantityController.text.trim()) ?? 0.0;
+    if (quantity <= 0) {
+      quantity = 1.0;
+      if (provider.itemQuantityController.text.trim().isEmpty) {
+        provider.itemQuantityController.text = '1';
+      }
+    }
+
+    final double gstPercent =
+        double.tryParse(provider.itemGstPercentController.text.trim()) ?? 0.0;
+    final double otherTax =
+        double.tryParse(provider.itemAdCessController.text.trim()) ?? 0.0;
+
+    final double inclusiveAfterOtherTax =
+        (totalAmount - otherTax) < 0 ? 0.0 : (totalAmount - otherTax);
+    final double divisor = 1.0 + (gstPercent / 100.0);
+    final double baseTotal =
+        divisor > 0 ? (inclusiveAfterOtherTax / divisor) : inclusiveAfterOtherTax;
+    final double gstAmount = inclusiveAfterOtherTax - baseTotal;
+    final double unitPrice = baseTotal / quantity;
+
+    provider.itemPriceController.text = unitPrice.toStringAsFixed(2);
+    provider.itemGstController.text = gstAmount.toStringAsFixed(2);
   }
 
   void _showDeleteConfirmation(
