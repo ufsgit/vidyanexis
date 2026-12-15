@@ -31,6 +31,7 @@ class RenvoltLeadDataPage extends StatefulWidget {
   final String fromDate;
   final String toDate;
   final int user;
+  final int statusId;
 
   const RenvoltLeadDataPage({
     super.key,
@@ -38,6 +39,7 @@ class RenvoltLeadDataPage extends StatefulWidget {
     required this.fromDate,
     required this.toDate,
     required this.user,
+    this.statusId = 0,
   });
 
   @override
@@ -697,7 +699,7 @@ class _RenvoltLeadDataPageState extends State<RenvoltLeadDataPage> {
         "Fromdate": _fromDate,
         "Todate": _toDate,
         "To_User_Id": _selectedUserId.toString(),
-        "Status_Id": "0",
+        "Status_Id": widget.statusId.toString(),
         "Page_Index1": startLimit.toString(),
         "Page_Index2": endLimit.toString(),
         "Enquiry_For_Id": "0",

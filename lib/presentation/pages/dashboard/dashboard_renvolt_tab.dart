@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
+import 'package:vidyanexis/controller/drop_down_provider.dart';
+import 'package:vidyanexis/controller/models/follow_up_status_model.dart';
+import 'package:vidyanexis/controller/models/search_lead_status_model.dart';
+import 'package:vidyanexis/http/http_requests.dart';
+import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/presentation/pages/dashboard/renvolt_lead_data_page.dart';
 
 class DashboardRenvoltTab extends StatefulWidget {
@@ -201,6 +207,15 @@ class _DashboardRenvoltTabState extends State<DashboardRenvoltTab> {
     required RenvoltDashboardSection section,
     required String keyword,
   }) async {
+    int statusId = 0;
+    final normalized = keyword.trim().toLowerCase();
+    if (section.isSalesSection &&
+        normalized != 'total' &&
+        normalized != 'total_leads') {
+      statusId = (await _resolveStatusId(context, keyword)) ?? 0;
+    }
+
+    if (!context.mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -209,6 +224,7 @@ class _DashboardRenvoltTabState extends State<DashboardRenvoltTab> {
           fromDate: dashBoardProvider.formattedFromDate,
           toDate: dashBoardProvider.formattedToDate,
           user: dashBoardProvider.selectedUser,
+          statusId: statusId,
         ),
       ),
     );
@@ -219,6 +235,114 @@ class _DashboardRenvoltTabState extends State<DashboardRenvoltTab> {
         forceRefresh: true,
       );
     }
+  }
+
+  Future<int?> _resolveStatusId(BuildContext context, String keyword) async {
+    final dropDownProvider =
+        Provider.of<DropDownProvider>(context, listen: false);
+
+    String norm(String s) =>
+        s.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+    final normKey = norm(keyword);
+    if (normKey.isEmpty) return null;
+
+    int? searchInList(Iterable<dynamic> list) {
+      for (var item in list) {
+        String name = '';
+        int id = 0;
+        if (item is SearchLeadStatusModel) {
+          name = item.statusName ?? '';
+          id = item.statusId ?? 0;
+        } else if (item is FollowUpStatusModel) {
+          name = item.statusName ?? '';
+          id = item.statusId ?? 0;
+        } else if (item is Map) {
+          name = (item['Status_Name'] ??
+                  item['status_name'] ??
+                  item['StatusName'] ??
+                  item['name'] ??
+                  '')
+              .toString();
+          id = int.tryParse((item['Status_Id'] ??
+                      item['status_id'] ??
+                      item['StatusId'] ??
+                      item['id'] ??
+                      0)
+                  .toString()) ??
+              0;
+        }
+        if (id > 0 && norm(name) == normKey) {
+          return id;
+        }
+      }
+      for (var item in list) {
+        String name = '';
+        int id = 0;
+        if (item is SearchLeadStatusModel) {
+          name = item.statusName ?? '';
+          id = item.statusId ?? 0;
+        } else if (item is FollowUpStatusModel) {
+          name = item.statusName ?? '';
+          id = item.statusId ?? 0;
+        } else if (item is Map) {
+          name = (item['Status_Name'] ??
+                  item['status_name'] ??
+                  item['StatusName'] ??
+                  item['name'] ??
+                  '')
+              .toString();
+          id = int.tryParse((item['Status_Id'] ??
+                      item['status_id'] ??
+                      item['StatusId'] ??
+                      item['id'] ??
+                      0)
+                  .toString()) ??
+              0;
+        }
+        if (id > 0 &&
+            (norm(name).contains(normKey) || normKey.contains(norm(name)))) {
+          return id;
+        }
+      }
+      return null;
+    }
+
+    final fromLead = searchInList(dropDownProvider.leadStatuses);
+    if (fromLead != null && fromLead > 0) return fromLead;
+
+    final fromFollowUp = searchInList(dropDownProvider.followUpData);
+    if (fromFollowUp != null && fromFollowUp > 0) return fromFollowUp;
+
+    try {
+      final response = await HttpRequest.httpGetRequest(
+        endPoint: '${HttpUrls.searchStatus}?status_Name=',
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data;
+        List<dynamic> rawList = [];
+        if (data is List) {
+          rawList = data;
+        } else if (data is Map && data['data'] is List) {
+          rawList = data['data'];
+        }
+        if (rawList.isNotEmpty) {
+          final newModels = rawList
+              .whereType<Map<String, dynamic>>()
+              .map((m) => SearchLeadStatusModel.fromJson(m))
+              .toList();
+          if (newModels.isNotEmpty && dropDownProvider.leadStatuses.isEmpty) {
+            dropDownProvider.setLeadStatuses(newModels);
+          }
+          final matchId = searchInList(rawList);
+          if (matchId != null && matchId > 0) return matchId;
+        }
+      }
+    } catch (e) {
+      debugPrint('Error searching status id: $e');
+    }
+
+    return null;
   }
 
   _RenvoltCardTheme _getCardThemeForKeyword(String keyword) {
