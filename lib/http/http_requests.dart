@@ -71,7 +71,8 @@ class HttpRequest {
       {Map<String, dynamic>? bodyData,
       String endPoint = '',
       bool returnBytes = false,
-      int? menuId}) async {
+      int? menuId,
+      ProgressCallback? onReceiveProgress}) async {
     if (kDebugMode) {
       print('get request ====> $endPoint $bodyData ');
     }
@@ -92,6 +93,7 @@ class HttpRequest {
           "menuId": menuId ?? sideBarProvider.menuId
         }, responseType: returnBytes ? ResponseType.bytes : ResponseType.json),
         queryParameters: bodyData,
+        onReceiveProgress: onReceiveProgress,
       );
 
       if (kDebugMode) {

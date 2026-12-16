@@ -14,6 +14,8 @@ class PdfActionHelper {
     required BuildContext context,
     required String title,
     Future<Uint8List> Function()? onGenerate,
+    Future<Uint8List> Function(void Function(int received, int total) onProgress)?
+        onGenerateWithProgress,
     String? pdfUrl,
     String? fileName,
     PdfPageFormat format = PdfPageFormat.a4,
@@ -44,7 +46,24 @@ class PdfActionHelper {
                 title: const Text('View / Print'),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  if (onGenerate != null) {
+                  if (onGenerateWithProgress != null) {
+                    try {
+                      final bytes = await _runWithProgressDialog(
+                        context: context,
+                        title: title,
+                        task: onGenerateWithProgress,
+                      );
+                      if (bytes.isNotEmpty) {
+                        await Printing.layoutPdf(
+                          onLayout: (format) async => bytes,
+                          name: fileName ?? 'document.pdf',
+                          format: format,
+                        );
+                      }
+                    } catch (e) {
+                      debugPrint('Error printing PDF: $e');
+                    }
+                  } else if (onGenerate != null) {
                     await Loader.showLoader(context);
                     try {
                       final bytes = await onGenerate();
@@ -66,6 +85,25 @@ class PdfActionHelper {
                 title: const Text('Share PDF Document'),
                 onTap: () async {
                   Navigator.pop(ctx);
+                  if (onGenerateWithProgress != null) {
+                    try {
+                      final bytes = await _runWithProgressDialog(
+                        context: context,
+                        title: title,
+                        task: onGenerateWithProgress,
+                      );
+                      if (bytes.isNotEmpty) {
+                        await Printing.sharePdf(
+                          bytes: bytes,
+                          filename:
+                              fileName ?? '${title.replaceAll(' ', '_')}.pdf',
+                        );
+                      }
+                    } catch (e) {
+                      debugPrint('Error sharing PDF: $e');
+                    }
+                    return;
+                  }
                   await Loader.showLoader(context);
                   try {
                     Uint8List? bytes;
@@ -107,6 +145,7 @@ class PdfActionHelper {
                     context: context,
                     title: title,
                     onGenerate: onGenerate,
+                    onGenerateWithProgress: onGenerateWithProgress,
                     pdfUrl: pdfUrl,
                     fileName: fileName,
                   );
@@ -125,6 +164,8 @@ class PdfActionHelper {
     required BuildContext context,
     required String title,
     Future<Uint8List> Function()? onGenerate,
+    Future<Uint8List> Function(void Function(int received, int total) onProgress)?
+        onGenerateWithProgress,
     String? pdfUrl,
     String? fileName,
   }) {
@@ -155,6 +196,25 @@ class PdfActionHelper {
                 subtitle: const Text('Direct PDF File'),
                 onTap: () async {
                   Navigator.pop(ctx);
+                  if (onGenerateWithProgress != null) {
+                    try {
+                      final bytes = await _runWithProgressDialog(
+                        context: context,
+                        title: title,
+                        task: onGenerateWithProgress,
+                      );
+                      if (bytes.isNotEmpty) {
+                        await Printing.sharePdf(
+                          bytes: bytes,
+                          filename:
+                              fileName ?? '${title.replaceAll(' ', '_')}.pdf',
+                        );
+                      }
+                    } catch (e) {
+                      debugPrint('Error sharing PDF: $e');
+                    }
+                    return;
+                  }
                   await Loader.showLoader(context);
                   try {
                     Uint8List? bytes;
@@ -197,6 +257,7 @@ class PdfActionHelper {
                     context: context,
                     title: title,
                     onGenerate: onGenerate,
+                    onGenerateWithProgress: onGenerateWithProgress,
                     pdfUrl: pdfUrl,
                     fileName: fileName,
                   );
@@ -210,13 +271,159 @@ class PdfActionHelper {
     );
   }
 
+  static Future<Uint8List> _runWithProgressDialog({
+    required BuildContext context,
+    required String title,
+    required Future<Uint8List> Function(
+            void Function(int received, int total) onProgress)
+        task,
+  }) async {
+    final progressNotifier = ValueNotifier<double?>(null);
+    bool dialogOpen = true;
+    BuildContext? dialogContext;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      useRootNavigator: true,
+      builder: (ctx) {
+        dialogContext = ctx;
+        return PopScope(
+          canPop: false,
+          child: Dialog(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: ValueListenableBuilder<double?>(
+                  valueListenable: progressNotifier,
+                  builder: (context, value, _) {
+                    final percentText = value != null
+                        ? '${(value * 100).clamp(0, 100).toInt()}%'
+                        : 'Downloading...';
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEBF2FF),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.download_rounded,
+                                size: 20,
+                                color: Color(0xFF0052FF),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              percentText,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF0052FF),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: value,
+                            minHeight: 6,
+                            backgroundColor: const Color(0xFFE2E8F0),
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              Color(0xFF0052FF),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ).whenComplete(() => dialogOpen = false);
+
+    try {
+      return await task((received, total) {
+        if (total > 0) {
+          progressNotifier.value = (received / total).clamp(0.0, 1.0);
+        }
+      });
+    } finally {
+      if (dialogOpen && dialogContext != null && dialogContext!.mounted) {
+        Navigator.of(dialogContext!).pop();
+      }
+      progressNotifier.dispose();
+    }
+  }
+
   static Future<void> _downloadPdf({
     required BuildContext context,
     required String title,
     Future<Uint8List> Function()? onGenerate,
+    Future<Uint8List> Function(void Function(int received, int total) onProgress)?
+        onGenerateWithProgress,
     String? pdfUrl,
     String? fileName,
   }) async {
+    if (onGenerateWithProgress != null) {
+      try {
+        final bytes = await _runWithProgressDialog(
+          context: context,
+          title: title,
+          task: onGenerateWithProgress,
+        );
+        if (bytes.isNotEmpty) {
+          final resolvedName = fileName ?? '${title.replaceAll(' ', '_')}.pdf';
+          if (kIsWeb || Platform.isAndroid) {
+            try {
+              await FileDownloader.saveFile(bytes, resolvedName);
+              if (!kIsWeb && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Downloaded to Downloads folder'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              }
+            } catch (_) {
+              await Printing.sharePdf(bytes: bytes, filename: resolvedName);
+            }
+          } else {
+            await Printing.sharePdf(bytes: bytes, filename: resolvedName);
+          }
+        }
+      } catch (e) {
+        debugPrint('Error downloading PDF: $e');
+      }
+      return;
+    }
+
     await Loader.showLoader(context);
     try {
       Uint8List? bytes;

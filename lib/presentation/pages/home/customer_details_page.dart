@@ -2593,14 +2593,13 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                     if (settingsprovider
                                                                             .menuIsViewMap[201] ==
                                                                         1) ...[
-                                                                    DetailRow(
-                                                                      label:
-                                                                          "Reference Name",
-                                                                      value: customerDetailsProvider
-                                                                          .leadDetails![
-                                                                              0]
-                                                                          .referenceName,
-                                                                    ),
+                                                                      DetailRow(
+                                                                        label:
+                                                                            "Reference Name",
+                                                                        value: customerDetailsProvider
+                                                                            .leadDetails![0]
+                                                                            .referenceName,
+                                                                      ),
                                                                     ],
                                                                     if (settingsprovider
                                                                             .menuIsViewMap[247] ==
@@ -3009,10 +3008,14 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                               children: [
                                                                 // Document Tabs & Actions
                                                                 _buildRightDocumentActionsSection(
-                                                                  context: context,
-                                                                  settingsprovider: settingsprovider,
-                                                                  sideprovider: sideprovider,
-                                                                  customerDetailsProvider: customerDetailsProvider,
+                                                                  context:
+                                                                      context,
+                                                                  settingsprovider:
+                                                                      settingsprovider,
+                                                                  sideprovider:
+                                                                      sideprovider,
+                                                                  customerDetailsProvider:
+                                                                      customerDetailsProvider,
                                                                 ),
                                                                 const SizedBox(
                                                                     height: 20),
@@ -3257,17 +3260,17 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                               const SizedBox(
                                                                   height: 2),
                                                               if (settingsprovider
-                                                                      .menuIsViewMap[
-                                                                  201] ==
-                                                              1) ...[
-                                                              DetailRow(
-                                                                label:
-                                                                    "Reference Name",
-                                                                value: customerDetailsProvider
-                                                                    .leadDetails![
-                                                                        0]
-                                                                    .referenceName,
-                                                              ),
+                                                                          .menuIsViewMap[
+                                                                      201] ==
+                                                                  1) ...[
+                                                                DetailRow(
+                                                                  label:
+                                                                      "Reference Name",
+                                                                  value: customerDetailsProvider
+                                                                      .leadDetails![
+                                                                          0]
+                                                                      .referenceName,
+                                                                ),
                                                               ],
                                                               if (settingsprovider
                                                                           .menuIsViewMap[
@@ -4288,8 +4291,12 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                     );
                                                                   },
                                                                 ),
-                                                              if ((settingsprovider.menuIsViewMap[259] == 1 ||
-                                                                      settingsprovider.menuIsViewMapPrint[259] == 1) &&
+                                                              if ((settingsprovider.menuIsViewMap[
+                                                                              259] ==
+                                                                          1 ||
+                                                                      settingsprovider.menuIsViewMapPrint[
+                                                                              259] ==
+                                                                          1) &&
                                                                   sideprovider
                                                                           .name !=
                                                                       'Lead /')
@@ -4374,8 +4381,10 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                     );
                                                                   },
                                                                 ),
-                                                              if ((settingsprovider.menuIsViewMap[260] == 1 ||
-                                                                
+                                                              if ((settingsprovider
+                                                                              .menuIsViewMap[
+                                                                          260] ==
+                                                                      1 ||
                                                                   sideprovider
                                                                           .name !=
                                                                       'Lead /'))
@@ -5011,7 +5020,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                     .menuIsViewMap[16] ==
                                                 1)
                                               customerDetailsProvider
-                                                          .isQuotationListLoading
+                                                      .isQuotationListLoading
                                                   ? const Center(
                                                       child:
                                                           CircularProgressIndicator())
@@ -7266,8 +7275,11 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
     required String urlEndpoint,
     String? dialogTitle,
     bool showLoader = true,
+    bool showProgressBar = false,
   }) {
-    final fullUrl = '$urlEndpoint${widget.customerId}';
+    final fullUrl = urlEndpoint.endsWith('/')
+        ? '$urlEndpoint${widget.customerId}'
+        : '$urlEndpoint/${widget.customerId}';
     return CustomElevatedButton(
       radius: 4,
       backgroundColor: AppColors.whiteColor,
@@ -7279,13 +7291,25 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           context: context,
           title: dialogTitle ?? buttonText,
           pdfUrl: fullUrl,
-          onGenerate: () async {
-            if (showLoader) await Loader.showLoader(context);
-            final bytes =
-                await customerDetailsProvider.getAnnexurePdfBytes(fullUrl);
-            if (showLoader) Loader.stopLoader(context);
-            return bytes ?? Uint8List(0);
-          },
+          onGenerateWithProgress: showProgressBar
+              ? (onProgress) async {
+                  final bytes =
+                      await customerDetailsProvider.getAnnexurePdfBytes(
+                    fullUrl,
+                    onReceiveProgress: onProgress,
+                  );
+                  return bytes ?? Uint8List(0);
+                }
+              : null,
+          onGenerate: showProgressBar
+              ? null
+              : () async {
+                  if (showLoader) await Loader.showLoader(context);
+                  final bytes =
+                      await customerDetailsProvider.getAnnexurePdfBytes(fullUrl);
+                  if (showLoader) Loader.stopLoader(context);
+                  return bytes ?? Uint8List(0);
+                },
         );
       },
     );
@@ -7355,6 +7379,29 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
             );
           },
         ),
+      for (final doc in [
+        (262, 'Completion report new', HttpUrls.Completion_report_new),
+        (
+          263,
+          'Net meter Request Letter1',
+          HttpUrls.Net_meter_Request_Letter1,
+        ),
+        (266, 'Cover Letter', HttpUrls.Cover_Letter),
+        (
+          264,
+          'Work completion report new',
+          HttpUrls.Work_completion_report_new,
+        ),
+        (265, 'Net meter request1', HttpUrls.Net_meter_request1),
+      ])
+        if (settingsprovider.menuIsViewMap[doc.$1] == 1 && isNotLead)
+          _buildPdfUrlActionButton(
+            context: context,
+            customerDetailsProvider: customerDetailsProvider,
+            buttonText: doc.$2,
+            urlEndpoint: doc.$3,
+            showProgressBar: true,
+          ),
     ];
 
     final List<Widget> bankDocuments = [
@@ -7581,7 +7628,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           buttonText: 'Schedule',
           urlEndpoint: HttpUrls.getPdfSchedule,
         ),
- if (settingsprovider.menuIsViewMap[258] == 1 && isNotLead)
+      if (settingsprovider.menuIsViewMap[258] == 1 && isNotLead)
         _buildPdfUrlActionButton(
           context: context,
           customerDetailsProvider: customerDetailsProvider,

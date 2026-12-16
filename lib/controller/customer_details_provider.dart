@@ -6255,10 +6255,16 @@ class CustomerDetailsProvider extends ChangeNotifier {
     }
   }
 
-  Future<Uint8List?> getAnnexurePdfBytes(String endpoint) async {
+  Future<Uint8List?> getAnnexurePdfBytes(
+    String endpoint, {
+    void Function(int received, int total)? onReceiveProgress,
+  }) async {
     try {
       final response = await HttpRequest.httpGetRequest(
-          endPoint: endpoint, returnBytes: true);
+        endPoint: endpoint,
+        returnBytes: true,
+        onReceiveProgress: onReceiveProgress,
+      );
 
       if (response.statusCode == 200 && response.data is List<int>) {
         return Uint8List.fromList(response.data);

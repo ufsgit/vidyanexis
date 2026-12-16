@@ -3867,6 +3867,11 @@ class SettingsProvider extends ChangeNotifier {
             233: 'Task Count Summary',
             245: 'Agency Payment',
             256: 'admax agreement',
+            262: 'Completion_report_new',
+            263: 'Net meter Request Letter1',
+            264: 'Work completion report new',
+            265: 'Net meter request1',
+            266: 'Cover Letter',
           };
 
           for (var entry in customPermissions.entries) {

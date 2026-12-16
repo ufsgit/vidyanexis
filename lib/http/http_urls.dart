@@ -38,7 +38,8 @@ class HttpUrls {
   // static String baseUrl = 'https://coopaenergyapi.ufstech.net.in/';
   // static String baseUrl = 'https://bodhieapi.ufstech.net.in/';
   static String baseUrl = 'https://28tzz0hf-3512.inc1.devtunnels.ms/';
-  //anusree - static String baseUrl = 'https://28tzz0hf-3512.inc1.devtunnels.ms/';
+  //anusree -
+  //static String baseUrl = 'https://28tzz0hf-3512.inc1.devtunnels.ms/';
 //dev
 
   // Local Backend Server
@@ -186,7 +187,8 @@ class HttpUrls {
   static String getLeadDashboard = "lead/Get_Lead_Dashboard";
   static String getLeadDashboardRenvolt = "lead/Get_Lead_Dashboard_Renvolt";
   static String searchLeadDashboard = "lead/Search_lead_Dashboard";
-  static String searchLeadDashboardRenvolt = "lead/Search_lead_dashboard_renvolt";
+  static String searchLeadDashboardRenvolt =
+      "lead/Search_lead_dashboard_renvolt";
   static String workSummary = "lead/Customer_Work_Summary";
   static String getLeadStageReport = "lead/Get_Lead_Stage_Report";
   static String getLeadCountDayWise = "lead/Get_Lead_Count_Day_Wise";
@@ -569,9 +571,20 @@ class HttpUrls {
   static String saveagencypayment = "lead/Save_Agency_Payment";
   static String listagencypayment = "lead/Get_Agency_Payment";
   static String deleteagencypayment = "lead/Delete_Agency_Payment";
-  static String searchCustomersForReference = "lead/Search_Customers_for_reference";
-  static String getPdfonepagequotationadmax = "lead/get_pdf_onepagequotationadmax/";
+  static String searchCustomersForReference =
+      "lead/Search_Customers_for_reference";
+  static String getPdfonepagequotationadmax =
+      "lead/get_pdf_onepagequotationadmax/";
   static String getPdfrefundrequestadmax = "lead/get_pdf_refundrequestadmax/";
-  static String getPdfadmaxvendorfeasibilityreport = "lead/get_pdf_admax_vendor_feasibility_report/";
+  static String getPdfadmaxvendorfeasibilityreport =
+      "lead/get_pdf_admax_vendor_feasibility_report/";
   static String getadmaxPdf = "lead/get_pdf_admax_vendor_agreement/";
+
+  static String Completion_report_new = "lead/get_pdf_completion_report_new";
+  static String Net_meter_Request_Letter1 =
+      "lead/get_pdf_net_meter_request_new";
+  static String Cover_Letter = "lead/get_pdf_cover_letter";
+  static String Work_completion_report_new =
+      "lead/get_pdf_work_completion_report_al_raisi";
+  static String Net_meter_request1 = "lead/get_pdf_net_meter_application";
 }
