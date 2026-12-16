@@ -1091,7 +1091,41 @@ class SettingsProvider extends ChangeNotifier {
     _syncStateToPermissionsList(86, value);
     notifyListeners();
   }
+  int _quotationItemAdhyaglobal = 0;
 
+int get quotationItemAdhyaglobal {
+  if (_companyDetails.isNotEmpty &&
+      _companyDetails[0].permissions.isNotEmpty) {
+    for (var p in _companyDetails[0].permissions) {
+      if (p.companyPermissionId == 88 ||
+          p.companyPermissionId.toString() == '88') {
+        return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+      }
+    }
+
+    for (var p in _companyDetails[0].permissions) {
+      final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+          .trim()
+          .toLowerCase();
+
+      if (cap.contains('quotation item adhyaglobal') ||
+          cap.contains('quotation_item_adhyaglobal')) {
+        return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+      }
+    }
+  }
+
+  return (_quotationItemAdhyaglobal == 1 ||
+          _quotationItemAdhyaglobal.toString() == '1')
+      ? 1
+      : 0;
+}
+
+void setQuotationItemAdhyaglobal(int value) {
+  _quotationItemAdhyaglobal = value;
+  _syncStateToPermissionsList(88, value);
+  notifyListeners();
+}
   /// Dashboard Renvolt (Company Permission ID: 85)
   /// Value = 1 -> Show Renvolt grouped dashboard using Get_Lead_Dashboard_Renvolt.
   /// Value = 0 or absent -> Standard dashboard (no change).

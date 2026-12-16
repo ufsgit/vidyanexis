@@ -34,8 +34,9 @@ class _QuotationItemCardState extends State<QuotationItemCard> {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<CustomerDetailsProvider>(context);
+    final settingsProvider = Provider.of<SettingsProvider>(context);
     final showVastaSplit =
-        widget.isFirstItem && SettingsProvider().newBillOfMaterialsVasta == 1;
+        widget.isFirstItem && settingsProvider.quotationItemAdhyaglobal == 1;
 
     final cardContent = Container(
       margin: const EdgeInsets.only(bottom: 12),

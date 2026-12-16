@@ -76,7 +76,8 @@ class _ReceiptDetailsPagePhoneState extends State<ReceiptDetailsPagePhone> {
                         return AddReceiptPagePhone(
                             recieptId: widget.reciept.receiptId.toString(),
                             isEdit: true,
-                            customerId: widget.reciept.customerId.toString());
+                            customerId: widget.reciept.customerId.toString(),
+                            initialReportPath: widget.reciept.reportPath);
                       },
                     ));
                     // showModalBottomSheet(

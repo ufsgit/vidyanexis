@@ -342,7 +342,9 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                                                           .toString(),
                                                       isEdit: true,
                                                       customerId:
-                                                          widget.customerId);
+                                                          widget.customerId,
+                                                      initialReportPath:
+                                                          reciept.reportPath);
                                                 },
                                               );
                                             },

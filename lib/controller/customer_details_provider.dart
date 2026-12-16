@@ -926,7 +926,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
   final TextEditingController itemQuantityController = TextEditingController();
   final TextEditingController itemGstController = TextEditingController();
   final TextEditingController itemGstPercentController =
-      TextEditingController(text: '18');
+      TextEditingController(text: '9.8');
   final TextEditingController itemAdCessController = TextEditingController();
   final TextEditingController itemUnitController = TextEditingController();
   final TextEditingController gstTaxableAmountController =
@@ -2578,7 +2578,12 @@ class CustomerDetailsProvider extends ChangeNotifier {
       return false;
     }
 
-    calculateTotalAmount();
+    final settingsProvider =
+        Provider.of<SettingsProvider>(context, listen: false);
+    if (settingsProvider.quotationItemAdhyaglobal != 1 ||
+        itemTotalController.text.trim().isEmpty) {
+      calculateTotalAmount();
+    }
 
     // Create the new item
     final unitPrice = double.tryParse(itemPriceController.text.trim()) ?? 0.0;
@@ -2704,6 +2709,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
   
   // Common function to calculate total amount
   void calculateTotalAmount() {
+    if (SettingsProvider().quotationItemAdhyaglobal == 1) return;
     final unitPrice = double.tryParse(itemPriceController.text) ?? 0.0;
     final quantity = int.tryParse(itemQuantityController.text) ?? 1;
     final gstPercent = double.tryParse(itemGstPercentController.text) ?? 0.0;
@@ -2736,7 +2742,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     itemMrpController.clear();
     itemTotalController.clear();
     itemGstController.clear();
-    itemGstPercentController.text = '18';
+    itemGstPercentController.text = '9.8';
     itemAdCessController.clear();
     itemUnitController.clear();
     itemHsnController.clear();
@@ -2760,7 +2766,11 @@ class CustomerDetailsProvider extends ChangeNotifier {
       itemHsnController.text = itemToEdit.Hsn;
       itemGstController.text = itemToEdit.GST.toString();
 
-      calculateTotalAmount();
+      if (SettingsProvider().quotationItemAdhyaglobal == 1) {
+        itemTotalController.text = itemToEdit.Amount.toStringAsFixed(2);
+      } else {
+        calculateTotalAmount();
+      }
       _totalAmount = itemToEdit.Amount.toInt();
       setEditItemIndex(index);
       notifyListeners();

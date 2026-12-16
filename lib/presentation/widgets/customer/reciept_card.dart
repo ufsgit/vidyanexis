@@ -85,7 +85,8 @@ class ReceiptCard extends StatelessWidget {
                                 return RecieptCreationWidget(
                                     recieptId: reciept.receiptId.toString(),
                                     isEdit: true,
-                                    customerId: customerId);
+                                    customerId: customerId,
+                                    initialReportPath: reciept.reportPath);
                               },
                             );
                           },
@@ -158,7 +159,8 @@ class ReceiptCard extends StatelessWidget {
                                 return RecieptCreationWidget(
                                     recieptId: reciept.receiptId.toString(),
                                     isEdit: true,
-                                    customerId: customerId);
+                                    customerId: customerId,
+                                    initialReportPath: reciept.reportPath);
                               },
                             );
                           },

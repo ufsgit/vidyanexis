@@ -1092,8 +1092,8 @@ class _LeadsPageState extends State<LeadPage> {
                         ),
                       ),
                     ),
-                    if (userType == '1') ...[
-                      _buildAssignedStaffFilter(leadProvider, provider),
+                    if (userType == '1' || settingsProvider.menuIsViewMap[261] == 1) ...[
+                      _buildAssignedStaffFilter(leadProvider, provider,settingsProvider),
                     ],
                     _buildEnquiryForFilter(leadProvider, provider),
                     _buildEnquirySourceFilter(leadProvider, provider),
@@ -3177,8 +3177,8 @@ class _LeadsPageState extends State<LeadPage> {
   }
 
   Widget _buildAssignedStaffFilter(
-      LeadsProvider leadsProvider, DropDownProvider dropDownProvider) {
-    bool isAdmin = userType == '1';
+      LeadsProvider leadsProvider, DropDownProvider dropDownProvider, SettingsProvider settingsProvider) {
+    bool isAdmin = (userType == '1' || settingsProvider.menuIsViewMap[261] == 1); // permission added for izzaa
     if (!isAdmin) {
       return const SizedBox();
     }
