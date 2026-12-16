@@ -530,7 +530,7 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
                               ),
                             ],
                           ),
-                          if (userId == 1) ...[
+                          if (userId == 1 || settingsProvider.menuIsViewMap[261] == 1) ...[
                             const SizedBox(height: 16),
                             CustomText(
                               'Assigned Staff',
