@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/report_upload_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
+import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/presentation/widgets/customer/custom_app_bar_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_textfield_widget_mobile.dart';
 
@@ -13,11 +15,13 @@ class AddReceiptPagePhone extends StatefulWidget {
   bool isEdit;
   String customerId;
   String recieptId;
+  String? initialReportPath;
   AddReceiptPagePhone(
       {super.key,
       required this.recieptId,
       required this.isEdit,
-      required this.customerId});
+      required this.customerId,
+      this.initialReportPath});
 
   @override
   State<AddReceiptPagePhone> createState() => _AddReceiptPagePhoneState();
@@ -28,16 +32,70 @@ class _AddReceiptPagePhoneState extends State<AddReceiptPagePhone> {
   late FocusNode statusNode;
   late FocusNode complaintNode;
   bool _isSaving = false;
+  String? _existingReportPath;
 
   @override
   void initState() {
     _leadNameFocusNode = FocusNode();
     statusNode = FocusNode();
     complaintNode = FocusNode();
+    String? path = widget.initialReportPath?.trim();
+    if (widget.isEdit && (path == null || path.isEmpty)) {
+      final customerDetailsProvider =
+          Provider.of<CustomerDetailsProvider>(context, listen: false);
+      for (final r in customerDetailsProvider.receiptList) {
+        if (r.receiptId.toString() == widget.recieptId &&
+            r.reportPath.trim().isNotEmpty) {
+          path = r.reportPath.trim();
+          break;
+        }
+      }
+    }
+    _existingReportPath = (path != null && path.isNotEmpty) ? path : null;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Provider.of<ReportUploadProvider>(context, listen: false).clearFile();
       _leadNameFocusNode.requestFocus();
     });
     super.initState();
+  }
+
+  String _extractFileName(String path) {
+    final cleaned = path.split('?').first;
+    final parts = cleaned.split('/');
+    return parts.isNotEmpty && parts.last.isNotEmpty ? parts.last : cleaned;
+  }
+
+  String _extractFileExtension(String path) {
+    final fileName = _extractFileName(path);
+    final dotIndex = fileName.lastIndexOf('.');
+    if (dotIndex != -1 && dotIndex < fileName.length - 1) {
+      return fileName.substring(dotIndex + 1).toLowerCase();
+    }
+    return '';
+  }
+
+  Future<void> _openExistingDocument(String reportPath) async {
+    final String path = reportPath.trim();
+    final String fullUrl =
+        path.startsWith('http') ? path : HttpUrls.imgBaseUrl + path;
+    final Uri uri = Uri.parse(fullUrl);
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open document')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error opening document: $e')),
+        );
+      }
+    }
   }
 
   void _showAlertDialog(String message) {
@@ -97,7 +155,9 @@ class _AddReceiptPagePhoneState extends State<AddReceiptPagePhone> {
     // Permission 227: document is mandatory when menuIsViewMap[227] == 1
     final bool isDocumentMandatory =
         (settingsProvider.menuIsViewMap[227] ?? 0) == 1;
-    if (isDocumentMandatory && reportUploadProvider.selectedFileBytes == null) {
+    final bool hasDocument = reportUploadProvider.selectedFileBytes != null ||
+        (_existingReportPath != null && _existingReportPath!.isNotEmpty);
+    if (isDocumentMandatory && !hasDocument) {
       _showAlertDialog('Please attach a document before saving.');
       return;
     }
@@ -108,6 +168,9 @@ class _AddReceiptPagePhoneState extends State<AddReceiptPagePhone> {
       if (reportUploadProvider.selectedFileBytes != null) {
         uploadedFilePath = await reportUploadProvider.uploadFileOnly(
             widget.customerId, context);
+      } else if (_existingReportPath != null &&
+          _existingReportPath!.isNotEmpty) {
+        uploadedFilePath = _existingReportPath;
       }
       if (!mounted) return;
       await customerDetailsProvider.saveReciept(
@@ -187,54 +250,7 @@ class _AddReceiptPagePhoneState extends State<AddReceiptPagePhone> {
               ),
             ),
             const SizedBox(height: 8.0),
-            if (reportUploadProvider.selectedFileName == null)
-              InkWell(
-                onTap: (reportUploadProvider.isUploading || isSavingNow)
-                    ? null
-                    : () => reportUploadProvider.pickDocument(context),
-                borderRadius: BorderRadius.circular(6),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 20, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: AppColors.appViolet.withOpacity(0.04),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: AppColors.appViolet.withOpacity(0.3),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.cloud_upload_outlined,
-                        size: 36,
-                        color: AppColors.appViolet,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Select Document',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.appViolet,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Supported: PDF, JPG, PNG, DOC, XLS',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: AppColors.textGrey3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else
+            if (reportUploadProvider.selectedFileName != null)
               Container(
                 width: double.infinity,
                 padding:
@@ -306,6 +322,135 @@ class _AddReceiptPagePhoneState extends State<AddReceiptPagePhone> {
                                 },
                     ),
                   ],
+                ),
+              )
+            else if (_existingReportPath != null &&
+                _existingReportPath!.isNotEmpty)
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.appViolet.withOpacity(0.06),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: AppColors.appViolet.withOpacity(0.4),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.appViolet.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Icon(
+                        _extractFileExtension(_existingReportPath!) == 'pdf'
+                            ? Icons.picture_as_pdf
+                            : (['jpg', 'jpeg', 'png'].contains(
+                                    _extractFileExtension(
+                                        _existingReportPath!))
+                                ? Icons.image
+                                : Icons.description),
+                        color: AppColors.appViolet,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _extractFileName(_existingReportPath!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textBlack,
+                            ),
+                          ),
+                          Text(
+                            'Existing attached document',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: AppColors.textGrey2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'View Document',
+                      icon: const Icon(Icons.visibility_outlined,
+                          color: Colors.teal, size: 20),
+                      onPressed: isSavingNow
+                          ? null
+                          : () => _openExistingDocument(_existingReportPath!),
+                    ),
+                    IconButton(
+                      tooltip: 'Remove',
+                      icon: const Icon(Icons.close,
+                          color: Colors.red, size: 20),
+                      onPressed:
+                          (reportUploadProvider.isUploading || isSavingNow)
+                              ? null
+                              : () {
+                                  setState(() {
+                                    _existingReportPath = null;
+                                  });
+                                },
+                    ),
+                  ],
+                ),
+              )
+            else
+              InkWell(
+                onTap: (reportUploadProvider.isUploading || isSavingNow)
+                    ? null
+                    : () => reportUploadProvider.pickDocument(context),
+                borderRadius: BorderRadius.circular(6),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 20, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.appViolet.withOpacity(0.04),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.appViolet.withOpacity(0.3),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.cloud_upload_outlined,
+                        size: 36,
+                        color: AppColors.appViolet,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Select Document',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.appViolet,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Supported: PDF, JPG, PNG, DOC, XLS',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: AppColors.textGrey3,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             const SizedBox(height: 16),

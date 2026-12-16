@@ -510,7 +510,8 @@ class _RecieptPhoneState extends State<RecieptPhone> {
                                       recieptId: receipt.receiptId.toString(),
                                       isEdit: true,
                                       customerId:
-                                          receipt.customerId.toString());
+                                          receipt.customerId.toString(),
+                                      initialReportPath: receipt.reportPath);
                                 },
                               ));
                             },
