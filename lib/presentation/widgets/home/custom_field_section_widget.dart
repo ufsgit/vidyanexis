@@ -556,14 +556,19 @@ class CustomFieldWidgetBuilder {
       fieldWidget = _buildFieldWidget(field, controller);
     }
 
+    final bool useContainerBorder = isQuotationCustomField &&
+        (fieldType == CustomFieldType.checkbox ||
+            fieldType == CustomFieldType.fileUpload ||
+            fieldType == CustomFieldType.signature);
+
     final contentWidget = Container(
       width: double.infinity,
       margin: crossAxisCount == 3
           ? EdgeInsets.zero
           : const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      decoration: isQuotationCustomField
+      decoration: useContainerBorder
           ? BoxDecoration(
-         borderRadius: BorderRadius.circular(12),    
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: AppColors.primaryBlue,
                 width: 1.5,
@@ -1434,6 +1439,8 @@ class CustomFieldWidgetBuilder {
         lowerName.contains('alternate number');
 
     final double fieldHeight = crossAxisCount == 3 ? 54 : 50;
+    final Color? customBorderColor =
+        field.isQuotationCustom == 1 ? AppColors.primaryBlue : null;
     if (isRestrictedNumberField) {
       return CustomTextField(
         validator: validator,
@@ -1446,6 +1453,7 @@ class CustomFieldWidgetBuilder {
         hintText: labelText,
         height: fieldHeight,
         labelText: labelText,
+        borderColor: customBorderColor,
         onChanged: onChanged,
         enabled: enabled,
       );
@@ -1464,6 +1472,7 @@ class CustomFieldWidgetBuilder {
           hintText: labelText,
           height: fieldHeight,
           labelText: labelText,
+          borderColor: customBorderColor,
           onChanged: onChanged,
           enabled: enabled,
         );
@@ -1475,6 +1484,7 @@ class CustomFieldWidgetBuilder {
           hintText: labelText,
           controller: controller,
           labelText: labelText,
+          borderColor: customBorderColor,
           onChanged: onChanged,
           enabled: enabled,
           inputFormatters: [
@@ -1498,6 +1508,7 @@ class CustomFieldWidgetBuilder {
               hintText:
                   "Select ${field.customFieldName ?? 'date'} ${isRequired ? '*' : ""}",
               labelText: labelText,
+              borderColor: customBorderColor,
               suffixIcon: const Icon(Icons.calendar_today),
               readOnly: true,
               enabled: enabled,
@@ -1516,6 +1527,7 @@ class CustomFieldWidgetBuilder {
           height: fieldHeight,
           labelText: labelText,
           hintText: labelText,
+          borderColor: customBorderColor,
           onChanged: onChanged,
           enabled: enabled,
         );
@@ -1602,6 +1614,8 @@ class CustomFieldWidgetBuilder {
       return validator(value);
     }
 
+    final bool isQuotationCustomField = field.isQuotationCustom == 1;
+
     return CustomAutocompleteSearch<DropdownValue>(
       key: ValueKey('${field.customFieldId}_$controllerkey'),
       showOptionsOnTap: true,
@@ -1612,6 +1626,8 @@ class CustomFieldWidgetBuilder {
       defaultText: controller.text,
       controller: controller,
       labelText: labelText,
+      borderColor: isQuotationCustomField ? AppColors.primaryBlue : null,
+      borderWidth: isQuotationCustomField ? 1.5 : null,
       enabled: enabled,
       validator: customValidator,
       suffixIcon: const Icon(Icons.search),
