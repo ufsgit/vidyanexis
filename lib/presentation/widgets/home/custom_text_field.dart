@@ -28,6 +28,7 @@ class CustomTextField extends StatelessWidget {
   final Color? focusedBorderColor;
   final EdgeInsetsGeometry? contentPadding;
   final TextInputAction? textInputAction;
+  final double? borderWidth;
 
   const CustomTextField({
     super.key,
@@ -54,6 +55,7 @@ class CustomTextField extends StatelessWidget {
     this.focusedBorderColor,
     this.contentPadding,
     this.textInputAction,
+    this.borderWidth,
   });
 
   @override
@@ -134,7 +136,7 @@ class CustomTextField extends StatelessWidget {
                   color: showError
                       ? Colors.red
                       : (borderColor ?? AppColors.textGrey2), // Border color
-                  width: showError ? 1.5 : 1, // Border width
+                  width: showError ? 1.5 : (borderWidth ?? 1), // Border width
                 ),
               ),
               focusedBorder: OutlineInputBorder(
@@ -144,7 +146,7 @@ class CustomTextField extends StatelessWidget {
                   color: showError
                       ? Colors.red
                       : (focusedBorderColor ?? AppColors.bluebutton), // Border color on focus
-                  width: 1.5, // Highlight border width
+                  width: borderWidth ?? 1.5, // Highlight border width
                 ),
               ),
               enabledBorder: OutlineInputBorder(
@@ -157,7 +159,7 @@ class CustomTextField extends StatelessWidget {
                           (AppStyles.isWebScreen(context)
                               ? AppColors.textGrey2
                               : AppColors.grey)), // Border color
-                  width: showError ? 1.5 : 1, // Border width
+                  width: showError ? 1.5 : (borderWidth ?? 1), // Border width
                 ),
               ),
 

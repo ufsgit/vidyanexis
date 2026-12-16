@@ -1441,6 +1441,8 @@ class CustomFieldWidgetBuilder {
     final double fieldHeight = crossAxisCount == 3 ? 54 : 50;
     final Color? customBorderColor =
         field.isQuotationCustom == 1 ? AppColors.primaryBlue : null;
+    final double? customBorderWidth = field.isQuotationCustom == 1 ? 1.7 : null;
+
     if (isRestrictedNumberField) {
       return CustomTextField(
         validator: validator,
@@ -1454,6 +1456,7 @@ class CustomFieldWidgetBuilder {
         height: fieldHeight,
         labelText: labelText,
         borderColor: customBorderColor,
+        borderWidth: customBorderWidth,
         onChanged: onChanged,
         enabled: enabled,
       );
@@ -1473,6 +1476,7 @@ class CustomFieldWidgetBuilder {
           height: fieldHeight,
           labelText: labelText,
           borderColor: customBorderColor,
+          borderWidth: customBorderWidth, // ← added
           onChanged: onChanged,
           enabled: enabled,
         );
@@ -1485,6 +1489,7 @@ class CustomFieldWidgetBuilder {
           controller: controller,
           labelText: labelText,
           borderColor: customBorderColor,
+          borderWidth: customBorderWidth, // ← added
           onChanged: onChanged,
           enabled: enabled,
           inputFormatters: [
@@ -1509,6 +1514,7 @@ class CustomFieldWidgetBuilder {
                   "Select ${field.customFieldName ?? 'date'} ${isRequired ? '*' : ""}",
               labelText: labelText,
               borderColor: customBorderColor,
+              borderWidth: customBorderWidth, // ← added
               suffixIcon: const Icon(Icons.calendar_today),
               readOnly: true,
               enabled: enabled,
@@ -1517,7 +1523,6 @@ class CustomFieldWidgetBuilder {
         );
 
       case CustomFieldType.checkbox:
-        // This case should not be reached as it's handled in buildWidget
         return _buildCheckboxField(field);
 
       default:
@@ -1528,6 +1533,7 @@ class CustomFieldWidgetBuilder {
           labelText: labelText,
           hintText: labelText,
           borderColor: customBorderColor,
+          borderWidth: customBorderWidth, // ← added
           onChanged: onChanged,
           enabled: enabled,
         );
@@ -1627,7 +1633,7 @@ class CustomFieldWidgetBuilder {
       controller: controller,
       labelText: labelText,
       borderColor: isQuotationCustomField ? AppColors.primaryBlue : null,
-      borderWidth: isQuotationCustomField ? 1.5 : null,
+      borderWidth: isQuotationCustomField ? 1.7 : null,
       enabled: enabled,
       validator: customValidator,
       suffixIcon: const Icon(Icons.search),
