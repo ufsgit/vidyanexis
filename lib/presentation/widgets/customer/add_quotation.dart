@@ -2369,6 +2369,48 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
     final settingsProvider = Provider.of<SettingsProvider>(context);
     bool isCommercialProposal = settingsProvider.companyDetails.isNotEmpty &&
         settingsProvider.companyDetails.first.commercialProposal == 1;
+    final bool canAddItem = !companyQuotationItems && !isCommercialProposal;
+    final Widget addPriceButton = canAddItem
+        ? Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () async {
+                customerDetailsProvider.clearItemFields();
+                await showDialog(
+                  context: context,
+                  builder: (context) => const AddItemDialog(
+                    index: -1,
+                    isEdit: false,
+                  ),
+                );
+                if (mounted) setState(() {});
+              },
+              icon: const Icon(Icons.add),
+              label: Text(
+                (customerDetailsProvider.isQuotationFieldVisible(192) &&
+                        customerDetailsProvider.isQuotationFieldCaptionLoad(192))
+                    ? customerDetailsProvider.getQuotationFieldName(
+                        192, 'Add Item1')
+                    : 'Add Item1',
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primaryBlue,
+                backgroundColor: Colors.white,
+                side: BorderSide(color: AppColors.primaryBlue),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+          )
+        : const SizedBox.shrink();
+
+    if (customerDetailsProvider.items.isEmpty) {
+      return addPriceButton;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2409,74 +2451,55 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                 ),
               ),
               const SizedBox(height: 16),
-              if (!companyQuotationItems && !isCommercialProposal)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      customerDetailsProvider.clearItemFields();
-                      showDialog(
-                        context: context,
-                        builder: (context) => const AddItemDialog(
-                          index: -1,
-                          isEdit: false,
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.add),
-                    label: Text(
-                      (customerDetailsProvider.isQuotationFieldVisible(192) && customerDetailsProvider.isQuotationFieldCaptionLoad(192))
-                          ? customerDetailsProvider.getQuotationFieldName(192, 'Add Item1')
-                          : 'Add Item1',
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primaryBlue,
-                      backgroundColor: Colors.white,
-                      side: BorderSide(color: AppColors.primaryBlue),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                ),
+              if (canAddItem) addPriceButton,
               const SizedBox(height: 16),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: customerDetailsProvider.items.length,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final item = customerDetailsProvider.items[index];
-                  return QuotationItemCard(
-                    isFirstItem: index == 0,
-                    showActions: !companyQuotationItems,
-                    item: item,
-                    onEdit: () {
-                      customerDetailsProvider
-                          .populateItemFieldsForEditing(index);
-                      showDialog(
-                        context: context,
-                        builder: (context) => AddItemDialog(
-                          index: index,
-                          isEdit: true,
-                        ),
-                      );
-                    },
-                    onDelete: () {
-                      customerDetailsProvider.deleteItem(index);
-                    },
-                    onMoveUp: index > 0
-                        ? () => customerDetailsProvider.moveItemUp(index)
-                        : null,
-                    onMoveDown: index < customerDetailsProvider.items.length - 1
-                        ? () => customerDetailsProvider.moveItemDown(index)
-                        : null,
-                  );
-                },
-              ),
+              if (customerDetailsProvider.items.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (int index = 0;
+                        index < customerDetailsProvider.items.length;
+                        index++) ...[
+                      if (index > 0) const SizedBox(height: 12),
+                      QuotationItemCard(
+                        key: ValueKey(
+                            'item_${index}_${customerDetailsProvider.items[index].ItemName}_${customerDetailsProvider.items[index].Amount}'),
+                        isFirstItem: index == 0,
+                        showActions: !companyQuotationItems,
+                        item: customerDetailsProvider.items[index],
+                        onEdit: () async {
+                          customerDetailsProvider
+                              .populateItemFieldsForEditing(index);
+                          await showDialog(
+                            context: context,
+                            builder: (context) => AddItemDialog(
+                              index: index,
+                              isEdit: true,
+                            ),
+                          );
+                          if (mounted) setState(() {});
+                        },
+                        onDelete: () {
+                          customerDetailsProvider.deleteItem(index);
+                          if (mounted) setState(() {});
+                        },
+                        onMoveUp: index > 0
+                            ? () {
+                                customerDetailsProvider.moveItemUp(index);
+                                if (mounted) setState(() {});
+                              }
+                            : null,
+                        onMoveDown:
+                            index < customerDetailsProvider.items.length - 1
+                                ? () {
+                                    customerDetailsProvider.moveItemDown(index);
+                                    if (mounted) setState(() {});
+                                  }
+                                : null,
+                      ),
+                    ],
+                  ],
+                ),
               if (customerDetailsProvider.items.isNotEmpty &&
                   customerDetailsProvider.isQuotationFieldVisible(34)) ...[
                 if (settingsProvider.menuIsViewMap[221] == 1) // for only admin
