@@ -6144,10 +6144,11 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                           children: [
                             _buildHeaderCell('#', width: 50.0),
                             _buildHeaderCell('Tasks', flex: 2),
-                            _buildHeaderCell('Action Required', flex: 3),
+                            _buildHeaderCell('Action Required', flex: 2),
                             _buildHeaderCell('Schedule', flex: 2),
                             _buildHeaderCell('Created Date', flex: 2),
                             _buildHeaderCell('Status', flex: 2),
+                            _buildHeaderCell('Description', flex: 2),
                             _buildHeaderCell('Options', flex: 1),
                           ],
                         ),
@@ -6196,7 +6197,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                     _buildDataCell(task.taskTypeName,
                                         flex: 2, isBold: true),
                                     _buildWidgetCell(
-                                      flex: 3,
+                                      flex: 2,
                                       child: Builder(builder: (context) {
                                         String assignedTo = task.toUsername;
 
@@ -6301,6 +6302,9 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                         ),
                                       ),
                                     ),
+                                    _buildDataCell(
+                                        task.description,
+                                        flex: 2),
                                     _buildWidgetCell(
                                       flex: 1,
                                       child: Row(
