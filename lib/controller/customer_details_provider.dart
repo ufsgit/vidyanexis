@@ -4414,6 +4414,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
   void clearQuotationDetails({
     bool notify = true,
     bool resetFormKeys = true,
+    bool preserveQuotationType = false,
+    bool preserveCustomFields = false,
   }) {
     qproductnameController.clear();
     rejectionReasonController.clear();
@@ -4471,8 +4473,12 @@ class CustomerDetailsProvider extends ChangeNotifier {
     totalSgstPerController.clear();
     totalAdCESSController.clear();
     _selectedBranchId = null;
-    _selectedQuotationType = 0;
-    quotationTypeController.clear();
+    _quotationListByMaster = [];
+    if (!preserveQuotationType) {
+      _selectedQuotationType = 0;
+      _selectedQuotationTypeCustomField = 0;
+      quotationTypeController.clear();
+    }
     _commercialItems = [];
     cableStructureController.clear();
     cableTypeController.clear();
@@ -4502,7 +4508,9 @@ class CustomerDetailsProvider extends ChangeNotifier {
     clientScopeController.clear();
     _scopeOfWorkItems.clear();
     _savedMasterCustomFields.clear();
-    _customFieldQuotation.clear();
+    if (!preserveCustomFields) {
+      _customFieldQuotation.clear();
+    }
     _additionalCustomFieldsQuotation.clear();
     _commercialCustomFields.clear();
     _selectedCommercialFields.clear();
@@ -4512,7 +4520,9 @@ class CustomerDetailsProvider extends ChangeNotifier {
     commercialTableRowDropdowns.clear();
     commercialTableRowTexts.clear();
     if (resetFormKeys) {
-      customFieldQuotationKey.currentState?.resetForm();
+      if (!preserveCustomFields) {
+        customFieldQuotationKey.currentState?.resetForm();
+      }
       customFieldAdditionalQuotationKey.currentState?.resetForm();
     }
     quotationDescriptionController.clear();
@@ -6073,6 +6083,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     String customerId,
   ) async {
     try {
+      _quotationListByMaster = [];
       // ---------------------------------------------
       // 1. Get custom field values (only quotation custom fields)
       // ---------------------------------------------
@@ -6135,10 +6146,21 @@ class CustomerDetailsProvider extends ChangeNotifier {
         data = jsonDecode(data);
       }
 
-      // Convert any Map implementation to Map<String, dynamic>.
+      // Convert any nested Map/List implementation to Map<String, dynamic>.
+      dynamic normalizeJson(dynamic value) {
+        if (value is Map) {
+          return value.map(
+            (key, val) => MapEntry(key.toString(), normalizeJson(val)),
+          );
+        } else if (value is List) {
+          return value.map(normalizeJson).toList();
+        }
+        return value;
+      }
+
       Map<String, dynamic> convertMap(dynamic value) {
         if (value is Map) {
-          return Map<String, dynamic>.from(value);
+          return Map<String, dynamic>.from(normalizeJson(value) as Map);
         }
 
         throw FormatException(
@@ -6174,14 +6196,6 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
       if (quotationJsonList.isEmpty) {
         log('No matching quotation returned by API.');
-
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No matching quotation found.'),
-            ),
-          );
-        }
         return;
       }
 
@@ -6618,6 +6632,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     // ---- QUOTATION TYPE ----
     quotationTypeController.text = quotation.quotationTypeName;
     _selectedQuotationType = quotation.quotationTypeId;
+    _selectedQuotationTypeCustomField = 0;
 
     // ---- CABLE DETAILS ----
     cableStructureController.text = quotation.cableStructure;

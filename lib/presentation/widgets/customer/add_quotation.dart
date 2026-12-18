@@ -975,8 +975,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                               Expanded(
                                 child: OutlinedButton.icon(
                                   key: _addMaterialKey,
-                                  onPressed: () {
-                                    showDialog(
+                                  onPressed: () async {
+                                    await showDialog(
                                       context: context,
                                       builder: (context) =>
                                           AddMultipleItemsDialog(
@@ -985,6 +985,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                                             customerDetailsProvider.multiItems,
                                       ),
                                     );
+                                    if (mounted) setState(() {});
                                   },
                                   icon: const Icon(Icons.add,
                                       color: AppColors.primaryBlue),
@@ -2057,6 +2058,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                   if (customerDetailsProvider.isQuotationFieldVisible(56) &&
                       companyQuotationItems == false)
                     ExpansionTile(
+                      key: ValueKey(
+                          'bom_${customerDetailsProvider.billOfMaterialsItems.isNotEmpty}'),
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.zero,
                       ),
@@ -2070,7 +2073,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                         ),
                       ),
                       tilePadding: EdgeInsets.zero,
-                      initiallyExpanded: false,
+                      initiallyExpanded: customerDetailsProvider
+                          .billOfMaterialsItems.isNotEmpty,
                       children: [
                         billofMaterialsWidget(context),
                       ],
@@ -2078,6 +2082,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                   //Structure of Material
                   if (customerDetailsProvider.isQuotationFieldVisible(54))
                     ExpansionTile(
+                      key: ValueKey(
+                          'structure_${customerDetailsProvider.structureMaterialsItems.isNotEmpty}'),
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.zero,
                       ),
@@ -2091,7 +2097,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                         ),
                       ),
                       tilePadding: EdgeInsets.zero,
-                      initiallyExpanded: false,
+                      initiallyExpanded: customerDetailsProvider
+                          .structureMaterialsItems.isNotEmpty,
                       children: [
                         structureMaterialsWidget(context),
                       ],
@@ -2099,6 +2106,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                   // New Bill Of Materials
                   if (settingsProvider.newBillOfMaterialsVasta == 1)
                     ExpansionTile(
+                      key: ValueKey(
+                          'new_bom_${customerDetailsProvider.newBillOfMaterialsItems.isNotEmpty}'),
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.zero,
                       ),
@@ -2111,7 +2120,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                         ),
                       ),
                       tilePadding: EdgeInsets.zero,
-                      initiallyExpanded: false,
+                      initiallyExpanded: customerDetailsProvider
+                          .newBillOfMaterialsItems.isNotEmpty,
                       children: [
                         newBillOfMaterialsWidget(context),
                       ],
@@ -3731,15 +3741,16 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
         Align(
           alignment: Alignment.centerLeft,
           child: OutlinedButton.icon(
-            onPressed: () {
+            onPressed: () async {
               customerDetailsProvider.clearBOMFields();
-              showDialog(
+              await showDialog(
                 context: context,
                 builder: (context) => const EditBomItemDialog(
                   index: -1,
                   isEdit: false,
                 ),
               );
+              if (mounted) setState(() {});
             },
             icon: const Icon(Icons.add),
             label: const Text('Add Material'),
@@ -4048,6 +4059,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
           context,
           message: 'Loading Quotation...',
         );
+        bool loaderStopped = false;
 
         try {
           await customerDetailsProvider.loadQuotationFromCustomFields(
@@ -4061,7 +4073,49 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
           final quotations = customerDetailsProvider.quotationListByMaster;
 
-          if (quotations.isEmpty) return;
+          if (quotations.isEmpty || quotations.first.quotationMasterId <= 0) {
+            customerDetailsProvider.clearQuotationDetails(
+              preserveQuotationType: true,
+              preserveCustomFields: true,
+              resetFormKeys: true,
+            );
+            if (!mounted) return;
+            setState(() {});
+            Loader.stopLoader(context);
+            loaderStopped = true;
+            await showDialog(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                title: Text(
+                  'No Data Found',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.appViolet,
+                  ),
+                ),
+                content: Text(
+                  'No matching quotation found.',
+                  style: GoogleFonts.plusJakartaSans(),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: Text(
+                      'OK',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.appViolet,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+            return;
+          }
 
           final quotation = quotations.first;
 
@@ -4073,11 +4127,21 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
             'BOM: ${quotation.billOfMaterials.length}',
           );
 
+          final previousType = customerDetailsProvider.selectedQuotationType;
+
           // Populate all quotation fields, including items and BOM.
           customerDetailsProvider.populateAllQuotationFields(
             quotation,
             widget.customerId,
           );
+
+          if (customerDetailsProvider.selectedQuotationType != previousType ||
+              !customerDetailsProvider.isQuotationFieldVisible(55)) {
+            await customerDetailsProvider.getQuotationFieldsApi();
+          }
+
+          if (!mounted) return;
+          setState(() {});
 
           debugPrint(
             'Provider Items After Populate: '
@@ -4105,7 +4169,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
             );
           }
         } finally {
-          if (mounted) {
+          if (mounted && !loaderStopped) {
             Loader.stopLoader(context);
           }
         }

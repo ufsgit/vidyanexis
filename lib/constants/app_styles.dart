@@ -12,7 +12,7 @@ class AppStyles {
   }
 
   static String versionNumber(){
-    const versionNumber = '1.0.3.64';
+    const versionNumber = '1.0.3.65';
     return versionNumber;
   }
 

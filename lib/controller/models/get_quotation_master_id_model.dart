@@ -240,20 +240,25 @@ class GetQuotationbyMasterIdmodel {
       gstPer: toStr(json['TotalGSTPercent']),
       adCess: toStr(json['TotalAdCESS']),
       quotationDetails: (json['quotation_details'] as List? ?? [])
-          .map((e) => QuotationDetail.fromJson(e))
+          .whereType<Map>()
+          .map((e) => QuotationDetail.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       billOfMaterials: (json['bill_of_materials'] as List? ?? [])
-          .map((e) => BillOfMaterial.fromJson(e))
+          .whereType<Map>()
+          .map((e) => BillOfMaterial.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       newBillOfMaterials: ((json['new_bill_of_materials'] ??
                   json['New_Bill_Of_Materials'] ??
                   json['bill_of_materials_new'] ??
                   json['new_bill_of_material']) as List? ??
               [])
-          .map((e) => NewBillOfMaterialItem.fromJson(e))
+          .whereType<Map>()
+          .map((e) =>
+              NewBillOfMaterialItem.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       productionChart: (json['production_chart'] as List? ?? [])
-          .map((e) => ProductionChartModel.fromJson(e))
+          .whereType<Map>()
+          .map((e) => ProductionChartModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       quotationTypeId: toInt(json['QuotationTypeId']),
       quotationTypeName: toStr(json['QuotationTypeName']),
@@ -280,7 +285,8 @@ class GetQuotationbyMasterIdmodel {
       paymentTermsName: toStr(json['Payment_Terms_Name']),
       incoTerms: toStr(json['IncoTerms']),
       commercialItems: (json['CommercialItems'] as List? ?? [])
-          .map((e) => CommercialItemModel.fromJson(e))
+          .whereType<Map>()
+          .map((e) => CommercialItemModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       shippingCharges: toStr(json['Shipping_Charges']),
       totalCgstAmount: toStr(json['Total_CGST_Amount']),
@@ -288,28 +294,33 @@ class GetQuotationbyMasterIdmodel {
       totalIgstAmount: toStr(json['Total_IGST_Amount']),
       otherTax: toStr(json['totalOther_Tax']),
       scopeOfWorkItems: (json['ScopeOfWorkItems'] as List? ?? [])
-          .map((e) => ScopeOfWorkModel.fromJson(e))
+          .whereType<Map>()
+          .map((e) => ScopeOfWorkModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       description2: toStr(json['Description_2']),
       description3: toStr(json['Description_3']),
       roundoff: toStr(json['Roundoff']),
       quotationCustomFields: (json['quotation_custom_fields'] as List? ?? [])
-          .map((e) => e as Map<String, dynamic>)
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
           .toList(),
       structureMaterials: (json['structure_materials'] as List? ?? [])
-          .map((e) => StructureMaterial.fromJson(e))
+          .whereType<Map>()
+          .map((e) => StructureMaterial.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       branchId: toInt(json['Branch_Id']),
       leadBranchName: toStr(json['LeadBranchName']),
-      branchDetails: json['branch_details'] != null
-          ? BranchDetails.fromJson(json['branch_details'])
+      branchDetails: json['branch_details'] is Map
+          ? BranchDetails.fromJson(
+              Map<String, dynamic>.from(json['branch_details'] as Map))
           : null,
       purchaseTotal: toStr(json['Purchase_Total'] ?? "0.0"),
       itemId: toStr(json['Item_Id'] ?? "0"),
       profit: toStr(json['Profit_Amount'] ?? "0.0"),
       isProfitPercentage: toStr(json['Is_Profit_Percentage'] ?? "0"),
       multiItems: (json['Multiple_Item_Material'] as List? ?? [])
-          .map((e) => AddedMultiItem.fromJson(e))
+          .whereType<Map>()
+          .map((e) => AddedMultiItem.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       multipleItemsTotalAmount:
           toDouble(json['Multiple_Items_TotalAmount'] ?? 0.0),
