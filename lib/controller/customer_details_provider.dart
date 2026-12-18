@@ -926,7 +926,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
   final TextEditingController itemQuantityController = TextEditingController();
   final TextEditingController itemGstController = TextEditingController();
   final TextEditingController itemGstPercentController =
-      TextEditingController(text: '9.8');
+      TextEditingController(text: '18');
   final TextEditingController itemAdCessController = TextEditingController();
   final TextEditingController itemUnitController = TextEditingController();
   final TextEditingController gstTaxableAmountController =
@@ -2742,7 +2742,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     itemMrpController.clear();
     itemTotalController.clear();
     itemGstController.clear();
-    itemGstPercentController.text = '9.8';
+    itemGstPercentController.text = '18';
     itemAdCessController.clear();
     itemUnitController.clear();
     itemHsnController.clear();
