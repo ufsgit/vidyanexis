@@ -6,6 +6,8 @@ import 'package:printing/printing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart' hide StatusUtils;
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -454,6 +456,41 @@ class _QuotationMobileViewState extends State<QuotationMobileView>
                                                 color: AppColors.primaryBlue),
                                           ),
                                         ),
+                                      ),
+                                    ],
+                                    //New Print
+                                    if (settingsProvider.menuIsViewMap[267] ==
+                                        1) ...[
+                                      IconButton(
+                                        tooltip: 'Print PDF',
+                                        icon: Icon(Icons.print_outlined,
+                                            size: 22, color: AppColors.btnRed),
+                                        onPressed: () async {
+                                          int masterId = item.quotationMasterId;
+                                          final prefs = await SharedPreferences
+                                              .getInstance();
+                                          final String companyCode =
+                                              prefs.getString('company_code') ??
+                                                  '';
+                                          final url = Uri.parse(
+                                            'https://pdfgenerator.ufstech.net.in/jspdf.html?id=$masterId&company_code=$companyCode',
+                                          );
+
+                                          if (await canLaunchUrl(url)) {
+                                            await launchUrl(
+                                              url,
+                                              mode: LaunchMode
+                                                  .externalApplication, // opens in browser
+                                            );
+                                          } else {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              const SnackBar(
+                                                  content: Text(
+                                                      'Could not open PDF')),
+                                            );
+                                          }
+                                        },
                                       ),
                                     ],
                                     // Share 2 — Local Commercial/Residential PDF (menuIsViewMap[55])

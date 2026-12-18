@@ -8,6 +8,8 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -215,16 +217,65 @@ class QuotationCard extends StatelessWidget {
                             tooltip: 'Print Quotation 1',
                             icon: Icon(Icons.print,
                                 size: 22, color: AppColors.primaryBlue),
+                            // onPressed: () async {
+                            //   Loader.showLoader(context);
+                            //   try {
+                            //     await customerDetailsProvider
+                            //         .getQuotationMasterPdf(
+                            //             quotation!.quotationMasterId.toString(),
+                            //             quotation!.quotationNo,
+                            //             context);
+                            //   } finally {
+                            //     Loader.stopLoader(context);
+                            //   }
+                            // },
                             onPressed: () async {
-                              Loader.showLoader(context);
+                              await Loader.showLoader(context);
                               try {
-                                await customerDetailsProvider
-                                    .getQuotationMasterPdf(
-                                        quotation!.quotationMasterId.toString(),
-                                        quotation!.quotationNo,
-                                        context);
+                                final bytes = await customerDetailsProvider
+                                    .getQuotationMasterPdfBytes(quotation!
+                                        .quotationMasterId
+                                        .toString());
+                                if (bytes != null && bytes.isNotEmpty) {
+                                  await Printing.layoutPdf(
+                                    onLayout: (format) async => bytes,
+                                    name:
+                                        'Quotation_${quotation!.quotationMasterId}',
+                                  );
+                                }
                               } finally {
                                 Loader.stopLoader(context);
+                              }
+                            },
+                          ),
+                        ],
+                        //New Print
+                        if (settingsprovider.menuIsViewMap[267] == 1) ...[
+                          IconButton(
+                            tooltip: 'Print PDF',
+                            icon: Icon(Icons.print_outlined,
+                                size: 22, color: AppColors.btnRed),
+                            onPressed: () async {
+                              int masterId = quotation!.quotationMasterId;
+                              final prefs =
+                                  await SharedPreferences.getInstance();
+                              final String companyCode =
+                                  prefs.getString('company_code') ?? '';
+                              final url = Uri.parse(
+                                'https://pdfgenerator.ufstech.net.in/jspdf.html?id=$masterId&company_code=$companyCode',
+                              );
+
+                              if (await canLaunchUrl(url)) {
+                                await launchUrl(
+                                  url,
+                                  mode: LaunchMode
+                                      .externalApplication, // opens in browser
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text('Could not open PDF')),
+                                );
                               }
                             },
                           ),
