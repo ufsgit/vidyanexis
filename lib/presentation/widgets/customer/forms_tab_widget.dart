@@ -35,7 +35,8 @@ class _FormsTabWidgetState extends State<FormsTabWidget> {
           forceRefresh: forceRefresh);
       final settingsProvider =
           Provider.of<SettingsProvider>(context, listen: false);
-      if (forceRefresh || formProvider.forms.isEmpty) {
+      if (settingsProvider.leaftechForm == 1 &&
+          (forceRefresh || formProvider.forms.isEmpty)) {
         formProvider.fetchForms(context);
       }
     });
@@ -43,9 +44,29 @@ class _FormsTabWidgetState extends State<FormsTabWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return LeaftechFormsTabView(
-      customerId: widget.customerId,
-      onRefresh: () => _fetchForms(forceRefresh: true),
+    final formProvider = Provider.of<FormProvider>(context);
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final bool isLoading = formProvider.isFetchingCustomerForms;
+    final bool isLeaftechFormEnabled = settingsProvider.leaftechForm == 1;
+
+    if (isLeaftechFormEnabled) {
+      return LeaftechFormsTabView(
+        customerId: widget.customerId,
+        onRefresh: () => _fetchForms(forceRefresh: true),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF1F5F9), // Light grey background
+      body: isLoading
+          ? const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.bluebutton,
+              ),
+            )
+          : formProvider.customerForms.isEmpty
+              ? _buildEmptyState()
+              : _buildFormsList(formProvider.customerForms),
     );
   }
 
