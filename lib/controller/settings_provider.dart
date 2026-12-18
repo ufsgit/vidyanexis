@@ -1126,6 +1126,37 @@ void setQuotationItemAdhyaglobal(int value) {
   _syncStateToPermissionsList(88, value);
   notifyListeners();
 }
+
+  /// Leaftech Form (Company Permission ID: 89)
+  /// Value = 1 -> Show Add Form buttons in Customer Forms tab from Search_Form_Data.
+  /// Value = 0 or absent -> Standard Forms tab (no change).
+  int _leaftechForm = 0;
+  int get leaftechForm {
+    if (_companyDetails.isNotEmpty &&
+        _companyDetails[0].permissions.isNotEmpty) {
+      for (var p in _companyDetails[0].permissions) {
+        if (p.companyPermissionId == 89 ||
+            p.companyPermissionId.toString() == '89') {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+      for (var p in _companyDetails[0].permissions) {
+        final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+            .trim()
+            .toLowerCase();
+        if (cap.contains('leaftech form') || cap.contains('leaftech_form')) {
+          return (p.value == 1 || p.value.toString() == '1') ? 1 : 0;
+        }
+      }
+    }
+    return (_leaftechForm == 1 || _leaftechForm.toString() == '1') ? 1 : 0;
+  }
+
+  void setLeaftechForm(int value) {
+    _leaftechForm = value;
+    _syncStateToPermissionsList(89, value);
+    notifyListeners();
+  }
   /// Dashboard Renvolt (Company Permission ID: 85)
   /// Value = 1 -> Show Renvolt grouped dashboard using Get_Lead_Dashboard_Renvolt.
   /// Value = 0 or absent -> Standard dashboard (no change).
@@ -2073,6 +2104,17 @@ void setQuotationItemAdhyaglobal(int value) {
               cap.contains('admax document tabs');
         });
       }
+      if (index == -1 && permissionId == 89) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 89 ||
+              p.companyPermissionId.toString() == '89') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('leaftech form') ||
+              cap.contains('leaftech_form');
+        });
+      }
       if (index == -1 && permissionId == 85) {
         index = _companyDetails[0].permissions.indexWhere((p) {
           if (p.companyPermissionId == 85 ||
@@ -2271,6 +2313,17 @@ void setQuotationItemAdhyaglobal(int value) {
               .toLowerCase();
           return cap.contains('admax_document_tabs') ||
               cap.contains('admax document tabs');
+        });
+      }
+      if (index == -1 && permissionId == 89) {
+        index = _companyDetails[0].permissions.indexWhere((p) {
+          if (p.companyPermissionId == 89 ||
+              p.companyPermissionId.toString() == '89') return true;
+          final cap = (p.caption.isNotEmpty ? p.caption : p.displayCaption)
+              .trim()
+              .toLowerCase();
+          return cap.contains('leaftech form') ||
+              cap.contains('leaftech_form');
         });
       }
       if (index == -1 && permissionId == 85) {

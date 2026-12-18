@@ -9,6 +9,7 @@ import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/http/loader.dart';
 import 'package:vidyanexis/presentation/widgets/common/custom_form_filler_view.dart';
+import 'package:vidyanexis/presentation/widgets/customer/leaftech_forms_tab_view.dart';
 import 'package:vidyanexis/utils/pdf_action_helper.dart';
 
 class FormsTabWidget extends StatefulWidget {
@@ -28,27 +29,23 @@ class _FormsTabWidgetState extends State<FormsTabWidget> {
 
   void _fetchForms({bool forceRefresh = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<FormProvider>(context, listen: false)
-          .getFormDataByCustomer(widget.customerId, forceRefresh: forceRefresh);
+      if (!mounted) return;
+      final formProvider = Provider.of<FormProvider>(context, listen: false);
+      formProvider.getFormDataByCustomer(widget.customerId,
+          forceRefresh: forceRefresh);
+      final settingsProvider =
+          Provider.of<SettingsProvider>(context, listen: false);
+      if (forceRefresh || formProvider.forms.isEmpty) {
+        formProvider.fetchForms(context);
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final formProvider = Provider.of<FormProvider>(context);
-    final bool isLoading = formProvider.isFetchingCustomerForms;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9), // Light grey background
-      body: isLoading
-          ? const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.bluebutton,
-              ),
-            )
-          : formProvider.customerForms.isEmpty
-              ? _buildEmptyState()
-              : _buildFormsList(formProvider.customerForms),
+    return LeaftechFormsTabView(
+      customerId: widget.customerId,
+      onRefresh: () => _fetchForms(forceRefresh: true),
     );
   }
 
