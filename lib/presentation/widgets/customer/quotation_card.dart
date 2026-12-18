@@ -262,7 +262,7 @@ class QuotationCard extends StatelessWidget {
                               final String companyCode =
                                   prefs.getString('company_code') ?? '';
                               final url = Uri.parse(
-                                'https://pdfgenerator.ufstech.net.in/jspdf.html?id=$masterId&company_code=$companyCode',
+                                'https://pdfgenerator.ufstech.net.in/$companyCode.html?id=$masterId',
                               );
 
                               if (await canLaunchUrl(url)) {
