@@ -400,12 +400,12 @@ class _DetailsTabMobileState extends State<DetailsTabMobile> {
                                 if (settingsProvider.menuIsViewMap[111] == 1 && sideProvider.name != 'Lead /')
                                   _buildActionBtn(
                                     context,
-                                    text: 'Agreement A3s',
+                                    text: 'Agreement',
                                     icon: Icons.handshake_outlined,
                                     onTap: () async {
                                       PdfActionHelper.showPdfOptions(
                                         context: context,
-                                        title: 'Vendor Agreement A3s',
+                                        title: 'Vendor Agreement',
                                         pdfUrl:
                                             '${HttpUrls.getPdfVendorAgreement}${widget.customerId}',
                                         onGenerate: () async {
@@ -649,7 +649,7 @@ class _DetailsTabMobileState extends State<DetailsTabMobile> {
                                           );
                                         },
                                       ),
-                                    if ((settingsProvider.menuIsViewMap[212] == 1 || settingsProvider.menuIsViewMapPrint[212] == 1) && sideProvider.name != 'Lead /')
+                                    if ((settingsProvider.menuIsViewMap[267] == 1 || settingsProvider.menuIsViewMapPrint[267] == 1) && sideProvider.name != 'Lead /')
                                       _buildActionBtn(
                                         context,
                                         text: 'Checklist 1',

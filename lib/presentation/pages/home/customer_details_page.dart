@@ -4356,7 +4356,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                       AppColors
                                                                           .bluebutton,
                                                                   buttonText:
-                                                                      'Vendor Agreement A3s',
+                                                                      'Vendor Agreement',
                                                                   onPressed:
                                                                       () async {
                                                                     PdfActionHelper
@@ -4364,7 +4364,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                       context:
                                                                           context,
                                                                       title:
-                                                                          'Vendor Agreement A3s',
+                                                                          'Vendor Agreement',
                                                                       pdfUrl:
                                                                           '${HttpUrls.getPdfVendorAgreement}${widget.customerId}',
                                                                       onGenerate:
@@ -4715,10 +4715,10 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                   },
                                                                 ),
                                                               if ((settingsprovider.menuIsViewMap[
-                                                                              212] ==
+                                                                              267] ==
                                                                           1 ||
                                                                       settingsprovider.menuIsViewMapPrint[
-                                                                              212] ==
+                                                                              267] ==
                                                                           1) &&
                                                                   sideprovider
                                                                           .name !=
@@ -7477,7 +7477,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
         _buildPdfUrlActionButton(
           context: context,
           customerDetailsProvider: customerDetailsProvider,
-          buttonText: 'Vendor Agreement A3s',
+          buttonText: 'Vendor Agreement',
           urlEndpoint: HttpUrls.getPdfVendorAgreement,
         ),
       if (hasMenuPerm(260))
@@ -7589,7 +7589,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           buttonText: 'Checklist',
           urlEndpoint: HttpUrls.getPdfChecklist,
         ),
-      if (hasMenuPerm(212))
+      if (hasMenuPerm(267))
         _buildPdfUrlActionButton(
           context: context,
           customerDetailsProvider: customerDetailsProvider,
