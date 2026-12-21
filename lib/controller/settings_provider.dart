@@ -9024,6 +9024,7 @@ void setQuotationItemAdhyaglobal(int value) {
   final TextEditingController onWorkCompletionPercentageController =
       TextEditingController();
   final TextEditingController validityController = TextEditingController();
+  final TextEditingController gstPercentageController = TextEditingController();
 
   String _warrantyText = '';
   String _termsText = '';
@@ -9034,6 +9035,7 @@ void setQuotationItemAdhyaglobal(int value) {
   String _onMaterialDeliveryPercentageText = '';
   String _onWorkCompletionPercentageText = '';
   String _validityText = '';
+  String _gstPerText = '';
   int _termsWarrantyId = 0;
 
   String get warrantyText => _warrantyText;
@@ -9046,6 +9048,7 @@ void setQuotationItemAdhyaglobal(int value) {
       _onMaterialDeliveryPercentageText;
   String get onWorkCompletionPercentageText => _onWorkCompletionPercentageText;
   String get validityText => _validityText;
+  String get gstPerText => _gstPerText;
   int get termsWarrantyId => _termsWarrantyId;
 
   Future<void> getTermsAndWarranty(BuildContext context) async {
@@ -9079,6 +9082,7 @@ void setQuotationItemAdhyaglobal(int value) {
                       ?.toString() ??
                   '';
           _validityText = (data['Validity']?.toString() ?? '');
+          _gstPerText = (data['GSTPercent']?.toString() ?? '');
         }
 
         warrantyController.text = _warrantyText;
@@ -9092,6 +9096,7 @@ void setQuotationItemAdhyaglobal(int value) {
         onWorkCompletionPercentageController.text =
             _onWorkCompletionPercentageText;
         validityController.text = _validityText;
+        gstPercentageController.text = _gstPerText;
         notifyListeners();
       }
     } catch (e) {
@@ -9118,6 +9123,7 @@ void setQuotationItemAdhyaglobal(int value) {
           "OnWorkCompletion_Percentage":
               onWorkCompletionPercentageController.text.trim(),
           "Validity": validityController.text.trim(),
+          "GSTPercent": gstPercentageController.text.trim(),
         },
       );
 
@@ -9162,6 +9168,8 @@ void setQuotationItemAdhyaglobal(int value) {
     _onWorkCompletionPercentageText = '';
     _termsWarrantyId = 0;
     _validityText = '';
+    _gstPerText = '';
+    gstPercentageController.clear();
     notifyListeners();
   }
 

@@ -339,7 +339,7 @@ class _AddQuotationWidgetMobileState extends State<AddQuotationWidgetMobile> {
                                   height: 36,
                                   child: OutlinedButton.icon(
                                     onPressed: () {
-                                      customerDetailsProvider.clearItemFields();
+                                      customerDetailsProvider.clearItemFields(context);
                                       showDialog(
                                         context: context,
                                         builder: (context) =>

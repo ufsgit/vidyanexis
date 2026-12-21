@@ -926,7 +926,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
   final TextEditingController itemQuantityController = TextEditingController();
   final TextEditingController itemGstController = TextEditingController();
   final TextEditingController itemGstPercentController =
-      TextEditingController(text: '18');
+      TextEditingController(text: '0'); // gst % is from backend
   final TextEditingController itemAdCessController = TextEditingController();
   final TextEditingController itemUnitController = TextEditingController();
   final TextEditingController gstTaxableAmountController =
@@ -2620,7 +2620,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     // Clear the text fields
     _editIndex = null;
     updateSubtotal();
-    clearItemFields();
+    clearItemFields(context);
     notifyListeners(); // Trigger UI updates
     return true;
   }
@@ -2734,7 +2734,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
     itemTotalController.text = total.toStringAsFixed(2);
   }
 
-  void clearItemFields() {
+  void clearItemFields(BuildContext context) {
+    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
     _selectedQuotationItemId = null;
     itemNameController.clear();
     itemPriceController.clear();
@@ -2742,7 +2743,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
     itemMrpController.clear();
     itemTotalController.clear();
     itemGstController.clear();
-    itemGstPercentController.text = '18';
+    // itemGstPercentController.text = '0';
+    itemGstPercentController.text = settingsProvider.gstPerText;
     itemAdCessController.clear();
     itemUnitController.clear();
     itemHsnController.clear();
@@ -4433,7 +4435,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     itemQuantityController.clear();
     itemPriceController.clear();
     itemGstController.clear();
-    itemGstPercentController.text = '18';
+    itemGstPercentController.text = '0';
     itemAdCessController.clear();
     itemUnitController.clear();
     itemHsnController.clear();

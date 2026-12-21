@@ -230,6 +230,23 @@ class _TermsWarrantyContentState extends State<TermsWarrantyContent> {
                       contentPadding: const EdgeInsets.all(16),
                     ),
                   ),
+                  const SizedBox(height: 40),
+                  _buildSectionHeader('GST Percentage'),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: provider.gstPercentageController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      hintText: 'GST Percentage',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.all(16),
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -152,6 +152,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
             settingsProvider.onWorkCompletionPercentageText;
         customerDetailsProvider.qvalidityController.text =
             settingsProvider.validityText;
+        customerDetailsProvider.itemGstPercentController.text =
+            settingsProvider.gstPerText;
 
         if (settingsProvider.quotationProductName == 1) {
           customerDetailsProvider.updateAutoProductName();
@@ -2385,7 +2387,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
               onPressed: () async {
-                customerDetailsProvider.clearItemFields();
+                customerDetailsProvider.clearItemFields(context);
                 await showDialog(
                   context: context,
                   builder: (context) => const AddItemDialog(
@@ -2400,8 +2402,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                 (customerDetailsProvider.isQuotationFieldVisible(192) &&
                         customerDetailsProvider.isQuotationFieldCaptionLoad(192))
                     ? customerDetailsProvider.getQuotationFieldName(
-                        192, 'Add Item1')
-                    : 'Add Item1',
+                        192, 'Add Item')
+                    : 'Add Item',
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryBlue,
@@ -3072,8 +3074,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
               icon: const Icon(Icons.add),
               label: Text(
                 (customerDetailsProvider.isQuotationFieldVisible(192) && customerDetailsProvider.isQuotationFieldCaptionLoad(192))
-                    ? customerDetailsProvider.getQuotationFieldName(192, 'Add Item1')
-                    : 'Add Item1',
+                    ? customerDetailsProvider.getQuotationFieldName(192, 'Add Item')
+                    : 'Add Item',
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor:
@@ -3538,7 +3540,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
               customerDetailsProvider.addOrEditScopeOfWorkItem(context);
             },
             icon: const Icon(Icons.add),
-            label: const Text('Add item2'),
+            label: const Text('Add item'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primaryBlue, // Change foreground color
               backgroundColor: Colors.white, // Change background color
