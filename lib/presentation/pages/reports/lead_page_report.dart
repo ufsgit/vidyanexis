@@ -301,6 +301,7 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                                       'Cus. ID',
                                       'Customer Name',
                                       'Mobile no',
+                                      'Consumer No',
                                       'Address',
                                       'Enquiry Source',
                                       'Created By',
@@ -324,6 +325,7 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                                         'Cus. ID': task.customerId.toString(),
                                         'Customer Name': task.customerName,
                                         'Mobile no': task.contactNumber,
+                                        'Consumer No': task.consumerNo,
                                         'Address': [
                                           task.address1,
                                           task.address2,
@@ -366,6 +368,7 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                                       'Cus. ID',
                                       'Customer Name',
                                       'Mobile no',
+                                      'Consumer No',
                                       'Address',
                                       'Enquiry For',
                                       'Enquiry Source',
@@ -390,6 +393,7 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                                         'Cus. ID': task.customerId.toString(),
                                         'Customer Name': task.customerName,
                                         'Mobile no': task.contactNumber,
+                                        'Consumer No': task.consumerNo,
                                         'Address': [
                                           task.address1,
                                           task.address2,
@@ -1074,6 +1078,10 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                                         title: 'Mobile No',
                                         color: Color(0xFF607185)),
                                     TableWidget(
+                                        width: 140,
+                                        title: 'Consumer No',
+                                        color: Color(0xFF607185)),
+                                    TableWidget(
                                         flex: 1,
                                         title: 'Enquiry For',
                                         color: Color(0xFF607185)),
@@ -1289,6 +1297,10 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                                                           width: 150,
                                                           title: lead
                                                               .contactNumber),
+                                                      TableWidget(
+                                                          width: 140,
+                                                          title:
+                                                              lead.consumerNo),
                                                       TableWidget(
                                                           flex: 1,
                                                           title:

@@ -211,6 +211,7 @@ class _leadReportMobile extends State<LeadReportMobile> {
               headers: [
                 'Customer Name',
                 'Mobile no',
+                'Consumer No',
                 'Remark',
                 'Assigned To',
                 'Next Follow-up Date',
@@ -225,6 +226,7 @@ class _leadReportMobile extends State<LeadReportMobile> {
                 return {
                   'Customer Name': task.customerName,
                   'Mobile no': task.contactNumber,
+                  'Consumer No': task.consumerNo,
                   'Remark': task.remark,
                   'Assigned To': task.toUserName,
                   'Next Follow-up Date': task.nextFollowUpDate.isNotEmpty
@@ -250,6 +252,7 @@ class _leadReportMobile extends State<LeadReportMobile> {
               headers: [
                 'Customer Name',
                 'Mobile no',
+                'Consumer No',
                 'Remark',
                 'Assigned To',
                 'Next Follow-up Date',
@@ -264,6 +267,7 @@ class _leadReportMobile extends State<LeadReportMobile> {
                 return {
                   'Customer Name': task.customerName,
                   'Mobile no': task.contactNumber,
+                  'Consumer No': task.consumerNo,
                   'Remark': task.remark,
                   'Assigned To': task.toUserName,
                   'Next Follow-up Date': task.nextFollowUpDate.isNotEmpty
@@ -714,7 +718,10 @@ class _leadReportMobile extends State<LeadReportMobile> {
                                               Expanded(
                                                 child: ReportListItem(
                                                   title: item.customerName,
-                                                  subtitle: item.contactNumber,
+                                                  subtitle: item.consumerNo
+                                                          .isNotEmpty
+                                                      ? '${item.contactNumber} • Consumer No: ${item.consumerNo}'
+                                                      : item.contactNumber,
                                                   onSubtitleTap: () {
                                                     Navigator.push(
                                                       context,

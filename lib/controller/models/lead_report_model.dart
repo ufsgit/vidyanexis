@@ -229,7 +229,13 @@ class LeadReportModel {
           statusName: json["Status_Name"]?.toString() ?? '',
           byUserId: json["By_User_Id"]?.toString() ?? '0',
           byUserName: json["By_User_Name"]?.toString() ?? '',
-          consumerNo: json["Consumer_No"]?.toString() ?? '',
+          consumerNo: ((json["Consumer_Number"] ?? json["Consumer_No"]) == null ||
+                  (json["Consumer_Number"] ?? json["Consumer_No"]).toString() ==
+                      'null')
+              ? ''
+              : (json["Consumer_Number"] ?? json["Consumer_No"])
+                  .toString()
+                  .trim(),
           subDistrict: json["Sub_District"]?.toString() ?? '',
           village: json["Village"]?.toString() ?? '',
           section: json["Section"]?.toString() ?? '',
