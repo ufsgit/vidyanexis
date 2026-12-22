@@ -1722,6 +1722,10 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
                                           leadProvider.pincodeController,
                                       hintText: 'Pincode',
                                       labelText: '',
+                                      keyboardType: TextInputType.number,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                      ],
                                       showError:
                                           dropDownProvider.showValidation &&
                                               !_isFieldValid(leadProvider

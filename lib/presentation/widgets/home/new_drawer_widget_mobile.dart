@@ -2442,6 +2442,8 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
         CustomTextfieldWidgetMobile(
           controller: leadProvider.pincodeController,
           labelText: 'Pincode',
+          keyBoardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           showError: dropDownProvider.showValidation &&
               !_isFieldValid(leadProvider.pincodeController.text),
         ),
