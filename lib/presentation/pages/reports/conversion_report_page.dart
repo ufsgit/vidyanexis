@@ -1204,8 +1204,8 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                           controller: _horizontalScrollController,
                           scrollDirection: Axis.horizontal,
                           child: SizedBox(
-                            width: MediaQuery.of(context).size.width < 1700
-                                ? 1700
+                            width: MediaQuery.of(context).size.width < 1500
+                                ? 1500
                                 : MediaQuery.of(context).size.width,
                             child: Padding(
                               padding: const EdgeInsets.only(
@@ -1269,8 +1269,16 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                                                 title: 'Lead Name',
                                                 color: Color(0xFF607185)),
                                             TableWidget(
-                                                width: 150,
+                                                width: 140,
+                                                title: 'Consumer No',
+                                                color: Color(0xFF607185)),
+                                            TableWidget(
+                                                width: 130,
                                                 title: 'Mobile No',
+                                                color: Color(0xFF607185)),
+                                            TableWidget(
+                                                width: 160,
+                                                title: 'Address',
                                                 color: Color(0xFF607185)),
                                             TableWidget(
                                                 flex: 1,
@@ -1285,15 +1293,7 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                                                 title: 'Registered By',
                                                 color: Color(0xFF607185)),
                                             TableWidget(
-                                                flex: 1,
-                                                title: 'Created By',
-                                                color: Color(0xFF607185)),
-                                            TableWidget(
-                                                flex: 1,
-                                                title: 'Assigned Staff',
-                                                color: Color(0xFF607185)),
-                                            TableWidget(
-                                                width: 130,
+                                                width: 120,
                                                 title: 'Status',
                                                 color: Color(0xFF607185)),
                                             TableWidget(
@@ -1303,14 +1303,6 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                                             TableWidget(
                                                 width: 130,
                                                 title: 'Created Date',
-                                                color: Color(0xFF607185)),
-                                            TableWidget(
-                                                width: 140,
-                                                title: 'Next Follow-up',
-                                                color: Color(0xFF607185)),
-                                            TableWidget(
-                                                flex: 2,
-                                                title: 'Remark',
                                                 color: Color(0xFF607185)),
                                           ],
                                         ),
@@ -1442,10 +1434,20 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                                                             ),
                                                           ),
                                                           TableWidget(
-                                                              width: 150,
+                                                              width: 140,
+                                                              fontSize: 12,
+                                                              title: conversion
+                                                                  .consumerNumber),
+                                                          TableWidget(
+                                                              width: 130,
                                                               fontSize: 12,
                                                               title: conversion
                                                                   .mobile),
+                                                          TableWidget(
+                                                              width: 160,
+                                                              fontSize: 12,
+                                                              title: conversion
+                                                                  .address),
                                                           TableWidget(
                                                               flex: 1,
                                                               fontSize: 12,
@@ -1461,14 +1463,9 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                                                               flex: 1,
                                                               fontSize: 12,
                                                               title: conversion
-                                                                  .byUserName),
+                                                                  .registerdBy),
                                                           TableWidget(
-                                                              flex: 1,
-                                                              fontSize: 12,
-                                                              title: conversion
-                                                                  .toUserName),
-                                                          TableWidget(
-                                                              width: 130,
+                                                              width: 120,
                                                               fontSize: 12,
                                                               title: conversion
                                                                   .statusName),
@@ -1484,17 +1481,6 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                                                               title: _formatDateSafely(
                                                                   conversion
                                                                       .creationDate)),
-                                                          TableWidget(
-                                                              width: 140,
-                                                              fontSize: 12,
-                                                              title: _formatDateSafely(
-                                                                  conversion
-                                                                      .nextFollowUpDate)),
-                                                          TableWidget(
-                                                              flex: 2,
-                                                              fontSize: 12,
-                                                              title: conversion
-                                                                  .remark),
                                                         ],
                                                       ),
                                                     ),
@@ -1575,9 +1561,8 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                                         status: item.statusName,
                                         statusColor: AppColors.parseColor(
                                             item.colorCode),
-                                        description: item.remark.isEmpty
-                                            ? 'No remark provided'
-                                            : item.remark,
+                                        description:
+                                            '${item.enquiryForName}${item.consumerNumber.isNotEmpty ? ' • Consumer No: ${item.consumerNumber}' : ''}${item.address.isNotEmpty ? ' • ${item.address}' : ''}',
                                         bottomLeftIcon: Icons.person_outline,
                                         bottomLeftText: item.registerdBy,
                                         bottomRightText: item.creationDate
@@ -1850,18 +1835,15 @@ final List<String> _exportHeaders = [
   'No.',
   'Cus. ID',
   'Lead Name',
+  'Consumer No',
   'Mobile No',
   'Address',
   'Enquiry For',
   'Enquiry Source',
   'Registered By',
-  'Created By',
-  'Assigned Staff',
   'Status',
   'Conversion Date',
   'Created Date',
-  'Next Follow-up',
-  'Remark'
 ];
 
 List<Map<String, dynamic>> _prepareExportData(
@@ -1873,19 +1855,15 @@ List<Map<String, dynamic>> _prepareExportData(
       'No.': (index + 1).toString(),
       'Cus. ID': task.customerId.toString(),
       'Lead Name': task.customerName,
+      'Consumer No': task.consumerNumber,
       'Mobile No': task.mobile,
-      'Address':
-          '${task.address1}${task.address2.isNotEmpty ? ', ${task.address2}' : ''}${task.address3.isNotEmpty ? ', ${task.address3}' : ''}${task.address4.isNotEmpty ? ', ${task.address4}' : ''}',
+      'Address': task.address,
       'Enquiry For': task.enquiryForName.toString(),
       'Enquiry Source': task.enquirySourceName,
       'Registered By': task.registerdBy,
-      'Created By': task.byUserName,
-      'Assigned Staff': task.toUserName,
       'Status': task.statusName,
       'Conversion Date': _formatDateSafely(task.registeredDate),
       'Created Date': _formatDateSafely(task.creationDate),
-      'Next Follow-up': _formatDateSafely(task.nextFollowUpDate),
-      'Remark': task.remark,
     };
   }).toList();
 }

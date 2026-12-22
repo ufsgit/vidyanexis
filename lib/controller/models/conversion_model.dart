@@ -18,6 +18,8 @@ class ConversionModel {
   int customerId;
   dynamic enquiryForName;
   final String mobile;
+  final String consumerNumber;
+  final String address;
   final String address1;
   final String address2;
   final String address3;
@@ -38,6 +40,8 @@ class ConversionModel {
     required this.colorCode,
     required this.customerId,
     required this.mobile,
+    this.consumerNumber = '',
+    this.address = '',
     required this.address1,
     required this.address2,
     required this.address3,
@@ -83,18 +87,27 @@ class ConversionModel {
     }
 
     return ConversionModel(
-      customerName: json["Customer_Name"] ?? '',
-      registerdBy: json["RegisterdBy"] ?? '',
+      customerName: (json["Customer_Name"] ?? '').toString().trim(),
+      registerdBy: (json["RegisterdBy"] ?? '').toString().trim(),
       creationDate: parseDate(json["creationDate"]),
       registeredDate: parseDate(json["Registered_Date"]),
-      statusName: json["Status_Name"] ?? '',
+      statusName: (json["Status_Name"] ?? '').toString().trim(),
       enquiryForName: json["Enquiry_For_Name"] ?? '',
       colorCode: (json["Color_Code"] == null ||
               json["Color_Code"].toString() == 'null')
           ? ''
           : json["Color_Code"].toString(),
       customerId: json["Customer_Id"] ?? 0,
-      mobile: (json['Contact_Number']?.toString() ?? '').trim(),
+      mobile: ((json['Contact_Number'] ?? json['Phone_Number'])?.toString() ?? '')
+          .trim(),
+      consumerNumber: (json["Consumer_Number"] == null ||
+              json["Consumer_Number"].toString() == 'null')
+          ? ''
+          : json["Consumer_Number"].toString().trim(),
+      address: (json["address"] == null ||
+              json["address"].toString() == 'null')
+          ? ''
+          : json["address"].toString().trim(),
       address1: (json['Address1']?.toString() ?? '').trim() == '0'
           ? ''
           : (json['Address1']?.toString() ?? ''),
@@ -125,6 +138,8 @@ class ConversionModel {
         "Color_Code": colorCode,
         "Customer_Id": customerId,
         'Contact_Number': mobile,
+        'Consumer_Number': consumerNumber,
+        'address': address,
         'Address1': address1,
         'Address2': address2,
         'Address3': address3,
