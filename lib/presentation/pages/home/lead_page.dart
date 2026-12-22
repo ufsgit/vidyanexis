@@ -330,6 +330,14 @@ class _LeadsPageState extends State<LeadPage> {
     }
   }
 
+  void _resetSearchQuery(LeadsProvider leadProvider) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    leadProvider.setSearchCriteria(
+        '', leadProvider.fromDateS, leadProvider.toDateS,
+        leadId: '');
+    leadProvider.getSearchLeads(context);
+  }
+
   Widget _buildSearchField({
     required LeadsProvider leadProvider,
     required bool isMobile,
@@ -373,6 +381,11 @@ class _LeadsPageState extends State<LeadPage> {
                   }
                 });
               },
+              onChanged: (query) {
+                if (query.isEmpty && leadProvider.search.isNotEmpty) {
+                  _resetSearchQuery(leadProvider);
+                }
+              },
               onSubmitted: (query) {
                 onFieldSubmitted();
                 if (_debounce?.isActive ?? false) _debounce!.cancel();
@@ -395,10 +408,7 @@ class _LeadsPageState extends State<LeadPage> {
                     ? GestureDetector(
                         onTap: () {
                           textEditingController.clear();
-                          leadProvider.setSearchCriteria(
-                              '', leadProvider.fromDateS, leadProvider.toDateS,
-                              leadId: '');
-                          leadProvider.getSearchLeads(context);
+                          _resetSearchQuery(leadProvider);
                         },
                         child: Icon(Icons.close,
                             color: isMobile
