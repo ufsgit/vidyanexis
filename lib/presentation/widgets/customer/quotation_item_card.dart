@@ -135,10 +135,10 @@ class _QuotationItemCardState extends State<QuotationItemCard> {
                   '₹${widget.item.priceRangeFrom} - ₹${widget.item.priceRangeTo}'),
             ],
             const SizedBox(height: 8),
-            if (provider.isQuotationFieldVisible(7)) 
+            if (provider.isQuotationFieldVisible(7)|| widget.item.AdditionalGSTRequired == 1) 
             _buildDetailRow('GST', '₹${widget.item.GST.toStringAsFixed(2)}'),
             const SizedBox(height: 8),
-            if (provider.isQuotationFieldVisible(9)) 
+            if (provider.isQuotationFieldVisible(9)|| widget.item.AdditionalGSTRequired == 1) 
             _buildDetailRow('Total', '₹${widget.item.Amount.toStringAsFixed(2)}'),
             // UI-only Vasta split (first item only) – not saved to API
             // if (showVastaSplit) ...[

@@ -971,6 +971,12 @@ class CustomerDetailsProvider extends ChangeNotifier {
   TextEditingController feasibilityFeeThreeController = TextEditingController();
   TextEditingController registrationFeeThreeController =
       TextEditingController();
+  bool _isAdditionalGstRequired = false;
+  bool get isAdditionalGstRequired => _isAdditionalGstRequired;
+  set isAdditionalGstRequired(bool value) {
+    _isAdditionalGstRequired = value;
+    notifyListeners();
+  }
 
   // when qutaion item is tick in company
   TextEditingController newItemNameController = TextEditingController();
@@ -2493,7 +2499,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
         }
       }
     }
-    if (isQuotationFieldVisible(6)) {
+    if (isQuotationFieldVisible(6) || _isAdditionalGstRequired) {
       final gstText = itemGstPercentController.text.trim();
       if (gstText.isEmpty || double.tryParse(gstText) == null) {
         missingFields.add(getQuotationFieldName(6, 'GST %'));
@@ -2607,6 +2613,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
       AdCESS: adCess,
       Unit: itemUnitController.text.trim(),
       Amount: amount,
+      AdditionalGSTRequired: _isAdditionalGstRequired ? 1 : 0,
     );
 
     if (_editIndex != null && _editIndex! >= 0 && _editIndex! < _items.length) {
@@ -2718,7 +2725,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
     // GST should be calculated on the total price (unitPrice * quantity)
     double gst = 0.0;
-    if (isQuotationFieldVisible(6)) {
+    if (isQuotationFieldVisible(6) || _isAdditionalGstRequired) {
       // if (_isVastaFirstItemCalculation()) {
       //   final partAt5 = baseAmount * 0.70;
       //   final partAt18 = baseAmount * 0.30;
@@ -2749,6 +2756,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     itemUnitController.clear();
     itemHsnController.clear();
     _totalAmount = 0;
+    _isAdditionalGstRequired = false;
     notifyListeners();
   }
 
@@ -2767,6 +2775,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
       itemUnitController.text = itemToEdit.Unit;
       itemHsnController.text = itemToEdit.Hsn;
       itemGstController.text = itemToEdit.GST.toString();
+      _isAdditionalGstRequired = itemToEdit.AdditionalGSTRequired == 1;
 
       if (SettingsProvider().quotationItemAdhyaglobal == 1) {
         itemTotalController.text = itemToEdit.Amount.toStringAsFixed(2);
@@ -4547,6 +4556,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     registrationFeeThreeController.clear();
     aggregatedPriceFrom = 0.0;
     aggregatedPriceTo = 0.0;
+    _isAdditionalGstRequired = false;
     if (notify) {
       notifyListeners();
     }
@@ -4672,6 +4682,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
       items[i].AdCESS = quotationDetails[i].AdCESS.toDouble();
       items[i].Unit = quotationDetails[i].Unit;
       items[i].Hsn = quotationDetails[i].hsn;
+      items[i].AdditionalGSTRequired =
+          quotationDetails[i].AdditionalGSTRequired;
     }
 
     // Notify listeners about the change

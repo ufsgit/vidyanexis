@@ -254,8 +254,38 @@ class _AddItemDialogState extends State<AddItemDialog> {
                 const SizedBox(height: 16),
               ],
 
+              // Additional GST Required Checkbox
+              if (provider.isQuotationFieldVisible(111)) ...[
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(
+                    provider.getQuotationFieldName(
+                        111, 'Additional GST Required'),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textBlack,
+                    ),
+                  ),
+                  value: provider.isAdditionalGstRequired,
+                  onChanged: (value) {
+                    provider.isAdditionalGstRequired = value ?? false;
+                    if (isAmountEditable) {
+                      if (provider.itemTotalController.text.trim().isNotEmpty) {
+                        _reverseCalculateFromAmount(
+                            provider, provider.itemTotalController.text);
+                      }
+                    } else {
+                      provider.calculateTotalAmount();
+                    }
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
+
               // GST %
-              if (provider.isQuotationFieldVisible(6)) ...[
+              if (provider.isQuotationFieldVisible(6) || provider.isAdditionalGstRequired) ...[
                 CustomTextField(
                   controller: provider.itemGstPercentController,
                   labelText: provider.getQuotationFieldName(6, 'GST %'),
@@ -286,7 +316,7 @@ class _AddItemDialogState extends State<AddItemDialog> {
               ],
 
               // GST (read-only)
-              if (provider.isQuotationFieldVisible(7)) ...[
+              if (provider.isQuotationFieldVisible(7) || provider.isAdditionalGstRequired) ...[
                 CustomTextField(
                   controller: provider.itemGstController,
                   labelText: provider.getQuotationFieldName(7, 'GST'),
@@ -332,7 +362,7 @@ class _AddItemDialogState extends State<AddItemDialog> {
               ],
 
               // Amount (editable when permission 88 == 1, otherwise read-only)
-              if (provider.isQuotationFieldVisible(9)) ...[
+              if (provider.isQuotationFieldVisible(9) || provider.isAdditionalGstRequired) ...[
                 CustomTextField(
                   controller: provider.itemTotalController,
                   labelText: provider.getQuotationFieldName(9, 'Amount'),

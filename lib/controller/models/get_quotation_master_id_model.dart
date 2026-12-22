@@ -413,6 +413,7 @@ class QuotationDetail {
   double AdCESS;
   String Unit;
   String hsn;
+  int AdditionalGSTRequired;
 
   QuotationDetail({
     required this.amount,
@@ -427,6 +428,7 @@ class QuotationDetail {
     required this.AdCESS,
     required this.Unit,
     required this.hsn,
+    this.AdditionalGSTRequired = 0,
   });
 
   factory QuotationDetail.fromJson(Map<String, dynamic> json) {
@@ -443,6 +445,9 @@ class QuotationDetail {
       AdCESS: toDouble(json['AdCESS']),
       Unit: toStr(json['Unit']),
       hsn: toStr(json['HSN']),
+      AdditionalGSTRequired: json['Additional_GST'] is num
+          ? (json['Additional_GST'] as num).toInt()
+          : toInt(json['Additional_GST']),
     );
   }
 }

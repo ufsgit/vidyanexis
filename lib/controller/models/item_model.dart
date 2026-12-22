@@ -10,6 +10,7 @@ class Item {
   double GSTPercent;
   double AdCESS;
   String Unit;
+  int AdditionalGSTRequired;
   String? priceRangeFrom;
   String? priceRangeTo;
 
@@ -25,6 +26,7 @@ class Item {
     required this.AdCESS,
     required this.Unit,
     required this.Amount,
+    this.AdditionalGSTRequired = 0,
     this.priceRangeFrom,
     this.priceRangeTo,
   });
@@ -42,6 +44,7 @@ class Item {
       'GSTPercent': GSTPercent,
       'AdCESS': AdCESS,
       'Unit': Unit,
+      'Additional_GST': AdditionalGSTRequired,
       'Price_Range_From': priceRangeFrom,
       'Price_Range_To': priceRangeTo,
     };
@@ -64,8 +67,15 @@ class Item {
       AdCESS: json['AdCESS'],
       Unit: json['Unit'],
       Amount: json['Amount'],
+      AdditionalGSTRequired: _toFlagInt(json['Additional_GST']),
       priceRangeFrom: json['Price_Range_From']?.toString(),
       priceRangeTo: json['Price_Range_To']?.toString(),
     );
   }
+}
+
+int _toFlagInt(dynamic value) {
+  if (value is bool) return value ? 1 : 0;
+  if (value is num) return value.toInt();
+  return int.tryParse(value?.toString() ?? '') ?? 0;
 }
