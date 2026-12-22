@@ -1008,29 +1008,36 @@ class LeadsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setDateFilter(String title) {
+  DateTime _todayDateOnly() {
     final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  DateTime _clampToToday(DateTime date) {
+    final today = _todayDateOnly();
+    final normalized = DateTime(date.year, date.month, date.day);
+    return normalized.isAfter(today) ? today : normalized;
+  }
+
+  void setDateFilter(String title) {
+    final today = _todayDateOnly();
 
     switch (title) {
       case 'Yesterday':
-        _fromDate = now.subtract(const Duration(days: 1));
-        _toDate = now.subtract(const Duration(days: 1));
+        _fromDate = today.subtract(const Duration(days: 1));
+        _toDate = today.subtract(const Duration(days: 1));
         break;
       case 'Today':
-        _fromDate = now;
-        _toDate = now;
-        break;
-      case 'Tomorrow':
-        _fromDate = now.add(const Duration(days: 1));
-        _toDate = now.add(const Duration(days: 1));
+        _fromDate = today;
+        _toDate = today;
         break;
       case 'This Week':
-        _fromDate = now.subtract(Duration(days: now.weekday - 1));
-        _toDate = now.add(Duration(days: 7 - now.weekday));
+        _fromDate = today.subtract(Duration(days: today.weekday - 1));
+        _toDate = today;
         break;
       case 'This Month':
-        _fromDate = DateTime(now.year, now.month, 1);
-        _toDate = DateTime(now.year, now.month + 1, 0);
+        _fromDate = DateTime(today.year, today.month, 1);
+        _toDate = today;
         break;
       default:
         _fromDate = null;
@@ -1042,27 +1049,41 @@ class LeadsProvider extends ChangeNotifier {
   }
 
   void setFromDate(DateTime date) {
-    _fromDate = date;
+    _fromDate = _clampToToday(date);
+    if (_toDate != null && _toDate!.isBefore(_fromDate!)) {
+      _toDate = _fromDate;
+    }
     _selectedDateFilterIndex = -1;
     formatDate();
     notifyListeners();
   }
 
   void setToDate(DateTime date) {
-    _toDate = date;
+    _toDate = _clampToToday(date);
+    if (_fromDate != null && _toDate!.isBefore(_fromDate!)) {
+      _fromDate = _toDate;
+    }
     _selectedDateFilterIndex = -1;
     formatDate();
     notifyListeners();
   }
 
   Future<void> selectDate(BuildContext context, bool isFromDate) async {
+    final today = _todayDateOnly();
+    final rawInitial =
+        isFromDate ? (_fromDate ?? today) : (_toDate ?? today);
+    final initial = _clampToToday(rawInitial);
+    final minDate = DateTime(2000);
+    final first = (!isFromDate && _fromDate != null && !_fromDate!.isAfter(today))
+        ? _fromDate!
+        : minDate;
+    final safeInitial = initial.isBefore(first) ? first : initial;
+
     DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: isFromDate
-          ? (_fromDate ?? DateTime.now())
-          : (_toDate ?? DateTime.now()),
-      firstDate: DateTime(2000), // Minimum date
-      lastDate: DateTime(2101), // Maximum date
+      initialDate: safeInitial,
+      firstDate: first,
+      lastDate: today,
     );
 
     if (pickedDate != null) {
