@@ -26,6 +26,7 @@ class AudioFileProvider extends ChangeNotifier {
   final AudioRecorder _audioRecorder = AudioRecorder();
   bool _isRecording = false;
   bool _isRecordingPaused = false;
+  Future<void>? _pendingStopFuture;
   String? _currentRecordingPath;
   Duration _recordingDuration = Duration.zero;
   late DateTime _recordingStartTime;
@@ -885,13 +886,31 @@ class AudioFileProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> ensureRecordingStopped() async {
+    if (_pendingStopFuture != null) {
+      await _pendingStopFuture;
+    }
+    if (_isRecording) {
+      if (kIsWeb && _nativeMediaRecorder != null) {
+        await stopNativeWebRecording();
+      } else {
+        await stopRecording();
+      }
+    }
+  }
+
   Future<void> stopRecording() async {
+    if (_pendingStopFuture != null) {
+      await _pendingStopFuture;
+      return;
+    }
+    final completer = Completer<void>();
+    _pendingStopFuture = completer.future;
     try {
       if (_isRecording) {
         print('Stopping recording...');
         final path = await _audioRecorder.stop();
         print('Recording stopped, path: $path');
-        clearAudios();
 
         _isRecording = false;
         _isRecordingPaused = false;
@@ -915,6 +934,11 @@ class AudioFileProvider extends ChangeNotifier {
       _isRecordingPaused = false;
       _recordingTimer?.cancel();
       notifyListeners();
+    } finally {
+      _pendingStopFuture = null;
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
     }
   }
 
@@ -923,21 +947,27 @@ class AudioFileProvider extends ChangeNotifier {
     try {
       print('Saving web recorded audio from path: $path');
 
-      // Add a small delay to ensure the browser has fully populated the blob
-      await Future.delayed(const Duration(milliseconds: 1000));
-
-      // Fetch the actual audio bytes from the blob URL
+      // Fetch the actual audio bytes from the blob URL (with brief retry if needed)
       Uint8List audioData = Uint8List(0);
-      try {
-        final response = await http.get(Uri.parse(path));
-        if (response.statusCode == 200) {
-          audioData = response.bodyBytes;
-          print('✓ Read ${audioData.length} bytes from blob URL');
-        } else {
-          print('Failed to load blob URL: ${response.statusCode}');
+      for (int attempt = 0; attempt < 3; attempt++) {
+        try {
+          final response = await http.get(Uri.parse(path));
+          if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
+            audioData = response.bodyBytes;
+            print('✓ Read ${audioData.length} bytes from blob URL');
+            break;
+          } else {
+            print('Attempt ${attempt + 1}: blob status ${response.statusCode}, bytes=${response.bodyBytes.length}');
+          }
+        } catch (e) {
+          print('Attempt ${attempt + 1} error fetching blob data: $e');
         }
-      } catch (e) {
-        print('Error fetching blob data: $e');
+        await Future.delayed(const Duration(milliseconds: 250));
+      }
+
+      if (audioData.isEmpty) {
+        print('ERROR: Recorded web audio data is empty');
+        return;
       }
 
       final fileName =

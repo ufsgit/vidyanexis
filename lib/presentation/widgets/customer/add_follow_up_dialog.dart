@@ -401,6 +401,9 @@ class _AddFollowupDialogState extends State<AddFollowupDialog> {
       return;
     }
 
+    // Ensure any active/pending recording is stopped before uploading
+    await audioProvider.ensureRecordingStopped();
+
     // Upload audio files if any
     List<Map<String, String>> uploadedAudioFiles = [];
     if (audioProvider.audios.isNotEmpty) {
@@ -429,12 +432,12 @@ class _AddFollowupDialogState extends State<AddFollowupDialog> {
       audioFiles: uploadedAudioFiles,
     );
 
-    if (success && mounted) {
-      Navigator.of(context).pop();
+    if (success) {
+      audioProvider.clearAudios();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
     }
-
-    // Clear audio files after successful save
-    audioProvider.clearAudios();
   }
 
   bool _validateFollowUpForm(

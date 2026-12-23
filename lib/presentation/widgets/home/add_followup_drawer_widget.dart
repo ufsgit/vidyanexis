@@ -492,6 +492,9 @@ class _AddFollowupDrawerWidgetState extends State<AddFollowupDrawerWidget> {
     )) {
       return;
     }
+ 
+    // Ensure any active/pending recording is stopped before uploading
+    await audioProvider.ensureRecordingStopped();
 
     // Upload audio files if any
     List<Map<String, String>> uploadedAudioFiles = [];
@@ -520,12 +523,12 @@ class _AddFollowupDrawerWidgetState extends State<AddFollowupDrawerWidget> {
       audioFiles: uploadedAudioFiles,
     );
 
-    if (success && mounted) {
-      Navigator.of(context).pop();
+    if (success) {
+      audioProvider.clearAudios();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
     }
-
-    // Clear audio files after successful save
-    audioProvider.clearAudios();
   }
 
   Widget _buildAudioSection(AudioFileProvider provider) {
