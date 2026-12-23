@@ -2739,7 +2739,10 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                 // ),
 
                                                                 // Address Details
-                                                                CustomerCard(
+                                                       if (settingsprovider
+                                                                            .menuIsViewMap[
+                                                                        205] ==
+                                                                    1) CustomerCard(
                                                                   title:
                                                                       "Address Details",
                                                                   content: [
@@ -2897,7 +2900,9 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                       ],
                                                                     ),
                                                                   ],
+                                                            
                                                                 ),
+                                                            
                                                                 // Additional Details
                                                                 if (settingsprovider
                                                                             .menuIsViewMap[
