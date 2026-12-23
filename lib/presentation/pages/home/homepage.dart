@@ -71,6 +71,7 @@ import 'package:vidyanexis/presentation/pages/reports/total_outstanding_report_p
 import 'package:vidyanexis/presentation/pages/reports/outstanding_report_page.dart';
 import 'package:vidyanexis/presentation/pages/settings/settings_page.dart';
 import 'package:vidyanexis/presentation/pages/agency_payment/agency_payment_page.dart';
+import 'package:vidyanexis/presentation/pages/advance/advance_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/task_summary_report_screen.dart';
 import 'package:vidyanexis/presentation/widgets/home/side_bar_widget.dart';
 import 'package:vidyanexis/presentation/pages/reports/lead_status_report_screen.dart';
@@ -418,6 +419,12 @@ class _HomePageState extends State<HomePage> {
           title: 'Agency payment',
           iconPath: 'assets/images/banknotes.svg',
           baseContent: const AgencyPaymentPage(),
+        ),
+      if (settingsProvider.menuIsViewMap[268].toString() == '1')
+        SidebarOption(
+          title: 'Advance',
+          iconPath: 'assets/images/banknotes.svg',
+          baseContent: const AdvancePage(),
         ),
       if (settingsProvider.menuIsViewMap[36].toString() == '1')
         SidebarOption(

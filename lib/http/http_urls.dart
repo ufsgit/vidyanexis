@@ -587,4 +587,7 @@ class HttpUrls {
   static String Work_completion_report_new =
       "lead/get_pdf_work_completion_report_al_raisi";
   static String Net_meter_request1 = "lead/get_pdf_net_meter_application";
+  static String getAdvance = "lead/Get_Advance";
+  static String saveAdvance = "lead/Save_Advance";
+  static String deleteAdvance = "lead/Delete_Advance";
 }

@@ -97,6 +97,7 @@ import 'package:vidyanexis/controller/project_duration_report_provider.dart';
 import 'package:vidyanexis/controller/lead_creation_report_provider.dart';
 import 'package:vidyanexis/controller/report_upload_provider.dart';
 import 'package:vidyanexis/controller/agency_payment_provider.dart';
+import 'package:vidyanexis/controller/advance_provider.dart';
 
 final GlobalKey<ScaffoldMessengerState> navigatorKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -250,6 +251,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => LeadCreationDetailsProvider()),
         ChangeNotifierProvider(create: (context) => CalendarTabProvider()),
         ChangeNotifierProvider(create: (_) => AgencyPaymentProvider()),
+        ChangeNotifierProvider(create: (_) => AdvanceProvider()),
       ],
       child: MaterialApp.router(
         scrollBehavior: const MaterialScrollBehavior().copyWith(
