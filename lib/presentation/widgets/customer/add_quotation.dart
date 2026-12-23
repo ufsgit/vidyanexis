@@ -852,6 +852,11 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
                                       ),
                                     ],
                                     onItemSelected: (value) {
+                                      if (value ==
+                                          customerDetailsProvider
+                                              .selectedQuotationType) {
+                                        return;
+                                      }
                                       customerDetailsProvider
                                               .selectedQuotationType =
                                           value;

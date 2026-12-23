@@ -1728,6 +1728,26 @@ class CustomerDetailsProvider extends ChangeNotifier {
   Future<void> getCustomFieldsByQuotationId(BuildContext context) async {
     try {
       _isLoadingQuotationCustomFields = true;
+
+      // Preserve user-entered/selected values before refreshing fields
+      final Map<int, String> preservedValues = {};
+      for (final field in _customFieldQuotation) {
+        final id = field.customFieldId;
+        final val = field.datavalue?.trim() ?? '';
+        if (id != null && val.isNotEmpty) {
+          preservedValues[id] = field.datavalue!;
+        }
+      }
+      final currentWidgetValues =
+          customFieldQuotationKey.currentState?.getFieldValues() ?? [];
+      for (final fv in currentWidgetValues) {
+        final id = fv.customFieldId;
+        final val = fv.value?.trim() ?? '';
+        if (id != null && val.isNotEmpty) {
+          preservedValues[id] = fv.value!;
+        }
+      }
+
       _customFieldQuotation.clear();
       final response = await HttpRequest.httpGetRequest(
           endPoint:
@@ -1748,10 +1768,13 @@ class CustomerDetailsProvider extends ChangeNotifier {
           populateCustomFieldsFromMaster(_savedMasterCustomFields);
         } else {
           for (final field in _customFieldQuotation) {
-            if (field.customFieldId != null &&
-                (field.datavalue?.isNotEmpty ?? false)) {
+            final id = field.customFieldId;
+            if (id != null && preservedValues.containsKey(id)) {
+              field.datavalue = preservedValues[id];
+            }
+            if (id != null && (field.datavalue?.isNotEmpty ?? false)) {
               customFieldQuotationKey.currentState
-                  ?.updateFieldValue(field.customFieldId!, field.datavalue);
+                  ?.updateFieldValue(id, field.datavalue);
             }
           }
         }
