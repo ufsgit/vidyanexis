@@ -256,29 +256,57 @@ class _AddItemDialogState extends State<AddItemDialog> {
 
               // Additional GST Required Checkbox
               if (provider.isQuotationFieldVisible(111)) ...[
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(
-                    provider.getQuotationFieldName(
-                        111, 'Additional GST Required'),
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textBlack,
-                    ),
-                  ),
-                  value: provider.isAdditionalGstRequired,
-                  onChanged: (value) {
-                    provider.isAdditionalGstRequired = value ?? false;
-                    if (isAmountEditable) {
-                      if (provider.itemTotalController.text.trim().isNotEmpty) {
-                        _reverseCalculateFromAmount(
-                            provider, provider.itemTotalController.text);
+                Builder(
+                  builder: (context) {
+                    void toggleAdditionalGst(bool nextValue) {
+                      FocusScope.of(context).unfocus();
+                      setState(() {
+                        provider.isAdditionalGstRequired = nextValue;
+                      });
+                      if (isAmountEditable) {
+                        if (provider.itemTotalController.text
+                            .trim()
+                            .isNotEmpty) {
+                          _reverseCalculateFromAmount(
+                              provider, provider.itemTotalController.text);
+                        }
+                      } else {
+                        provider.calculateTotalAmount();
                       }
-                    } else {
-                      provider.calculateTotalAmount();
                     }
+
+                    return MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => toggleAdditionalGst(
+                            !provider.isAdditionalGstRequired),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              Checkbox(
+                                value: provider.isAdditionalGstRequired,
+                                onChanged: (value) =>
+                                    toggleAdditionalGst(value ?? false),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  provider.getQuotationFieldName(
+                                      111, 'Additional GST Required'),
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textBlack,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
                   },
                 ),
                 const SizedBox(height: 8),
