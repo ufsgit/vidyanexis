@@ -139,6 +139,7 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
           'Material',
           'Brand',
           'Specifications',
+          'Remarks',
           'Quantity',
           'Purchase from',
         ],
@@ -149,7 +150,8 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
             'Sl.No': index + 1,
             'Material': item.itemName,
             'Brand': item.serialNo,
-            'Specifications': item.remarks,
+            'Specifications': item.specification,
+            'Remarks': item.remarks,
             'Quantity': item.quantity,
             'Purchase from': item.purchaseFrom,
           };
@@ -192,6 +194,7 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
           matches = matches ||
               item.serialNo.toLowerCase().contains(query) ||
               item.remarks.toLowerCase().contains(query) ||
+              item.specification.toLowerCase().contains(query) ||
               item.purchaseFrom.toLowerCase().contains(query);
         }
 
@@ -831,7 +834,15 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                                                         },
                                                         onSpecsChanged:
                                                             (value) {
-                                                          // Specifications → Remarks
+                                                          // Specifications → specification
+                                                          expenseProvider
+                                                              .updateItemSpecification(
+                                                                  originalIndex,
+                                                                  value);
+                                                        },
+                                                        onRemarksChanged:
+                                                            (value) {
+                                                          // Remarks → remarks
                                                           expenseProvider
                                                               .updateItemRemarks(
                                                                   originalIndex,
@@ -1745,7 +1756,8 @@ class _AdvancedItemTileState extends State<_AdvancedItemTile> {
 // ESAT Item Tile (BOM style)
 // Mapping:
 //   Brand           → serialNo      (Serial_No)
-//   Specifications  → remarks       (Remarks)
+//   Specifications  → specification (Specification)
+//   Remarks         → remarks       (Remarks)
 //   Purchase from   → purchaseFrom  (Purchase_From)
 // ─────────────────────────────────────────────────────────────
 class _EsatItemTile extends StatefulWidget {
@@ -1755,6 +1767,7 @@ class _EsatItemTile extends StatefulWidget {
   final ValueChanged<String> onQuantityChanged;
   final ValueChanged<String> onBrandChanged;
   final ValueChanged<String> onSpecsChanged;
+  final ValueChanged<String> onRemarksChanged;
   final ValueChanged<String> onPurchaseFromChanged;
   final VoidCallback onDelete;
 
@@ -1765,6 +1778,7 @@ class _EsatItemTile extends StatefulWidget {
     required this.onQuantityChanged,
     required this.onBrandChanged,
     required this.onSpecsChanged,
+    required this.onRemarksChanged,
     required this.onPurchaseFromChanged,
     required this.onDelete,
   });
@@ -1776,6 +1790,7 @@ class _EsatItemTile extends StatefulWidget {
 class _EsatItemTileState extends State<_EsatItemTile> {
   late TextEditingController _brandController;
   late TextEditingController _specsController;
+  late TextEditingController _remarksController;
   late TextEditingController _qtyController;
   late TextEditingController _purchaseFromController;
 
@@ -1787,7 +1802,8 @@ class _EsatItemTileState extends State<_EsatItemTile> {
 
   void _initControllers() {
     _brandController = TextEditingController(text: widget.item.serialNo);
-    _specsController = TextEditingController(text: widget.item.remarks);
+    _specsController = TextEditingController(text: widget.item.specification);
+    _remarksController = TextEditingController(text: widget.item.remarks);
     _qtyController = TextEditingController(
         text: widget.item.quantity == 0 ? '' : widget.item.quantity.toString());
     _purchaseFromController =
@@ -1799,7 +1815,8 @@ class _EsatItemTileState extends State<_EsatItemTile> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.item.itemId != widget.item.itemId) {
       _brandController.text = widget.item.serialNo;
-      _specsController.text = widget.item.remarks;
+      _specsController.text = widget.item.specification;
+      _remarksController.text = widget.item.remarks;
       _qtyController.text =
           widget.item.quantity == 0 ? '' : widget.item.quantity.toString();
       _purchaseFromController.text = widget.item.purchaseFrom;
@@ -1810,6 +1827,7 @@ class _EsatItemTileState extends State<_EsatItemTile> {
   void dispose() {
     _brandController.dispose();
     _specsController.dispose();
+    _remarksController.dispose();
     _qtyController.dispose();
     _purchaseFromController.dispose();
     super.dispose();
@@ -1903,6 +1921,16 @@ class _EsatItemTileState extends State<_EsatItemTile> {
             ),
             const SizedBox(height: 14),
             TextFormField(
+              controller: _specsController,
+              onChanged: widget.onSpecsChanged,
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+              decoration: _fieldDecoration(
+                label: 'Specifications',
+                hint: 'e.g. 3 KW, 550 W, 4 sq mm',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
               controller: _brandController,
               onChanged: widget.onBrandChanged,
               style: GoogleFonts.plusJakartaSans(fontSize: 13),
@@ -1913,12 +1941,12 @@ class _EsatItemTileState extends State<_EsatItemTile> {
             ),
             const SizedBox(height: 12),
             TextFormField(
-              controller: _specsController,
-              onChanged: widget.onSpecsChanged,
+              controller: _remarksController,
+              onChanged: widget.onRemarksChanged,
               style: GoogleFonts.plusJakartaSans(fontSize: 13),
               decoration: _fieldDecoration(
-                label: 'Specifications',
-                hint: 'e.g. 3 KW, 550 W, 4 sq mm',
+                label: 'Remarks',
+                hint: 'Enter remark',
               ),
             ),
             const SizedBox(height: 12),
@@ -1989,6 +2017,7 @@ class _EsatItemTileState extends State<_EsatItemTile> {
               ),
               const SizedBox(width: 6),
               Expanded(
+                flex: 3,
                 child: Text(
                   item.itemName,
                   style: GoogleFonts.plusJakartaSans(
@@ -1998,6 +2027,19 @@ class _EsatItemTileState extends State<_EsatItemTile> {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 4,
+                child: TextFormField(
+                  controller: _specsController,
+                  onChanged: widget.onSpecsChanged,
+                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  decoration: _fieldDecoration(
+                    label: 'Specifications',
+                    hint: 'e.g. 3 KW, 550 W, 4 sq mm',
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -2029,12 +2071,12 @@ class _EsatItemTileState extends State<_EsatItemTile> {
               Expanded(
                 flex: 4,
                 child: TextFormField(
-                  controller: _specsController,
-                  onChanged: widget.onSpecsChanged,
+                  controller: _remarksController,
+                  onChanged: widget.onRemarksChanged,
                   style: GoogleFonts.plusJakartaSans(fontSize: 13),
                   decoration: _fieldDecoration(
-                    label: 'Specifications',
-                    hint: 'e.g. 3 KW, 550 W, 4 sq mm',
+                    label: 'Remarks',
+                    hint: 'Enter remark',
                   ),
                 ),
               ),

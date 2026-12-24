@@ -50,11 +50,12 @@ class StockUseItems {
   double amount;
   bool isChecked;
   double total;
-  String serialNo;          
+  String serialNo;
   String remarks;
+  String specification;
   double quantityIn;
   double quantityOut;
-  double quantityBalance;   
+  double quantityBalance;
   String purchaseFrom;
 
   StockUseItems({
@@ -71,6 +72,7 @@ class StockUseItems {
     this.total = 0.0,
     this.serialNo = '',
     this.remarks = '',
+    this.specification = '',
     this.quantityIn = 0.0,
     this.quantityOut = 0.0,
     this.quantityBalance = 0.0,
@@ -102,9 +104,14 @@ class StockUseItems {
       total: double.tryParse(json['Total']?.toString() ?? '0') ?? 0.0,
       serialNo: json['Serial_No']?.toString() ?? '',
       remarks: json['Remarks']?.toString() ?? '',
-      quantityIn: double.tryParse(json['Quantity_In']?.toString() ?? "0") ?? 0.0,
-      quantityOut: double.tryParse(json['Quantity_Out']?.toString() ?? "0") ?? 0.0,
-      quantityBalance: double.tryParse(json['Quantity_Balance']?.toString() ?? "0") ?? 0.0,
+      specification:
+          (json['Specification'] ?? json['specification'] ?? '').toString(),
+      quantityIn:
+          double.tryParse(json['Quantity_In']?.toString() ?? "0") ?? 0.0,
+      quantityOut:
+          double.tryParse(json['Quantity_Out']?.toString() ?? "0") ?? 0.0,
+      quantityBalance:
+          double.tryParse(json['Quantity_Balance']?.toString() ?? "0") ?? 0.0,
       purchaseFrom: json['Purchase_From']?.toString() ?? '',
     );
   }
@@ -124,6 +131,7 @@ class StockUseItems {
       'Total': total,
       'Serial_No': serialNo,
       'Remarks': remarks,
+      'specification': specification,
       'Quantity_In': quantityIn,
       'Quantity_Out': quantityOut,
       'Quantity_Balance': quantityBalance,

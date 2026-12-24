@@ -1040,6 +1040,13 @@ class StockUseProvider extends ChangeNotifier {
     }
   }
 
+  void updateItemSpecification(int index, String value) {
+    if (index >= 0 && index < stockUseItems.length) {
+      stockUseItems[index].specification = value;
+      // NO notifyListeners()
+    }
+  }
+
   void updateItemQtyIn(int index, String value) {
     if (index < 0 || index >= stockUseItems.length) return;
     stockUseItems[index].quantityIn = double.tryParse(value) ?? 0.0;
@@ -1069,11 +1076,11 @@ class StockUseProvider extends ChangeNotifier {
   }
 
   void updateItemPurchaseFrom(int index, String value) {
-  if (index >= 0 && index < stockUseItems.length) {
-    stockUseItems[index].purchaseFrom = value;
-    // NO notifyListeners()
+    if (index >= 0 && index < stockUseItems.length) {
+      stockUseItems[index].purchaseFrom = value;
+      // NO notifyListeners()
+    }
   }
-}
 
   void deleteStockUseItem(int index) {
     if (index >= 0 && index < stockUseItems.length) {
@@ -1157,16 +1164,18 @@ class StockUseProvider extends ChangeNotifier {
               .where((item) => item.isActive == 1)
               .toList();
 
-          _itemListStock = items.map((item) => ItemListStock(
-              stockId: item.stockId,
-              itemId: item.itemId,
-              itemName: item.itemName,
-              categoryId: item.categoryId,
-              categoryName: item.categoryName,
-              unitPrice: item.unitPrice,
-              primaryCheckBox: item.primaryCheckBox,
-              total: item.total,
-          )).toList();
+          _itemListStock = items
+              .map((item) => ItemListStock(
+                    stockId: item.stockId,
+                    itemId: item.itemId,
+                    itemName: item.itemName,
+                    categoryId: item.categoryId,
+                    categoryName: item.categoryName,
+                    unitPrice: item.unitPrice,
+                    primaryCheckBox: item.primaryCheckBox,
+                    total: item.total,
+                  ))
+              .toList();
 
           // Reset and Pre-populate stockUseItems
           _stockUseItems = _itemListStock.map((stockItem) {
@@ -1216,7 +1225,17 @@ class StockUseProvider extends ChangeNotifier {
     final result = await FilePicker.platform.pickFiles(
       allowMultiple: true,
       type: FileType.custom,
-      allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv'],
+      allowedExtensions: [
+        'jpg',
+        'jpeg',
+        'png',
+        'pdf',
+        'doc',
+        'docx',
+        'xls',
+        'xlsx',
+        'csv'
+      ],
     );
 
     if (result != null) {
@@ -2009,9 +2028,11 @@ class StockUseProvider extends ChangeNotifier {
               _stockUseItems[i].unitName = matchingSavedItem.unitName;
               _stockUseItems[i].serialNo = matchingSavedItem.serialNo;
               _stockUseItems[i].remarks = matchingSavedItem.remarks;
+              _stockUseItems[i].specification = matchingSavedItem.specification;
               _stockUseItems[i].quantityIn = matchingSavedItem.quantityIn;
               _stockUseItems[i].quantityOut = matchingSavedItem.quantityOut;
-              _stockUseItems[i].quantityBalance = matchingSavedItem.quantityBalance;
+              _stockUseItems[i].quantityBalance =
+                  matchingSavedItem.quantityBalance;
               _stockUseItems[i].purchaseFrom = matchingSavedItem.purchaseFrom;
             } else {
               _stockUseItems[i].isChecked = false;
