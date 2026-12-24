@@ -28,6 +28,7 @@ import 'package:vidyanexis/presentation/pages/inventory/expense_management.dart'
 import 'package:vidyanexis/presentation/pages/inventory/inventory_page.dart';
 import 'package:vidyanexis/presentation/pages/location/location_tracking_page.dart';
 import 'package:vidyanexis/presentation/pages/agency_payment/agency_payment_page.dart';
+import 'package:vidyanexis/presentation/pages/advance/advance_page.dart';
 import 'package:vidyanexis/presentation/pages/login/login_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/complaint_page_reports_mobile.dart';
 import 'package:vidyanexis/presentation/pages/reports/enquiry_source_summary_report_screen.dart';
@@ -431,6 +432,17 @@ class _SidebarDrawerState extends State<SidebarDrawer> {
                     title: 'Agency payment',
                     iconPath: 'assets/images/banknotes.svg',
                     page: const AgencyPaymentPage(),
+                    sideProvider: sideProvider,
+                    activeColor: const Color(0xFF1E88E5),
+                    lightColor: const Color(0xFFE3F2FD),
+                  ),
+                if ((settingsProvider.menuIsViewMap[268] ?? 0).toString() ==
+                    '1')
+                  _buildModernMenuItem(
+                    context: context,
+                    title: 'Advance',
+                    iconPath: 'assets/images/banknotes.svg',
+                    page: const AdvancePage(),
                     sideProvider: sideProvider,
                     activeColor: const Color(0xFF1E88E5),
                     lightColor: const Color(0xFFE3F2FD),
