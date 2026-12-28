@@ -3994,6 +3994,50 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                 ),
                                                               if (settingsprovider
                                                                               .menuIsViewMap[
+                                                                          269] ==
+                                                                      1 &&
+                                                                  sideprovider
+                                                                          .name !=
+                                                                      'Lead /')
+                                                                CustomElevatedButton(
+                                                                  radius: 4,
+                                                                  backgroundColor:
+                                                                      AppColors
+                                                                          .whiteColor,
+                                                                  borderColor:
+                                                                      AppColors
+                                                                          .bluebutton,
+                                                                  textColor:
+                                                                      AppColors
+                                                                          .bluebutton,
+                                                                  buttonText:
+                                                                      'MNRE Agreement Peaktron',
+                                                                  onPressed:
+                                                                      () async {
+                                                                    PdfActionHelper
+                                                                        .showPdfOptions(
+                                                                      context:
+                                                                          context,
+                                                                      title:
+                                                                          'MNRE Agreement Peaktron',
+                                                                      pdfUrl:
+                                                                          '${HttpUrls.getPdfMnreAgreementPeaktron}${widget.customerId}',
+                                                                      onGenerate:
+                                                                          () async {
+                                                                        await Loader.showLoader(
+                                                                            context);
+                                                                        final bytes =
+                                                                            await customerDetailsProvider.getAnnexurePdfBytes('${HttpUrls.getPdfMnreAgreementPeaktron}${widget.customerId}');
+                                                                        Loader.stopLoader(
+                                                                            context);
+                                                                        return bytes ??
+                                                                            Uint8List(0);
+                                                                      },
+                                                                    );
+                                                                  },
+                                                                ),
+                                                              if (settingsprovider
+                                                                              .menuIsViewMap[
                                                                           105] ==
                                                                       1 &&
                                                                   sideprovider
@@ -7565,6 +7609,13 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           buttonText: 'Annexture3',
           dialogTitle: 'Annexture 3',
           urlEndpoint: HttpUrls.getPdfAnnexure3,
+        ),
+      if (hasMenuPerm(269))
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'MNRE Agreement Peaktron',
+          urlEndpoint: HttpUrls.getPdfMnreAgreementPeaktron,
         ),
       if (hasMenuPerm(110))
         _buildPdfUrlActionButton(

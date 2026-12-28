@@ -442,6 +442,7 @@ class HttpUrls {
   static String getPdfAnnexure1 = "lead/get_pdf_annexure1/";
   static String getPdfAnnexure2 = "lead/get_pdf_annexure2/";
   static String getPdfAnnexure3 = "lead/get_pdf_annexure3/";
+  static String getPdfMnreAgreementPeaktron = "lead/get_pdf_mnre_agreement_peaktron/";
   static String getPdfNetMeterAgreement = "lead/get_pdf_net_meter_agreement/";
   static String getPdfMnreAgreement = "lead/get_pdf_mnre_agreement/";
   static String getPdfLoanAgreement = "lead/get_pdf_loan_agreement/";
