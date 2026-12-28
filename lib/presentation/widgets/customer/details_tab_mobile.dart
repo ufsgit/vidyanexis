@@ -5,6 +5,8 @@ import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/lead_details_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
+import 'package:vidyanexis/controller/leads_provider.dart';
+import 'package:vidyanexis/presentation/widgets/customer/additional_details_mobile.dart';
 import 'package:vidyanexis/presentation/widgets/customer/category_download_dialog.dart';
 import 'package:vidyanexis/presentation/widgets/customer/label_value_widget.dart';
 import 'package:vidyanexis/presentation/widgets/customer/tile_widget.dart';
@@ -49,6 +51,7 @@ class _DetailsTabMobileState extends State<DetailsTabMobile> {
     final dropDownProvider = Provider.of<DropDownProvider>(context);
     final customerDetailsProvider =
         Provider.of<CustomerDetailsProvider>(context, listen: false);
+    final leadsProvider = Provider.of<LeadsProvider>(context);
     final sideProvider = Provider.of<SidebarProvider>(context);
 
     return Scaffold(
@@ -811,6 +814,40 @@ class _DetailsTabMobileState extends State<DetailsTabMobile> {
                         ],
                       ),
                     ),
+
+                    if (settingsProvider.menuIsViewMap[235] == 1)
+                      _buildStyledCard(
+                        child: TileWidget(
+                          title: 'Additional Details',
+                          iconAssetPath:
+                              'assets/images/icon_consumer_details.png',
+                          initiallyExpanded: false,
+                          showDivider: false,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12.0, vertical: 8.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: CopyAdditionalDetailsButton(
+                                      customFields:
+                                          leadsProvider.customFieldEnquiryFor,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  AdditionalDetailsContent(
+                                    customFields:
+                                        leadsProvider.customFieldEnquiryFor,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
 
                     // Invertor and panel details
                     // TileWidget(

@@ -87,8 +87,22 @@ class _CustomerDetailPageMobileState extends State<CustomerDetailPageMobile> {
       final leadDetailsProvider =
           Provider.of<LeadDetailsProvider>(context, listen: false);
 
-      leadDetailsProvider.fetchLeadDetails(
-          widget.customerId.toString(), context);
+      leadDetailsProvider
+          .fetchLeadDetails(widget.customerId.toString(), context)
+          .then((_) {
+        if (leadDetailsProvider.leadDetails != null &&
+            leadDetailsProvider.leadDetails!.isNotEmpty) {
+          final lead = leadDetailsProvider.leadDetails!.first;
+          final leadsProvider =
+              Provider.of<LeadsProvider>(context, listen: false);
+          leadsProvider.getCustomFieldsByEnquiryForId(
+            context,
+            enquiryForId: lead.enquiryForId,
+            leadId: lead.customerId,
+            departmentId: lead.departmentId,
+          );
+        }
+      });
       dropDownProvider.getTaskType(context);
     });
   }
