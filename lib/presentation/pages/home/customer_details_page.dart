@@ -7590,6 +7590,14 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           urlEndpoint: HttpUrls.getPdfAnnexure1,
           showLoader: false,
         ),
+      if (settingsprovider.menuIsViewMap[270] == 1 && isNotLead)
+        _buildPdfUrlActionButton(
+          context: context,
+          customerDetailsProvider: customerDetailsProvider,
+          buttonText: 'Annexure 1',
+          urlEndpoint: HttpUrls.getPdfadmaxannexure1,
+          
+        ),
     ];
 
     final List<Widget> ksebDocuments = [

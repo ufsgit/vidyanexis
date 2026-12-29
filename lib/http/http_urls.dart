@@ -580,6 +580,7 @@ class HttpUrls {
   static String getPdfadmaxvendorfeasibilityreport =
       "lead/get_pdf_admax_vendor_feasibility_report/";
   static String getadmaxPdf = "lead/get_pdf_admax_vendor_agreement/";
+  static String getPdfadmaxannexure1 = "lead/get_pdf_admax_annexure1/";
 
   static String Completion_report_new = "lead/get_pdf_completion_report_new";
   static String Net_meter_Request_Letter1 =
