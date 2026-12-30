@@ -20,6 +20,8 @@ class QuotationReportModel {
   double? netTotal;
   int? quotationStatusId;
   String? quotationStatusName;
+  int? createdBy;
+  String? createdByName;
 
   QuotationReportModel({
     this.customerId,
@@ -34,6 +36,8 @@ class QuotationReportModel {
     this.netTotal,
     this.quotationStatusId,
     this.quotationStatusName,
+    this.createdBy,
+    this.createdByName,
   });
 
   QuotationReportModel copyWith({
@@ -49,6 +53,8 @@ class QuotationReportModel {
     double? netTotal,
     int? quotationStatusId,
     String? quotationStatusName,
+    int? createdBy,
+    String? createdByName,
   }) =>
       QuotationReportModel(
         customerId: customerId ?? this.customerId,
@@ -63,6 +69,8 @@ class QuotationReportModel {
         netTotal: netTotal ?? this.netTotal,
         quotationStatusId: quotationStatusId ?? this.quotationStatusId,
         quotationStatusName: quotationStatusName ?? this.quotationStatusName,
+        createdBy: createdBy ?? this.createdBy,
+        createdByName: createdByName ?? this.createdByName,
       );
 
   // Helper method to safely parse integers
@@ -100,6 +108,9 @@ class QuotationReportModel {
         netTotal: _parseDouble(json["NetTotal"]),
         quotationStatusId: _parseInt(json["Quotation_Status_Id"]),
         quotationStatusName: json["Quotation_Status_Name"]?.toString(),
+        createdBy: _parseInt(json["Created_By"]),
+        createdByName:
+            (json["Created_By_Name"] ?? json["User_Details_Name"])?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -115,5 +126,7 @@ class QuotationReportModel {
         "NetTotal": netTotal,
         "Quotation_Status_Id": quotationStatusId,
         "Quotation_Status_Name": quotationStatusName,
+        "Created_By": createdBy,
+        "Created_By_Name": createdByName,
       };
 }

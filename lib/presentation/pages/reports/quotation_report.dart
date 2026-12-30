@@ -220,6 +220,7 @@ class _QuotationReport extends State<QuotationReport> {
                             exportToExcel(
                               headers: [
                                 'Customer Name',
+                                'Created By',
                                 'Product Name',
                                 'Phone No',
                                 'Date',
@@ -229,6 +230,7 @@ class _QuotationReport extends State<QuotationReport> {
                                   reportsProvider.quotationReports.map((task) {
                                 return {
                                   'Customer Name': task.customerName ?? '',
+                                  'Created By': task.createdByName ?? '',
                                   'Product Name': task.productName ?? '',
                                   'Phone No': task.phoneNumber.toString(),
                                   'Date': task.entryDate!.isNotEmpty
@@ -534,6 +536,85 @@ class _QuotationReport extends State<QuotationReport> {
                             ),
                           ),
 
+                          const SizedBox(
+                            width: 10,
+                          ),
+                          Container(
+                            width: 250,
+                            height: 40,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                  color: reportsProvider.selectedCreatedBy !=
+                                              null &&
+                                          reportsProvider.selectedCreatedBy != 0
+                                      ? AppColors.primaryBlue
+                                      : Colors.grey[300]!),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Created By: ',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Colors.black54)),
+                                Expanded(
+                                  child: DropdownButton<int>(
+                                    isExpanded: true,
+                                    value: reportsProvider.selectedCreatedBy,
+                                    hint: const Text('All'),
+                                    items: [
+                                          const DropdownMenuItem<int>(
+                                            value: 0,
+                                            child: Text(
+                                              'All',
+                                              style: TextStyle(fontSize: 14),
+                                            ),
+                                          ),
+                                        ] +
+                                        provider.searchUserDetails
+                                            .map((user) =>
+                                                DropdownMenuItem<int>(
+                                                  value: user.userDetailsId,
+                                                  child: Text(
+                                                    user.userDetailsName ?? '',
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                        fontSize: 14),
+                                                  ),
+                                                ))
+                                            .toList(),
+                                    onChanged: (int? newValue) {
+                                      if (newValue != null) {
+                                        reportsProvider.setCreatedBy(newValue);
+                                      }
+                                      String status = reportsProvider
+                                          .selectedStatus
+                                          .toString();
+                                      String fromDate =
+                                          reportsProvider.formattedFromDate;
+                                      String toDate =
+                                          reportsProvider.formattedToDate;
+                                      reportsProvider.setQuotationSearch(
+                                        reportsProvider.Search,
+                                        fromDate,
+                                        toDate,
+                                        status,
+                                      );
+                                      reportsProvider
+                                          .getQuotationReports(context);
+                                    },
+                                    underline: Container(),
+                                    isDense: true,
+                                    iconSize: 18,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                           const Spacer(),
                           // ElevatedButton(
                           //   onPressed: () {
@@ -573,6 +654,8 @@ class _QuotationReport extends State<QuotationReport> {
                                   reportsProvider.selectedStatus != 0) ||
                               (reportsProvider.selectedUser != null &&
                                   reportsProvider.selectedUser != 0) ||
+                              (reportsProvider.selectedCreatedBy != null &&
+                                  reportsProvider.selectedCreatedBy != 0) ||
                               (reportsProvider.selectedTaskType != null &&
                                   reportsProvider.selectedTaskType != 0) ||
                               reportsProvider.Search.isNotEmpty)
@@ -748,12 +831,89 @@ class _QuotationReport extends State<QuotationReport> {
                           const SizedBox(
                             width: 10,
                           ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                  color: reportsProvider.selectedCreatedBy !=
+                                              null &&
+                                          reportsProvider.selectedCreatedBy != 0
+                                      ? AppColors.primaryBlue
+                                      : Colors.grey[300]!),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text('Created By: '),
+                                DropdownButton<int>(
+                                  value: reportsProvider.selectedCreatedBy,
+                                  hint: const Text('All'),
+                                  items: [
+                                        const DropdownMenuItem<int>(
+                                          value: 0,
+                                          child: Text(
+                                            'All',
+                                            style: TextStyle(fontSize: 14),
+                                          ),
+                                        ),
+                                      ] +
+                                      provider.searchUserDetails
+                                          .map((user) => DropdownMenuItem<int>(
+                                                value: user.userDetailsId,
+                                                child: ConstrainedBox(
+                                                  constraints:
+                                                      const BoxConstraints(
+                                                          maxWidth: 150),
+                                                  child: Text(
+                                                    user.userDetailsName ?? '',
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                        fontSize: 14),
+                                                  ),
+                                                ),
+                                              ))
+                                          .toList(),
+                                  onChanged: (int? newValue) {
+                                    if (newValue != null) {
+                                      reportsProvider.setCreatedBy(newValue);
+                                    }
+                                    String status = reportsProvider
+                                        .selectedStatus
+                                        .toString();
+                                    String fromDate =
+                                        reportsProvider.formattedFromDate;
+                                    String toDate =
+                                        reportsProvider.formattedToDate;
+                                    reportsProvider.setQuotationSearch(
+                                      reportsProvider.Search,
+                                      fromDate,
+                                      toDate,
+                                      status,
+                                    );
+                                    reportsProvider
+                                        .getQuotationReports(context);
+                                  },
+                                  underline: Container(),
+                                  isDense: true,
+                                  iconSize: 18,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(
+                            width: 10,
+                          ),
                           if (reportsProvider.fromDate != null ||
                               reportsProvider.toDate != null ||
                               (reportsProvider.selectedStatus != null &&
                                   reportsProvider.selectedStatus != 0) ||
                               (reportsProvider.selectedUser != null &&
                                   reportsProvider.selectedUser != 0) ||
+                              (reportsProvider.selectedCreatedBy != null &&
+                                  reportsProvider.selectedCreatedBy != 0) ||
                               (reportsProvider.selectedTaskType != null &&
                                   reportsProvider.selectedTaskType != 0) ||
                               reportsProvider.Search.isNotEmpty)
@@ -844,6 +1004,10 @@ class _QuotationReport extends State<QuotationReport> {
                                               TableWidget(
                                                   flex: 2,
                                                   title: 'Customer Name',
+                                                  color: Color(0xFF607185)),
+                                              TableWidget(
+                                                  flex: 1,
+                                                  title: 'Created By',
                                                   color: Color(0xFF607185)),
                                               TableWidget(
                                                   flex: 1,
@@ -1027,6 +1191,11 @@ class _QuotationReport extends State<QuotationReport> {
                                                         ),
                                                       ),
 
+                                                      TableWidget(
+                                                          flex: 1,
+                                                          title:
+                                                              task.createdByName ??
+                                                                  ''),
                                                       TableWidget(
                                                           flex: 1,
                                                           title:

@@ -39,12 +39,14 @@ class QuotationReportProvider extends BaseControllerCubit {
   int? _selectedStatus;
   int? _selectedAMCStatus;
   int? _selectedUser;
+  int? _selectedCreatedBy;
   int? _selectedTaskType;
   int? _selectedDateFilterIndex;
   int? get selectedDateFilterIndex => _selectedDateFilterIndex;
   int? get selectedStatus => _selectedStatus;
   int? get selectedAMCStatus => _selectedAMCStatus;
   int? get selectedUser => _selectedUser;
+  int? get selectedCreatedBy => _selectedCreatedBy;
   int? get selectedTaskType => _selectedTaskType;
 
   void toggleFilter() {
@@ -60,10 +62,11 @@ class QuotationReportProvider extends BaseControllerCubit {
   void selectDateFilterOption(int? index) {
     if (index == null) {
       // If the index is null, we are clearing the filter
-      _selectedDateFilterIndex = 1; // Default to Today
-      _fromDate = DateTime.now();
-      _toDate = DateTime.now();
-      formatDate();
+      _selectedDateFilterIndex = null;
+      _fromDate = null;
+      _toDate = null;
+      _formattedFromDate = '';
+      _formattedToDate = '';
     } else {
       _selectedDateFilterIndex = index; // Set the new selected filter index
       formatDate();
@@ -164,6 +167,11 @@ class QuotationReportProvider extends BaseControllerCubit {
     notifyListeners(); // Notify listeners about the change
   }
 
+  void setCreatedBy(int newCreatedBy) {
+    _selectedCreatedBy = newCreatedBy;
+    notifyListeners();
+  }
+
   void setTaskType(int newStatus) {
     _selectedTaskType = newStatus;
     print(_selectedTaskType.toString());
@@ -173,13 +181,14 @@ class QuotationReportProvider extends BaseControllerCubit {
   void removeStatus() {
     _selectedStatus = null;
     _selectedUser = null;
-    _selectedDateFilterIndex = 1; // Default to Today
+    _selectedCreatedBy = null;
+    _selectedDateFilterIndex = null;
     _selectedTaskType = null;
-    _fromDate = DateTime.now();
-    _toDate = DateTime.now();
+    _fromDate = null;
+    _toDate = null;
     formatDate();
-    _fromDateS = _formattedFromDate;
-    _toDateS = _formattedToDate;
+    _fromDateS = '';
+    _toDateS = '';
     notifyListeners();
   }
 
@@ -206,15 +215,19 @@ class QuotationReportProvider extends BaseControllerCubit {
       }
       print(_fromDateS);
       print(_toDateS);
-      String isDate = "1";
+      String isDate = "0";
       if (_fromDateS.isEmpty && _toDateS.isEmpty) {
-        _fromDateS = DateFormat('yyyy-MM-dd').format(DateTime.now());
-        _toDateS = DateFormat('yyyy-MM-dd').format(DateTime.now());
+        isDate = "0";
+        _fromDateS = "";
+        _toDateS = "";
+      } else {
+        isDate = "1";
       }
       SharedPreferences preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "";
 
       String toUserId = (_selectedUser ?? 0).toString();
+      String createdBy = (_selectedCreatedBy ?? 0).toString();
 
       if (_TaskType.isEmpty || _TaskType == 'null') {
         _TaskType = '0';
@@ -222,7 +235,7 @@ class QuotationReportProvider extends BaseControllerCubit {
 
       final response = await HttpRequest.httpGetRequest(
           endPoint:
-              '${HttpUrls.searchQuotationReports}?Product_Name=$_Search&Is_Date=$isDate&Fromdate=$_fromDateS&Todate=$_toDateS&To_User_Id=$toUserId&Quotation_Status_Id=$_Status');
+              '${HttpUrls.searchQuotationReports}?Product_Name=$_Search&Is_Date=$isDate&Fromdate=$_fromDateS&Todate=$_toDateS&To_User_Id=$toUserId&Quotation_Status_Id=$_Status&Created_By=$createdBy');
 
       if (response.statusCode == 200) {
         final data = response.data;

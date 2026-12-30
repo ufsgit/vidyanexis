@@ -362,10 +362,39 @@ class _QuotationReportMobile extends State<QuotationReportMobile> {
             ],
           ),
           const SizedBox(height: 24),
+          CustomText('Created By',
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textBlack),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8.0,
+            runSpacing: 8.0,
+            children: [
+              FilterChipWidget(
+                label: 'All',
+                isSelected: quotationProvider.selectedCreatedBy == 0 ||
+                    quotationProvider.selectedCreatedBy == null,
+                onTap: () => quotationProvider.setCreatedBy(0),
+              ),
+              ...provider.searchUserDetails.map(
+                (user) => FilterChipWidget(
+                  label: user.userDetailsName ?? '',
+                  isSelected:
+                      quotationProvider.selectedCreatedBy == user.userDetailsId,
+                  onTap: () =>
+                      quotationProvider.setCreatedBy(user.userDetailsId ?? 0),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
           if (quotationProvider.fromDate != null ||
               quotationProvider.toDate != null ||
               (quotationProvider.selectedStatus != null &&
-                  quotationProvider.selectedStatus != 0))
+                  quotationProvider.selectedStatus != 0) ||
+              (quotationProvider.selectedCreatedBy != null &&
+                  quotationProvider.selectedCreatedBy != 0))
             SizedBox(
               width: double.infinity,
               child: CommonReportResetButton(
