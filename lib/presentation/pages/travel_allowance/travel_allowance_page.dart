@@ -25,6 +25,7 @@ class TravelAllowancePage extends StatefulWidget {
 class _TravelAllowancePageState extends State<TravelAllowancePage> {
   final ScrollController _scrollController = ScrollController();
   double _lastScrollOffset = 0.0;
+  DateTime _headerToggleLockUntil = DateTime.fromMillisecondsSinceEpoch(0);
   bool _showHeaderAndKpis = true;
   bool _showSearchAndFilter = true;
   bool _showScrollToTop = false;
@@ -56,27 +57,40 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
 
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
-    final offset = _scrollController.offset;
+    final position = _scrollController.position;
+    final offset = position.pixels;
     final delta = offset - _lastScrollOffset;
     _lastScrollOffset = offset;
 
+    final bool nextFab = offset > 120;
+    final now = DateTime.now();
+    final bool isHeaderLocked = now.isBefore(_headerToggleLockUntil);
+
     bool nextHeader = _showHeaderAndKpis;
     bool nextFilter = _showSearchAndFilter;
-    final bool nextFab = offset > 120;
 
-    if (offset <= 10) {
-      nextHeader = true;
-      nextFilter = true;
-    } else if (delta > 2) {
-      nextHeader = false;
-      nextFilter = false;
-    } else if (delta < -2) {
-      nextFilter = true;
+    if (!isHeaderLocked) {
+      if (offset <= 4) {
+        nextHeader = true;
+        nextFilter = true;
+      } else if (position.maxScrollExtent > 120) {
+        if (delta > 8 && offset > 24) {
+          nextHeader = false;
+          nextFilter = false;
+        } else if (delta < -8) {
+          nextFilter = true;
+        }
+      }
     }
 
-    if (nextHeader != _showHeaderAndKpis ||
-        nextFilter != _showSearchAndFilter ||
-        nextFab != _showScrollToTop) {
+    final bool headerChanged =
+        nextHeader != _showHeaderAndKpis || nextFilter != _showSearchAndFilter;
+    if (headerChanged) {
+      // Prevent AnimatedSize layout-clamp scroll events from causing an infinite toggle loop.
+      _headerToggleLockUntil = now.add(const Duration(milliseconds: 280));
+    }
+
+    if (headerChanged || nextFab != _showScrollToTop) {
       setState(() {
         _showHeaderAndKpis = nextHeader;
         _showSearchAndFilter = nextFilter;
