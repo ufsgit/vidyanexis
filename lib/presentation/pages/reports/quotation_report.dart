@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/controller/quotation_report_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -34,11 +34,11 @@ class _QuotationReport extends State<QuotationReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<QuotationReportProvider>(context, listen: false);
+          context.read<QuotationReportProvider>();
       reportsProvider.setDateFilter('Today');
       reportsProvider.selectDateFilterOption(1); // 1 is 'Today' index
       reportsProvider.getQuotationReports(context);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getTaskType(context);
@@ -49,8 +49,8 @@ class _QuotationReport extends State<QuotationReport> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DropDownProvider>(context);
-    final reportsProvider = Provider.of<QuotationReportProvider>(context);
+    final provider = context.watch<DropDownProvider>();
+    final reportsProvider = context.watch<QuotationReportProvider>();
     return Scaffold(
       key: _scaffoldKey,
       appBar: !AppStyles.isWebScreen(context)
@@ -1300,8 +1300,9 @@ class _QuotationReport extends State<QuotationReport> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<QuotationReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<QuotationReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<QuotationReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

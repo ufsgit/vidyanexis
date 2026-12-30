@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/search_status_model.dart';
@@ -40,7 +40,7 @@ class _AddStatusState extends State<AddStatus> {
     if (widget.isEdit && widget.status != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
         settingsProvider.statusPageController.text =
             widget.status?.statusName ?? "";
         final followUp = widget.status?.followup == 1;
@@ -50,7 +50,7 @@ class _AddStatusState extends State<AddStatus> {
       });
     } else {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       settingsProvider.setFollowupId(-1);
       settingsProvider.statusPageController.clear();
       settingsProvider.statusFollowUpController.clear();
@@ -101,7 +101,7 @@ class _AddStatusState extends State<AddStatus> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return AlertDialog(
       backgroundColor: Colors.white,

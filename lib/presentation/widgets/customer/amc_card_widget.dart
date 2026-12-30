@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -40,9 +40,9 @@ class AmcCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+    final settingsprovider = context.watch<SettingsProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     Color statusColor = status == "Completed"
         ? Colors.green
         : status == "In Progress"

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/accounts_summary_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class AccountsSummaryReportProvider extends ChangeNotifier {
+class AccountsSummaryReportProvider extends BaseControllerCubit {
   List<AccountsSummaryReportModel> _accountsSummaryReport = [];
   List<AccountsSummaryReportModel> get accountsSummaryReport => _accountsSummaryReport;
 

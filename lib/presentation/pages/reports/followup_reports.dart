@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/followup_reports_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -33,11 +33,11 @@ class _FollowupReports extends State<FollowupReports> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<FollowupReportsProvider>(context, listen: false);
+          context.read<FollowupReportsProvider>();
       reportsProvider.setDateFilter('Today');
       reportsProvider.selectDateFilterOption(1); // 1 is 'Today' index
       reportsProvider.getFollowupReports(context);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getTaskType(context);
@@ -48,8 +48,8 @@ class _FollowupReports extends State<FollowupReports> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DropDownProvider>(context);
-    final reportsProvider = Provider.of<FollowupReportsProvider>(context);
+    final provider = context.watch<DropDownProvider>();
+    final reportsProvider = context.watch<FollowupReportsProvider>();
     return Scaffold(
       key: _scaffoldKey,
       appBar: !AppStyles.isWebScreen(context)
@@ -1237,8 +1237,9 @@ class _FollowupReports extends State<FollowupReports> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<FollowupReportsProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<FollowupReportsProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<FollowupReportsProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

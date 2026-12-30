@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/customer_outstanding_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/loader.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class CustomerOutstandingReportProvider extends ChangeNotifier {
+class CustomerOutstandingReportProvider extends BaseControllerCubit {
   List<CustomerOutstandingReportModel> _reportData = [];
   List<CustomerOutstandingReportModel> get reportData => _reportData;
 

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:vidyanexis/controller/models/task_deadline_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class TaskDeadlineReportProvider extends ChangeNotifier {
+class TaskDeadlineReportProvider extends BaseControllerCubit {
   List<TaskDeadlineReportModel> _allReports = [];
   List<TaskDeadlineReportModel> get allReports => _allReports;
 

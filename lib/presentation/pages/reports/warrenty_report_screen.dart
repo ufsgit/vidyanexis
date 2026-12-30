@@ -2,7 +2,7 @@ import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -32,10 +32,10 @@ class _WarrentyReportScreen extends State<WarrentyReportScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<WarrentyReportProvider>(context, listen: false);
+          context.read<WarrentyReportProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '');
       reportsProvider.getSearchAmcReport(context);
-      // final provider = Provider.of<DropDownProvider>(context, listen: false);
+      // final provider = context.read<DropDownProvider>();
       // provider.getAMCStatus(context);
       // provider.getUserDetails(context);
     });
@@ -44,10 +44,10 @@ class _WarrentyReportScreen extends State<WarrentyReportScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<WarrentyReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<WarrentyReportProvider>();
+    final provider = context.watch<DropDownProvider>();
     // final customerDetailsProvider =
-    //     Provider.of<CustomerDetailsProvider>(context);
+    //     context.watch<CustomerDetailsProvider>();
     return Scaffold(
       key: _scaffoldKey,
       appBar: !AppStyles.isWebScreen(context)
@@ -910,8 +910,9 @@ class _WarrentyReportScreen extends State<WarrentyReportScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<WarrentyReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<WarrentyReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<WarrentyReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

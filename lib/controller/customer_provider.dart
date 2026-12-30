@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
@@ -13,7 +14,7 @@ import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class CustomerProvider extends ChangeNotifier {
+class CustomerProvider extends BaseControllerCubit {
   List<SearchLeadModel> _customerData = [];
   bool _isFilter = false;
   bool _isLoading = false;
@@ -1144,7 +1145,7 @@ class CustomerProvider extends ChangeNotifier {
             '&Order_By_=$apiSortOption'
             '&Order_Type_=$_sortOrder'
             '&Entry_Type_=$_entryType',
-        returnBytes: true, // ← THIS IS THE KEY
+        returnBytes: true, // â† THIS IS THE KEY
       );
 
       if (response.statusCode == 200 && response.data != null) {

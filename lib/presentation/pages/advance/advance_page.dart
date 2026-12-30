@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/advance_provider.dart';
@@ -24,11 +24,11 @@ class _AdvancePageState extends State<AdvancePage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<AdvanceProvider>(context, listen: false);
+      final provider = context.read<AdvanceProvider>();
       provider.getAdvances(context);
 
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       if (dropDownProvider.staffData.isEmpty) {
         dropDownProvider.getUserDetails(context);
       }
@@ -63,7 +63,7 @@ class _AdvancePageState extends State<AdvancePage> {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              Provider.of<AdvanceProvider>(context, listen: false)
+              context.read<AdvanceProvider>()
                   .deleteAdvance(context, item.advanceId);
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
@@ -76,8 +76,8 @@ class _AdvancePageState extends State<AdvancePage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<AdvanceProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final provider = context.watch<AdvanceProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
     final isWeb = AppStyles.isWebScreen(context);
     final items = provider.filteredList;
     final users = dropDownProvider.staffData

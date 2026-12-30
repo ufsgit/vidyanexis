@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_provider.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
@@ -47,7 +47,7 @@ class DashboardCountTab extends StatelessWidget {
       );
     }
 
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final bool isStatusWise = settingsProvider.statusWiseCount == 1;
 
     final List<MapEntry<String, int>> items;
@@ -177,9 +177,9 @@ class DashboardCountTab extends StatelessWidget {
                         'Status Wise Tap: keyword="$keyword" -> Status_Id=$targetStatusId');
 
                     final dropDownProvider =
-                        Provider.of<DropDownProvider>(context, listen: false);
+                        context.read<DropDownProvider>();
                     final leadReportProvider =
-                        Provider.of<LeadReportProvider>(context, listen: false);
+                        context.read<LeadReportProvider>();
 
                     if (targetStatusId != null && targetStatusId > 0) {
                       if (!dropDownProvider.leadStatuses
@@ -218,7 +218,7 @@ class DashboardCountTab extends StatelessWidget {
                   //Only for future solar
                   if (settingsProvider.futureSolarDashboard == 1) {
                   final side =
-                      Provider.of<SidebarProvider>(context, listen: false);
+                      context.read<SidebarProvider>();
                   final isWeb = AppStyles.isWebScreen(context);
                   int? statusId;
 
@@ -362,7 +362,7 @@ class DashboardCountTab extends StatelessWidget {
 
   Future<int?> _resolveStatusId(BuildContext context, String keyword) async {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
 
     String norm(String s) =>
         s.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');

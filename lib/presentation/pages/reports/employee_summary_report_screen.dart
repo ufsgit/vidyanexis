@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_app_bar_mobile.dart';
 import 'package:vidyanexis/presentation/widgets/home/side_drawer_mobile.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/employee_summary_provider.dart';
@@ -32,7 +32,7 @@ class _EmployeeSummaryReportScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<EmployeeSummaryProvider>(context, listen: false);
+          context.read<EmployeeSummaryProvider>();
       reportsProvider.clearAllFilters();
       reportsProvider.getEmployeeSummary(context);
     });
@@ -40,7 +40,7 @@ class _EmployeeSummaryReportScreenState
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<EmployeeSummaryProvider>(context);
+    final reportsProvider = context.watch<EmployeeSummaryProvider>();
 
     // Calculate dynamic cumulative totals of clients and statuses
     int totalClientsCount = 0;
@@ -181,7 +181,7 @@ class _EmployeeSummaryReportScreenState
                         .setTaskSearchCriteria(searchController.text);
                     reportsProvider.getEmployeeSummary(context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -650,8 +650,9 @@ class _EmployeeSummaryReportScreenState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<EmployeeSummaryProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<EmployeeSummaryProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<EmployeeSummaryProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:vidyanexis/controller/models/branch_model.dart';
 import 'package:vidyanexis/controller/models/custom_field_model.dart';
 import 'package:vidyanexis/controller/models/department_model.dart';
@@ -15,7 +16,7 @@ import 'package:vidyanexis/http/loader.dart';
 import 'package:vidyanexis/utils/util_functions.dart';
 import 'package:vidyanexis/controller/models/sub_status_model.dart';
 
-class ProcessFlowProvider extends ChangeNotifier {
+class ProcessFlowProvider extends BaseControllerCubit {
   ProcessFlowModel processFlowModel = ProcessFlowModel();
   List<TaskFlowModel> taskFlowList = [];
   List<MandatoryTaskModel> mandatoryTaskList = [];
@@ -252,7 +253,7 @@ class ProcessFlowProvider extends ChangeNotifier {
 
   Future<List<ProcessFlowModel>> getProcessFlow(BuildContext context) async {
     try {
-      // Build endpoint – optionally append enquiry_source_id for server-side filtering
+      // Build endpoint â€“ optionally append enquiry_source_id for server-side filtering
       String endpoint = HttpUrls.getAllProcessFlow;
       if (_selectedEnquirySourceId != null && _selectedEnquirySourceId != 0) {
         endpoint = '$endpoint?enquiry_source_id=$_selectedEnquirySourceId';

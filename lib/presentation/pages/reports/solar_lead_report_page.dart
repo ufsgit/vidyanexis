@@ -3,7 +3,7 @@ import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -37,7 +37,7 @@ class _SolarLeadReportPageState extends State<SolarLeadReportPage> {
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final provider =
-          Provider.of<SolarLeadReportProvider>(context, listen: false);
+          context.read<SolarLeadReportProvider>();
       provider.getSolarLeadReport(
         context,
         query,
@@ -54,7 +54,7 @@ class _SolarLeadReportPageState extends State<SolarLeadReportPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<SolarLeadReportProvider>(context, listen: false);
+          context.read<SolarLeadReportProvider>();
 
       provider.selectDateFilterOption(null);
       provider.getSolarLeadReport(
@@ -67,7 +67,7 @@ class _SolarLeadReportPageState extends State<SolarLeadReportPage> {
       );
 
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       dropDownProvider.getUserDetails(context);
       dropDownProvider.getFollowUpStatus(context, '0');
     });
@@ -82,8 +82,8 @@ class _SolarLeadReportPageState extends State<SolarLeadReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SolarLeadReportProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final provider = context.watch<SolarLeadReportProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
     final isWeb = AppStyles.isWebScreen(context);
     final isMobile = !isWeb;
 
@@ -104,14 +104,14 @@ class _SolarLeadReportPageState extends State<SolarLeadReportPage> {
                 provider.toggleFilter();
               },
               onSearchTap: () {
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .startSearch();
                 provider.toggleFilter();
               },
               onClearTap: () {
                 searchController.clear();
                 provider.toggleFilter();
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .stopSearch();
                 provider.getSolarLeadReport(
                   context,
@@ -225,7 +225,7 @@ class _SolarLeadReportPageState extends State<SolarLeadReportPage> {
 
   Widget _buildMobileFilterPanel(BuildContext context,
       SolarLeadReportProvider provider, DropDownProvider dropDownProvider) {
-    final searchProvider = Provider.of<SidebarProvider>(context, listen: false);
+    final searchProvider = context.read<SidebarProvider>();
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
       child: Column(
@@ -675,8 +675,9 @@ class _SolarLeadReportPageState extends State<SolarLeadReportPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<SolarLeadReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<SolarLeadReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<SolarLeadReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

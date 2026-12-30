@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/item_model.dart';
@@ -33,8 +33,8 @@ class QuotationItemCard extends StatefulWidget {
 class _QuotationItemCardState extends State<QuotationItemCard> {
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final provider = context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final showVastaSplit =
         widget.isFirstItem && settingsProvider.quotationItemAdhyaglobal == 1;
 

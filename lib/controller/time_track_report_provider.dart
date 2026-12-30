@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/time_track_model.dart';
@@ -7,7 +8,7 @@ import 'package:vidyanexis/controller/models/time_track_record.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class TimeTrackReportProvider extends ChangeNotifier {
+class TimeTrackReportProvider extends BaseControllerCubit {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 

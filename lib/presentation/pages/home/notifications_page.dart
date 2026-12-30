@@ -14,7 +14,7 @@ import 'package:vidyanexis/presentation/pages/home/homepage.dart';
 import 'package:vidyanexis/presentation/widgets/customer/task_details_page_phone.dart';
 import 'package:vidyanexis/presentation/widgets/customer/task_details_widget.dart';
 import 'package:vidyanexis/presentation/pages/reports/overdue_task_report_screen.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/models/notification_model.dart';
 import 'package:intl/intl.dart';
 
@@ -32,11 +32,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getFollowUpStatus(context, '1');
       provider.getUserDetails(context);
       MicrotecSocket.getNotifications();
-      Provider.of<NotificationProvider>(context, listen: false)
+      context.read<NotificationProvider>()
           .fetchOverdueTaskCount(context: context);
     });
   }
@@ -45,10 +45,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<NotificationProvider>(context);
+    final provider = context.watch<NotificationProvider>();
     final screenWidth = MediaQuery.of(context).size.width;
     final isWeb = AppStyles.isWebScreen(context);
-    final leadProvider = Provider.of<LeadsProvider>(context);
+    final leadProvider = context.watch<LeadsProvider>();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -392,11 +392,11 @@ class _NotificationTileState extends State<_NotificationTile> {
   }
 
   Widget _buildWebTile(String createdStr) {
-    final leadProvider = Provider.of<LeadsProvider>(context);
-    final leadDetailsProvider = Provider.of<LeadDetailsProvider>(context);
+    final leadProvider = context.watch<LeadsProvider>();
+    final leadDetailsProvider = context.watch<LeadDetailsProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
     final isRead = widget.notification.isRead == '1';
 
     final title = (widget.notification.titleNew?.isNotEmpty == true)
@@ -419,7 +419,7 @@ class _NotificationTileState extends State<_NotificationTile> {
           if (intId != null && intId > 0 && intId != 999999) {
             MicrotecSocket.readNotification(id: intId);
           } else {
-            Provider.of<NotificationProvider>(context, listen: false)
+            context.read<NotificationProvider>()
                 .markNotificationAsRead(notifId ?? '999999');
           }
           sideProvider.updateSelectedName('Overdue Task');
@@ -572,11 +572,11 @@ class _NotificationTileState extends State<_NotificationTile> {
   }
 
   Widget _buildMobileTile(String createdStr) {
-    final leadProvider = Provider.of<LeadsProvider>(context);
+    final leadProvider = context.watch<LeadsProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final leadDetailsProvider = Provider.of<LeadDetailsProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final leadDetailsProvider = context.watch<LeadDetailsProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
     final isRead = widget.notification.isRead == '1';
 
     final title = (widget.notification.titleNew?.isNotEmpty == true)
@@ -608,7 +608,7 @@ class _NotificationTileState extends State<_NotificationTile> {
             if (intId != null && intId > 0 && intId != 999999) {
               MicrotecSocket.readNotification(id: intId);
             } else {
-              Provider.of<NotificationProvider>(context, listen: false)
+              context.read<NotificationProvider>()
                   .markNotificationAsRead(notifId ?? '999999');
             }
             sideProvider.updateSelectedName('Overdue Task');

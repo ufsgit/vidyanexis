@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -20,7 +20,7 @@ class _VersionPageState extends State<VersionPage> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       settingsProvider.getVersion();
     });
     super.initState();
@@ -29,7 +29,7 @@ class _VersionPageState extends State<VersionPage> {
   @override
   Widget build(BuildContext context) {
     const double minContentWidth = 800.0;
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     return LayoutBuilder(
       builder: (context, constraints) {
         return SingleChildScrollView(

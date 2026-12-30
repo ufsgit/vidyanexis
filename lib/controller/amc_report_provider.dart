@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/amc_report_model.dart';
@@ -6,7 +7,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class AMCReportProvider extends ChangeNotifier {
+class AMCReportProvider extends BaseControllerCubit {
   List<AmcReportModeld> _amcReport = [];
   List<AmcReportModeld> get amcReport => _amcReport;
   String _formattedFromDate = DateFormat('yyyy-MM-dd').format(DateTime.now());

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
@@ -8,7 +9,7 @@ import 'package:vidyanexis/helpers/location_tracking_service.dart';
 import 'package:vidyanexis/model/location/location_point.dart';
 
 /// Provider for managing and exposing location tracking state and user actions to UI.
-class LocationTrackingProvider extends ChangeNotifier {
+class LocationTrackingProvider extends BaseControllerCubit {
   final LocationTrackingService _trackingService = LocationTrackingService();
   final LocationSyncService _syncService = LocationSyncService();
 
@@ -136,11 +137,11 @@ class LocationTrackingProvider extends ChangeNotifier {
   }
 
   @override
-  void dispose() {
+  Future<void> close() {
     _statusSubscription?.cancel();
     _locationSubscription?.cancel();
     _syncStateSubscription?.cancel();
     _pendingCountSubscription?.cancel();
-    super.dispose();
+    return super.close();
   }
 }

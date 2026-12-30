@@ -1,6 +1,6 @@
 // import 'package:flutter/material.dart';
 // import 'package:go_router/go_router.dart';
-// import 'package:provider/provider.dart';
+// import 'package:flutter_bloc/flutter_bloc.dart';
 // import 'package:vidyanexis/constants/app_colors.dart';
 // import 'package:vidyanexis/constants/app_styles.dart';
 // import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -27,11 +27,11 @@
 //     super.initState();
 //     WidgetsBinding.instance.addPostFrameCallback((_) {
 //       final reportsProvider =
-//           Provider.of<WorkSummaryProvider>(context, listen: false);
+//           context.read<WorkSummaryProvider>();
 //       reportsProvider.setTaskSearchCriteria('', '', '', '', '');
 //       reportsProvider.getSearchWorkSummary(context);
 
-//       final provider = Provider.of<DropDownProvider>(context, listen: false);
+//       final provider = context.read<DropDownProvider>();
 //       provider.getAMCStatus(context);
 //       provider.getUserDetails(context);
 
@@ -49,10 +49,10 @@
 //   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 //   @override
 //   Widget build(BuildContext context) {
-//     final reportsProvider = Provider.of<WorkSummaryProvider>(context);
-//     final provider = Provider.of<DropDownProvider>(context);
+//     final reportsProvider = context.watch<WorkSummaryProvider>();
+//     final provider = context.watch<DropDownProvider>();
 //     final customerDetailsProvider =
-//         Provider.of<CustomerDetailsProvider>(context);
+//         context.watch<CustomerDetailsProvider>();
 //     return Scaffold(
 //       key: _scaffoldKey,
 //       appBar: !AppStyles.isWebScreen(context)

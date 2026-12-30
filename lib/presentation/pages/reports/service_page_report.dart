@@ -2,7 +2,7 @@ import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -41,7 +41,7 @@ class _ServicesPageReportState extends State<ServicePageReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<ServiceReportProvider>(context, listen: false);
+          context.read<ServiceReportProvider>();
       reportsProvider.setDateFilter('Today');
       reportsProvider.selectDateFilterOption(1);
       reportsProvider.formatDate();
@@ -52,7 +52,7 @@ class _ServicesPageReportState extends State<ServicePageReport> {
           '',
           '');
       reportsProvider.getSearchServiceReport(context);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
 
@@ -70,10 +70,10 @@ class _ServicesPageReportState extends State<ServicePageReport> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<ServiceReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<ServiceReportProvider>();
+    final provider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     final isSmallScreen = MediaQuery.of(context).size.width < 600;
 
     final availableHeight = MediaQuery.of(context).size.height -
@@ -1174,8 +1174,9 @@ class _ServicesPageReportState extends State<ServicePageReport> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<ServiceReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<ServiceReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<ServiceReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

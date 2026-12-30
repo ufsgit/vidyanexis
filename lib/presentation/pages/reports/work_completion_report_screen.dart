@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/work_completion_report_provider.dart';
@@ -31,7 +31,7 @@ class _WorkCompletionReportScreenState extends State<WorkCompletionReportScreen>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportProvider =
-          Provider.of<WorkCompletionReportProvider>(context, listen: false);
+          context.read<WorkCompletionReportProvider>();
       reportProvider.fetchReports(context);
     });
   }
@@ -191,8 +191,8 @@ class _WorkCompletionReportScreenState extends State<WorkCompletionReportScreen>
 
   @override
   Widget build(BuildContext context) {
-    final reportProvider = Provider.of<WorkCompletionReportProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final reportProvider = context.watch<WorkCompletionReportProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -269,7 +269,7 @@ class _WorkCompletionReportScreenState extends State<WorkCompletionReportScreen>
     BuildContext context,
     WorkCompletionReportProvider reportProvider,
   ) {
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final sideProvider = context.watch<SidebarProvider>();
     return Column(
       children: [
         if (reportProvider.isSearch)

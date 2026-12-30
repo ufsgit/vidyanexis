@@ -2,7 +2,7 @@ import 'package:vidyanexis/controller/side_bar_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/lead_check_in_report_provider.dart';
@@ -29,9 +29,9 @@ class _LeadCheckInReportMobileState extends State<LeadCheckInReportMobile> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportProvider =
-          Provider.of<LeadCheckInReportProvider>(context, listen: false);
+          context.read<LeadCheckInReportProvider>();
       final dropdownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       // Load staff list if not already loaded
       if (dropdownProvider.searchUserDetails.isEmpty) {
@@ -49,8 +49,8 @@ class _LeadCheckInReportMobileState extends State<LeadCheckInReportMobile> {
 
   @override
   Widget build(BuildContext context) {
-    final reportProvider = Provider.of<LeadCheckInReportProvider>(context);
-    final dropdownProvider = Provider.of<DropDownProvider>(context);
+    final reportProvider = context.watch<LeadCheckInReportProvider>();
+    final dropdownProvider = context.watch<DropDownProvider>();
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
@@ -91,7 +91,7 @@ class _LeadCheckInReportMobileState extends State<LeadCheckInReportMobile> {
                   onPressed: () {
                     reportProvider.fetchReports(context);
                     reportProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -411,8 +411,9 @@ class _LeadCheckInReportMobileState extends State<LeadCheckInReportMobile> {
   void _showDateFilterDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<LeadCheckInReportProvider>(
-        builder: (context, provider, child) {
+      builder: (context) => BlocBuilder<LeadCheckInReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<LeadCheckInReportProvider>();
           return AlertDialog(
             title: const Text('Choose Date'),
             content: Column(

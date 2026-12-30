@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/http/http_urls.dart';
@@ -39,7 +39,7 @@ class _TaskDetailsPagePhoneState extends State<TaskDetailsPagePhone> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.taskDetails.clear();
       customerDetailsProvider.getTaskDetails(
           widget.taskMasterId.toString(), context);
@@ -66,9 +66,9 @@ class _TaskDetailsPagePhoneState extends State<TaskDetailsPagePhone> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldColor,

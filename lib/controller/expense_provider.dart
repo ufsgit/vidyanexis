@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -32,7 +33,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart';
 import 'package:vidyanexis/utils/extensions.dart';
 
-class ExpenseProvider extends ChangeNotifier {
+class ExpenseProvider extends BaseControllerCubit {
   List<ItemField> _itemFields = [];
   List<ItemField> get itemFields => _itemFields;
 
@@ -2074,8 +2075,8 @@ class ExpenseProvider extends ChangeNotifier {
         final data = response.data;
         searchStockList(context);
         clearStockFormFields();
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2105,9 +2106,11 @@ class ExpenseProvider extends ChangeNotifier {
       if (response!.statusCode == 200) {
         final data = response.data;
 
-        Navigator.pop(context);
-        getPurchaseDataMaster(context);
         Loader.stopLoader(context);
+        if (context.mounted) {
+          Navigator.pop(context);
+        }
+        getPurchaseDataMaster(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2934,8 +2937,8 @@ class ExpenseProvider extends ChangeNotifier {
         final responseData = response.data;
         print('Save sales response: $responseData');
 
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

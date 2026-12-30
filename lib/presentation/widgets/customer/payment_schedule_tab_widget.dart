@@ -5,7 +5,7 @@ import 'package:vidyanexis/controller/payment_schedule_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_payment_schedule.dart';
 import 'package:vidyanexis/presentation/widgets/customer/payment_schedule_card.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/widgets/common/common_empty_state.dart';
 
@@ -23,7 +23,7 @@ class _PaymentScheduleTabWidgetState extends State<PaymentScheduleTabWidget> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<PaymentScheduleProvider>(context, listen: false);
+          context.read<PaymentScheduleProvider>();
       provider.getPaymentScheduleList(widget.customerId, context);
     });
     super.initState();
@@ -32,8 +32,8 @@ class _PaymentScheduleTabWidgetState extends State<PaymentScheduleTabWidget> {
   @override
   Widget build(BuildContext context) {
     final paymentScheduleProvider =
-        Provider.of<PaymentScheduleProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<PaymentScheduleProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       backgroundColor: Colors.transparent,

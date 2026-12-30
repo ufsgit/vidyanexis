@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/models/follow_up_status_model.dart';
@@ -239,7 +239,7 @@ class _DashboardRenvoltTabState extends State<DashboardRenvoltTab> {
 
   Future<int?> _resolveStatusId(BuildContext context, String keyword) async {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
 
     String norm(String s) =>
         s.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');

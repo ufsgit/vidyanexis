@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/lead_creation_report_provider.dart';
@@ -37,8 +37,9 @@ class _LeadCreationReportScreenState extends State<LeadCreationReportScreen> {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<LeadCreationReportProvider>(
-        builder: (context, reportProvider, child) {
+      builder: (context) => BlocBuilder<LeadCreationReportProvider, int>(
+        builder: (context, _) {
+final reportProvider = context.read<LeadCreationReportProvider>();
           return AlertDialog(
             backgroundColor: Colors.white,
             surfaceTintColor: Colors.white,
@@ -190,7 +191,7 @@ class _LeadCreationReportScreenState extends State<LeadCreationReportScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportProvider =
-          Provider.of<LeadCreationReportProvider>(context, listen: false);
+          context.read<LeadCreationReportProvider>();
 
       reportProvider.setDateFilter('This Month');
       reportProvider.selectDateFilterOption(4); 
@@ -204,7 +205,7 @@ class _LeadCreationReportScreenState extends State<LeadCreationReportScreen> {
       return const LeadCreationReportMobile();
     }
 
-    final reportProvider = Provider.of<LeadCreationReportProvider>(context);
+    final reportProvider = context.watch<LeadCreationReportProvider>();
 
     return Scaffold(
       appBar: !AppStyles.isWebScreen(context)

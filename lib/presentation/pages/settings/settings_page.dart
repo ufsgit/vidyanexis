@@ -6,7 +6,7 @@ import 'package:vidyanexis/presentation/widgets/home/custom_app_bar_mobile.dart'
 import 'package:vidyanexis/presentation/pages/settings/checklist_category_page.dart';
 import 'package:vidyanexis/presentation/pages/settings/checklist_item_page.dart';
 import 'package:vidyanexis/presentation/pages/settings/campaign_content.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/presentation/widgets/home/side_drawer_mobile.dart';
 import 'package:vidyanexis/presentation/pages/settings/form_content.dart';
 import 'package:vidyanexis/controller/models/form_settings_provider.dart';
@@ -109,7 +109,7 @@ class _SettingsPageBodyState extends State<SettingsPageBody> {
         provider.searchCustomField(query);
         break;
       case 'Forms':
-        Provider.of<FormProvider>(context, listen: false).setSearchQuery(query);
+        context.read<FormProvider>().setSearchQuery(query);
         break;
       case 'Campaign':
         provider.searchCampaignData(query, context);
@@ -649,7 +649,7 @@ class _SettingsPageBodyState extends State<SettingsPageBody> {
       final preferences = await SharedPreferences.getInstance();
       String userId = preferences.getString('userId') ?? "0";
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       settingsProvider.searchUserTypeDetails(context);
       settingsProvider.searchWorkingStatusData(context);
       settingsProvider.searchEnquiryStatusData('', context);
@@ -666,7 +666,7 @@ class _SettingsPageBodyState extends State<SettingsPageBody> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final isMobile = !AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -678,11 +678,11 @@ class _SettingsPageBodyState extends State<SettingsPageBody> {
               showSearch: true,
               searchController: _searchController,
               onSearchTap: () {
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .startSearch();
               },
               onClearTap: () {
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .stopSearch();
                 _searchController.clear();
                 _triggerSearch(settingsProvider, '');
@@ -836,14 +836,14 @@ class _SettingsPageBodyState extends State<SettingsPageBody> {
 
   Widget _buildMenuItem(BuildContext context, String title, IconData icon,
       {required bool isMobile}) {
-    final settings = Provider.of<SettingsProvider>(context);
+    final settings = context.watch<SettingsProvider>();
     final isSelected = settings.selectedMenu == title;
 
     if (isMobile) {
       return GestureDetector(
         onTap: () {
           settings.setSelectedMenu(title);
-          Provider.of<SidebarProvider>(context, listen: false).stopSearch();
+          context.read<SidebarProvider>().stopSearch();
           _searchController.clear();
           _triggerSearch(settings, '');
         },
@@ -914,7 +914,7 @@ class _SettingsPageBodyState extends State<SettingsPageBody> {
   }
 
   Widget _buildContent() {
-    final settings = Provider.of<SettingsProvider>(context);
+    final settings = context.watch<SettingsProvider>();
     switch (settings.selectedMenu) {
       case 'Users':
         return const UsersContent();

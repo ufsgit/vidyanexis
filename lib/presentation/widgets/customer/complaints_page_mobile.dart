@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_complaint_mobile.dart';
@@ -25,7 +25,7 @@ class _ComplaintsPageMobileState extends State<ComplaintsPageMobile> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.getServiceList(widget.customerId, context);
     });
     super.initState();
@@ -34,7 +34,7 @@ class _ComplaintsPageMobileState extends State<ComplaintsPageMobile> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     return Scaffold(
         backgroundColor: AppColors.whiteColor,
@@ -60,8 +60,7 @@ class _ComplaintsPageMobileState extends State<ComplaintsPageMobile> {
                         GestureDetector(
                           onTap: () {
                             final customerDetailsProvider =
-                                Provider.of<CustomerDetailsProvider>(context,
-                                    listen: false);
+                                context.read<CustomerDetailsProvider>();
                             customerDetailsProvider.customerId =
                                 widget.customerId;
                             customerDetailsProvider.clearTaskDetails();

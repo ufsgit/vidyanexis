@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/bill_of_material_model.dart';
@@ -112,7 +112,7 @@ class _BomItemCardState extends State<BomItemCard> {
   @override
   Widget build(BuildContext context) {
     final provider = context.read<CustomerDetailsProvider>();
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final companyQuotationItems =
         settingsProvider.companyDetails.first.quotationItemValue == 1;
     return GestureDetector(

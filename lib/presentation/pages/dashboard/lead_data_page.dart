@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/enums.dart';
 import 'package:vidyanexis/controller/audio_file_provider.dart';
@@ -89,9 +89,9 @@ class _LeadDataPageState extends State<LeadDataPage> {
     // places so we double‑check here as well.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final prefs = await SharedPreferences.getInstance();
       final userId = prefs.getString('userId') ?? '';
       if (userId.isNotEmpty) {
@@ -113,7 +113,7 @@ class _LeadDataPageState extends State<LeadDataPage> {
     });
 
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     await settingsProvider.getCompanyDetails();
     if (mounted) {
       setState(() {
@@ -272,12 +272,12 @@ class _LeadDataPageState extends State<LeadDataPage> {
   Future<void> _onStatusClick(
       BuildContext context, SearchLeadModel lead) async {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
-    final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
+    final leadsProvider = context.read<LeadsProvider>();
     final audioProvider =
-        Provider.of<AudioFileProvider>(context, listen: false);
+        context.read<AudioFileProvider>();
 
     dropDownProvider.selectedStatusId = int.tryParse(lead.statusId.toString());
     leadsProvider.statusController.text = lead.statusName;
@@ -318,7 +318,7 @@ class _LeadDataPageState extends State<LeadDataPage> {
   }
 
   Future<void> _fetchLeads({bool isPagination = false}) async {
-    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    final settingsProvider = context.read<SettingsProvider>();
     if (!isPagination) {
       setState(() {
         _isLoading = true;
@@ -388,7 +388,7 @@ class _LeadDataPageState extends State<LeadDataPage> {
           } else {
             // Fallback to DashboardProvider count matching this source
             final dashBoardProvider =
-                Provider.of<DashboardProvider>(context, listen: false);
+                context.read<DashboardProvider>();
             String normalizedSource = widget.source
                 .toLowerCase()
                 .replaceAll('_', '')
@@ -550,8 +550,8 @@ class _LeadDataPageState extends State<LeadDataPage> {
         .map((w) => w.isNotEmpty ? w[0].toUpperCase() + w.substring(1) : w)
         .join(' ');
 
-    final sideProvider = Provider.of<SidebarProvider>(context);
-    final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final sideProvider = context.watch<SidebarProvider>();
+    final leadsProvider = context.read<LeadsProvider>();
     final isMobile = !AppStyles.isWebScreen(context);
     final double tableHeaderHeight = 50.0;
     final double rowHeight = 35.0;

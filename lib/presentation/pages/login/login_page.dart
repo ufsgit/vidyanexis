@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/login_controller.dart';
@@ -20,7 +20,7 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       await settingsProvider.getCompanyDetails();
     });
     super.initState();
@@ -28,7 +28,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final loginProvider = Provider.of<LoginController>(context);
+    final loginProvider = context.watch<LoginController>();
     return Scaffold(
       body: Stack(
         children: [
@@ -88,7 +88,7 @@ class SignUpForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final displayLogo = settingsProvider.displayLogo;
 
     return Form(
@@ -162,8 +162,9 @@ class SignUpForm extends StatelessWidget {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity, // Ensure full width
-              child: Consumer<LoginController>(
-                builder: (context, loginProvider, child) {
+              child: BlocBuilder<LoginController, int>(
+                builder: (context, _) {
+final loginProvider = context.read<LoginController>();
                   return textFieldWidget(
                     context: context,
                     focusNode: passwordNode,

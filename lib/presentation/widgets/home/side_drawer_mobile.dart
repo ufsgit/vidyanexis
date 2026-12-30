@@ -16,7 +16,7 @@ import 'package:vidyanexis/presentation/pages/reports/lead_report_mobile.dart';
 import 'package:vidyanexis/presentation/pages/reports/deleted_lead_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/quotation_report_mobile.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -113,8 +113,8 @@ class _SidebarDrawerState extends State<SidebarDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+    final settingsProvider = context.watch<SettingsProvider>();
+    final sideProvider = context.read<SidebarProvider>();
 
     // Report items
     final List<Map<String, dynamic>> reportItems = [
@@ -783,7 +783,7 @@ class _SidebarDrawerState extends State<SidebarDrawer> {
               child: ElevatedButton(
                 onPressed: () async {
                   final loginController =
-                      Provider.of<LoginController>(context, listen: false);
+                      context.read<LoginController>();
                   final router = GoRouter.of(context);
 
                   Navigator.of(context).pop();
@@ -861,7 +861,7 @@ class _SidebarDrawerState extends State<SidebarDrawer> {
 
                   if (context.mounted) {
                     final sideProvider =
-                        Provider.of<SidebarProvider>(context, listen: false);
+                        context.read<SidebarProvider>();
                     sideProvider.initLandingPage(
                       jbDefault: cachedJbDefault ?? 0,
                       force: true,

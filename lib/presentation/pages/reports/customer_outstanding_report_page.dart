@@ -4,7 +4,7 @@ import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_outstanding_report_provider.dart';
 import 'package:vidyanexis/presentation/pages/reports/customer_outstanding_report_mobile.dart';
 import 'package:vidyanexis/utils/csv_function.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/pages/home/customer_details_page.dart';
@@ -31,10 +31,9 @@ class _CustomerOutstandingReportPageState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<CustomerOutstandingReportProvider>(context,
-          listen: false);
+      final provider = context.read<CustomerOutstandingReportProvider>();
       provider.getReport(context);
-      Provider.of<DropDownProvider>(context, listen: false)
+      context.read<DropDownProvider>()
           .getEnquirySource(context);
     });
   }
@@ -53,7 +52,7 @@ class _CustomerOutstandingReportPageState
       return const CustomerOutstandingReportMobile();
     }
 
-    final provider = Provider.of<CustomerOutstandingReportProvider>(context);
+    final provider = context.watch<CustomerOutstandingReportProvider>();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -497,8 +496,9 @@ class _CustomerOutstandingReportPageState
 
   Widget _buildEnquirySourceDropdown(
       BuildContext context, CustomerOutstandingReportProvider provider) {
-    return Consumer<DropDownProvider>(
-      builder: (context, dropDownProvider, child) {
+    return BlocBuilder<DropDownProvider, int>(
+      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
           height: 35,
@@ -582,8 +582,9 @@ class _CustomerOutstandingReportPageState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<CustomerOutstandingReportProvider>(
-        builder: (contextx, provider, child) {
+      builder: (contextx) => BlocBuilder<CustomerOutstandingReportProvider, int>(
+        builder: (contextx, _) {
+final provider = contextx.read<CustomerOutstandingReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

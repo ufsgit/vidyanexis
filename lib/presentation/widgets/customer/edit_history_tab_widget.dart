@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -13,8 +13,9 @@ class EditHistoryTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CustomerDetailsProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<CustomerDetailsProvider, int>(
+      builder: (context, _) {
+final provider = context.read<CustomerDetailsProvider>();
         if (provider.isLeadHistoryLoading) {
           return const Center(child: CircularProgressIndicator());
         }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/lead_creation_details_provider.dart';
 import 'package:vidyanexis/presentation/widgets/common/common_empty_state.dart';
@@ -30,8 +30,9 @@ class LeadCreationDetailsMobile extends StatelessWidget {
         surfaceTintColor: Colors.white,
         elevation: 0,
       ),
-      body: Consumer<LeadCreationDetailsProvider>(
-        builder: (context, detailsProvider, child) {
+      body: BlocBuilder<LeadCreationDetailsProvider, int>(
+        builder: (context, _) {
+final detailsProvider = context.read<LeadCreationDetailsProvider>();
           return _buildReportList(context, detailsProvider);
         },
       ),

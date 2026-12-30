@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/task_customer_model.dart';
 import 'package:vidyanexis/controller/models/task_history_model.dart';
@@ -108,8 +108,9 @@ class TaskHistoryPopup extends StatelessWidget {
   }
 
   Widget _buildHistoryList(BuildContext context) {
-    return Consumer<CustomerDetailsProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<CustomerDetailsProvider, int>(
+      builder: (context, _) {
+final provider = context.read<CustomerDetailsProvider>();
         if (provider.isHistoryLoading) {
           return const Center(child: CircularProgressIndicator());
         }

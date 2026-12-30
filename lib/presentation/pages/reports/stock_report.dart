@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
@@ -35,20 +35,20 @@ class _StockReportState extends State<StockReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<StockReportProvider>(context, listen: false);
+          context.read<StockReportProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '');
       reportsProvider.getSearchWorkSummary(context);
 
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
       searchProvider.stopSearch();
 
       final expenseProvider =
-          Provider.of<ExpenseProvider>(context, listen: false);
+          context.read<ExpenseProvider>();
       expenseProvider.searchItemListStock(context);
 
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       settingsProvider.searchCategoryApi('', context);
     });
   }
@@ -57,10 +57,10 @@ class _StockReportState extends State<StockReport> {
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<StockReportProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
+    final reportsProvider = context.watch<StockReportProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
+    final expenseProvider = context.watch<ExpenseProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -1105,8 +1105,9 @@ class _StockReportState extends State<StockReport> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<StockReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<StockReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<StockReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

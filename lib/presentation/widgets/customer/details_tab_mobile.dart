@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/lead_details_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -44,15 +44,12 @@ class _DetailsTabMobileState extends State<DetailsTabMobile> {
 
   @override
   Widget build(BuildContext context) {
-    final leadDetailsProvider = Provider.of<LeadDetailsProvider>(
-      context,
-    );
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
-    final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
-    final leadsProvider = Provider.of<LeadsProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final leadDetailsProvider = context.watch<LeadDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
+    final customerDetailsProvider = context.read<CustomerDetailsProvider>();
+    final leadsProvider = context.watch<LeadsProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_provider.dart';
 import 'package:vidyanexis/controller/inovoice_report_provider.dart';
@@ -36,9 +36,9 @@ class _BillingAndpaymentsReportScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
       final reportsProvider =
-          Provider.of<InvoiceReportProvider>(context, listen: false);
+          context.read<InvoiceReportProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '', "", "");
       reportsProvider.getBillandPaymentsReport(context);
       searchProvider.stopSearch();
@@ -47,10 +47,10 @@ class _BillingAndpaymentsReportScreenState
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<InvoiceReportProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
-    final customerProvider = Provider.of<CustomerProvider>(context);
-    final leadProvider = Provider.of<LeadsProvider>(context);
+    final reportsProvider = context.watch<InvoiceReportProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
+    final customerProvider = context.watch<CustomerProvider>();
+    final leadProvider = context.watch<LeadsProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldColor,
@@ -488,8 +488,9 @@ class _BillingAndpaymentsReportScreenState
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<InvoiceReportProvider>(
-        builder: (context, reportsProvider, child) {
+      builder: (context) => BlocBuilder<InvoiceReportProvider, int>(
+        builder: (context, _) {
+final reportsProvider = context.read<InvoiceReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

@@ -5,7 +5,7 @@ import 'package:vidyanexis/presentation/pages/reports/lead_page_report.dart';
 import 'package:vidyanexis/presentation/pages/reports/lead_report_mobile.dart';
 import 'package:vidyanexis/presentation/pages/reports/quotation_report.dart';
 import 'package:vidyanexis/presentation/pages/reports/quotation_report_mobile.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
@@ -44,8 +44,8 @@ class _CommonReportWidgetState extends State<CommonReportWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SidebarProvider>(context);
-    final dp = Provider.of<DashboardProvider>(context);
+    final provider = context.watch<SidebarProvider>();
+    final dp = context.watch<DashboardProvider>();
 
     return InkWell(
       onHover: (widget.id == 11 || widget.id == 12)

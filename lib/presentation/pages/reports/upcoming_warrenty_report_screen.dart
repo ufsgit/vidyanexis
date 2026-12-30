@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/warrenty_report_provider.dart';
@@ -40,7 +40,7 @@ class _UpcomingWarrentyReportScreen
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final reportsProvider =
-          Provider.of<WarrentyReportProvider>(context, listen: false);
+          context.read<WarrentyReportProvider>();
       reportsProvider.setTaskSearchCriteria(
         query,
         reportsProvider.fromDateS,
@@ -57,7 +57,7 @@ class _UpcomingWarrentyReportScreen
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<WarrentyReportProvider>(context, listen: false);
+          context.read<WarrentyReportProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '');
       reportsProvider.getSearchUpcomingWarrantyReport(context);
     });
@@ -75,7 +75,7 @@ class _UpcomingWarrentyReportScreen
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<WarrentyReportProvider>(context);
+    final reportsProvider = context.watch<WarrentyReportProvider>();
     final isWeb = AppStyles.isWebScreen(context);
     final isMobile = !isWeb;
 
@@ -95,14 +95,14 @@ class _UpcomingWarrentyReportScreen
                 reportsProvider.toggleFilter();
               },
               onSearchTap: () {
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .startSearch();
                 reportsProvider.toggleFilter();
               },
               onClearTap: () {
                 searchController.clear();
                 reportsProvider.toggleFilter();
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .stopSearch();
                 reportsProvider.setTaskSearchCriteria(
                   '',
@@ -398,7 +398,7 @@ class _UpcomingWarrentyReportScreen
                   onPressed: () {
                     reportsProvider.getSearchUpcomingWarrantyReport(context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -623,8 +623,9 @@ class _UpcomingWarrentyReportScreen
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => Consumer<WarrentyReportProvider>(
-        builder: (context, reportsProvider, child) {
+      builder: (context) => BlocBuilder<WarrentyReportProvider, int>(
+        builder: (context, _) {
+final reportsProvider = context.read<WarrentyReportProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

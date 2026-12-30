@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'dart:developer';
 import 'dart:io';
 
@@ -13,7 +14,7 @@ import 'package:vidyanexis/controller/models/custom_field_by_status.dart';
 import 'package:vidyanexis/controller/models/lead_report_model.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_field_section_widget.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -35,7 +36,7 @@ import 'package:vidyanexis/presentation/pages/home/homepage.dart';
 import 'package:url_launcher/url_launcher.dart';
 // import 'dart:html' as html;
 
-class LeadReportProvider extends ChangeNotifier {
+class LeadReportProvider extends BaseControllerCubit {
   //controllers for add lead
   final TextEditingController leadNameController = TextEditingController();
   final TextEditingController leadAgeController = TextEditingController();
@@ -459,9 +460,9 @@ class LeadReportProvider extends ChangeNotifier {
 
   void clearAllLeadControllers(BuildContext context) {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
 
     clearCustomFieldValues();
     followUpStatusController.clear();
@@ -1492,7 +1493,7 @@ class LeadReportProvider extends ChangeNotifier {
       }
 
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final leadMobileExistedCheck = settingsProvider.companyDetails.isNotEmpty
           ? settingsProvider.companyDetails[0].leadMobileExistedCheck
           : 0;
@@ -1647,25 +1648,25 @@ class LeadReportProvider extends ChangeNotifier {
           leadData.clear();
           await getSearchLeads(context);
           final customerDetailsProvider =
-              Provider.of<CustomerDetailsProvider>(context, listen: false);
+              context.read<CustomerDetailsProvider>();
           final leadDetailsProvider =
-              Provider.of<LeadDetailsProvider>(context, listen: false);
+              context.read<LeadDetailsProvider>();
           leadDetailsProvider.fetchLeadDetailsNoContext(custId.toString());
           customerDetailsProvider.fetchLeadDetails(custId.toString(), context);
           clearAllLeadControllers(context);
 
           final dropDownProvider =
-              Provider.of<DropDownProvider>(context, listen: false);
+              context.read<DropDownProvider>();
           final settingsProvider =
-              Provider.of<SettingsProvider>(context, listen: false);
+              context.read<SettingsProvider>();
           dropDownProvider.updateEnquiryForName(null, '');
           dropDownProvider.updateDistrict(null, '');
           settingsProvider.selectedDepartmentId = 0;
           settingsProvider.selectedBranchId = 0;
           dropDownProvider.setSourceCategoryId(0);
 
-          Navigator.pop(context);
           Loader.stopLoader(context);
+          if (context.mounted) Navigator.pop(context);
           notifyListeners();
           print(data);
         }
@@ -1753,9 +1754,9 @@ class LeadReportProvider extends ChangeNotifier {
 
       if (response!.statusCode == 200) {
         final customerProvider =
-            Provider.of<CustomerProvider>(context, listen: false);
+            context.read<CustomerProvider>();
         final leadDetailsProvider =
-            Provider.of<LeadDetailsProvider>(context, listen: false);
+            context.read<LeadDetailsProvider>();
         final data = response.data;
         log('Success');
 
@@ -1776,8 +1777,8 @@ class LeadReportProvider extends ChangeNotifier {
         statusController.clear();
         assignToFollowUpController.clear();
         nextFollowUpDateController.clear();
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         notifyListeners();
         print(data);
       } else {
@@ -1949,9 +1950,9 @@ class LeadReportProvider extends ChangeNotifier {
 
   //       await getSearchLeads(context);
   //       final customerProvider =
-  //           Provider.of<CustomerProvider>(context, listen: false);
+  //           context.read<CustomerProvider>();
   //       final leadDetailsProvider =
-  //           Provider.of<LeadDetailsProvider>(context, listen: false);
+  //           context.read<LeadDetailsProvider>();
   //       leadDetailsProvider.fetchLeadDetails(customerId.toString(), context);
   //       customerProvider.getSearchCustomers(context);
   //       messageController.clear();
@@ -2248,7 +2249,7 @@ class LeadReportProvider extends ChangeNotifier {
         nextFollowUpDateController.clear();
         enquirySourceController.clear();
         sourceCategoryController.clear();
-        final provider = Provider.of<SidebarProvider>(context, listen: false);
+        final provider = context.read<SidebarProvider>();
         provider.setMenuId(1, 0);
         context.go(HomePage.route);
         Loader.stopLoader(context);

@@ -2,7 +2,7 @@ import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/presentation/widgets/inventory/sales_widget.dart';
@@ -27,7 +27,7 @@ class _SalesScreenState extends State<SalesScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final expenseProvider =
-          Provider.of<ExpenseProvider>(context, listen: false);
+          context.read<ExpenseProvider>();
       expenseProvider.getSalesMaster(context);
       await expenseProvider.searchItemListPurchase(context);
       expenseProvider.resetPurchaseItems();
@@ -38,8 +38,8 @@ class _SalesScreenState extends State<SalesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final expenseProvider = context.watch<ExpenseProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -246,8 +246,9 @@ class _SalesScreenState extends State<SalesScreen> {
   void _showDateDialog(BuildContext context, ExpenseProvider provider) {
     showDialog(
       context: context,
-      builder: (contextx) => Consumer<ExpenseProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<ExpenseProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<ExpenseProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

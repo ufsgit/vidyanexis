@@ -2,16 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:vidyanexis/controller/side_bar_provider.dart';
-import 'package:vidyanexis/main.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vidyanexis/core/network/app_session_context.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
 class HttpRequest {
-  static SidebarProvider get sideBarProvider =>
-      Provider.of<SidebarProvider>(navigatorKey.currentState!.context,
-          listen: false);
 
   static String _cachedToken = '';
   static bool _tokenInitialized = false;
@@ -72,6 +67,7 @@ class HttpRequest {
       String endPoint = '',
       bool returnBytes = false,
       int? menuId,
+      Duration? receiveTimeout,
       ProgressCallback? onReceiveProgress}) async {
     if (kDebugMode) {
       print('get request ====> $endPoint $bodyData ');
@@ -86,11 +82,13 @@ class HttpRequest {
           : '${HttpUrls.baseUrl}$endPoint';
       final response = await dio.get(
         url,
-        options: Options(headers: {
+        options: Options(
+          receiveTimeout: receiveTimeout,
+          headers: {
           'ngrok-skip-browser-warning': 'true',
           "Content-Type": "application/json",
           if (token.isNotEmpty) "Authorization": "Bearer $token",
-          "menuId": menuId ?? sideBarProvider.menuId
+          "menuId": menuId ?? AppSessionContext.activeMenuId
         }, responseType: returnBytes ? ResponseType.bytes : ResponseType.json),
         queryParameters: bodyData,
         onReceiveProgress: onReceiveProgress,
@@ -130,7 +128,7 @@ class HttpRequest {
           'ngrok-skip-browser-warning': 'true',
           "Content-Type": "application/json",
           if (token.isNotEmpty) "Authorization": "Bearer $token",
-          "menuId": menuId ?? sideBarProvider.menuId
+          "menuId": menuId ?? AppSessionContext.activeMenuId
         }),
         data: bodyData,
       );
@@ -171,7 +169,7 @@ class HttpRequest {
           'ngrok-skip-browser-warning': 'true',
           "Content-Type": "application/json",
           if (token.isNotEmpty) "Authorization": "Bearer $token",
-          "menuId": menuId ?? sideBarProvider.menuId
+          "menuId": menuId ?? AppSessionContext.activeMenuId
         }),
         data: bodyData,
       );
@@ -209,7 +207,7 @@ class HttpRequest {
           'ngrok-skip-browser-warning': 'true',
           "Content-Type": "application/json",
           if (token.isNotEmpty) "Authorization": "Bearer $token",
-          "menuId": menuId ?? sideBarProvider.menuId
+          "menuId": menuId ?? AppSessionContext.activeMenuId
         }),
         data: bodyData, // data remains the same
       );
@@ -247,7 +245,7 @@ class HttpRequest {
           'ngrok-skip-browser-warning': 'true',
           "Content-Type": "application/json",
           if (token.isNotEmpty) "Authorization": "Bearer $token",
-          "menuId": sideBarProvider.menuId
+          "menuId": AppSessionContext.activeMenuId
         }),
         queryParameters: bodyData,
       );

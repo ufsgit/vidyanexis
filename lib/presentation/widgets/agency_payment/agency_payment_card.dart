@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/agency_payment_provider.dart';
 import 'package:vidyanexis/controller/models/agency_payment_model.dart';
@@ -33,7 +33,7 @@ class AgencyPaymentCard extends StatelessWidget {
       },
       onConfirm: () async {
         final provider =
-            Provider.of<AgencyPaymentProvider>(context, listen: false);
+            context.read<AgencyPaymentProvider>();
         await provider.deleteAgencyPayment(context, payment.agencyPaymentId);
         if (context.mounted) {
           Navigator.of(context).pop();

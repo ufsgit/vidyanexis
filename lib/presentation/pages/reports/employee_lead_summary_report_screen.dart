@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_app_bar_mobile.dart';
 import 'package:vidyanexis/presentation/widgets/home/side_drawer_mobile.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/employee_lead_summary_provider.dart';
@@ -34,7 +34,7 @@ class _EmployeeLeadSummaryReportScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<EmployeeLeadSummaryProvider>(context, listen: false);
+          context.read<EmployeeLeadSummaryProvider>();
       reportsProvider.clearAllFilters();
       reportsProvider.getEmployeeLeadSummary(context);
     });
@@ -42,8 +42,8 @@ class _EmployeeLeadSummaryReportScreenState
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<EmployeeLeadSummaryProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final reportsProvider = context.watch<EmployeeLeadSummaryProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     final isWeb = AppStyles.isWebScreen(context);
     final hasReportPermission = (settingsProvider.menuIsViewMap[195] ?? 0).toString() == '1';
@@ -231,7 +231,7 @@ class _EmployeeLeadSummaryReportScreenState
                         .setTaskSearchCriteria(searchController.text);
                     reportsProvider.getEmployeeLeadSummary(context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -461,7 +461,7 @@ class _EmployeeLeadSummaryReportScreenState
                           child: InkWell(
                             onTap: () {
                                if (item.userDetailsId != null && item.leadAssigned != null && item.leadAssigned! > 0) {
-                                  Provider.of<EmployeeLeadSummaryProvider>(context, listen: false)
+                                  context.read<EmployeeLeadSummaryProvider>()
                                       .getEmployeeLeadList(context, item.userDetailsId!, 'Assigned');
                                }
                             },
@@ -495,7 +495,7 @@ class _EmployeeLeadSummaryReportScreenState
                           child: InkWell(
                             onTap: () {
                                if (item.userDetailsId != null && item.pendingFollowup != null && item.pendingFollowup != "0") {
-                                  Provider.of<EmployeeLeadSummaryProvider>(context, listen: false)
+                                  context.read<EmployeeLeadSummaryProvider>()
                                       .getEmployeeLeadList(context, item.userDetailsId!, 'Pending');
                                }
                             },
@@ -816,8 +816,9 @@ class _EmployeeLeadSummaryReportScreenState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<EmployeeLeadSummaryProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<EmployeeLeadSummaryProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<EmployeeLeadSummaryProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

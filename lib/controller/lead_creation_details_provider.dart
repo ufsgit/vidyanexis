@@ -1,11 +1,12 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:vidyanexis/controller/models/lead_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class LeadCreationDetailsProvider extends ChangeNotifier {
+class LeadCreationDetailsProvider extends BaseControllerCubit {
   List<LeadReportModel> _detailedReports = [];
   List<LeadReportModel> get detailedReports => _detailedReports;
 

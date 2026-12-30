@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/bloc_widgets.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -84,10 +85,10 @@ class _LeadCardState extends State<LeadCard> {
       originalFollowUpDate = null;
     }
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
-    final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+        context.read<DropDownProvider>();
+    final leadsProvider = context.read<LeadsProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     try {
       dropDownProvider.selectedStatusId =
           int.parse(widget.lead.statusId.toString());
@@ -144,7 +145,7 @@ class _LeadCardState extends State<LeadCard> {
       _initializeNoteData();
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<LeadCheckInProvider>(context, listen: false)
+      context.read<LeadCheckInProvider>()
           .initLocalStatus(widget.lead.customerId);
     });
   }
@@ -165,7 +166,7 @@ class _LeadCardState extends State<LeadCard> {
               onPressed: () async {
                 Navigator.pop(context);
                 final leadsProvider =
-                    Provider.of<LeadsProvider>(context, listen: false);
+                    context.read<LeadsProvider>();
                 await leadsProvider.convertLead(
                     context, widget.lead.customerId.toString());
               },
@@ -182,9 +183,9 @@ class _LeadCardState extends State<LeadCard> {
 
   @override
   Widget build(BuildContext context) {
-    final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadsProvider = context.read<LeadsProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
 
     Color getAvatarColor(String name) {
       final colors = [
@@ -401,9 +402,8 @@ class _LeadCardState extends State<LeadCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 8),
-                          Consumer2<DropDownProvider, SettingsProvider>(
-                            builder: (context, dropDownProvider,
-                                settingsProvider, child) {
+                          BlocBuilder2<DropDownProvider, int, SettingsProvider, int>(
+                            builder: (context, dropDownProvider, settingsProvider) {
                               return Column(
                                 children: [
                                   // Status Selection Chips (Sub-statuses only)
@@ -1017,9 +1017,7 @@ class _LeadCardState extends State<LeadCard> {
 
                                   try {
                                     final leadDetailsProvider =
-                                        Provider.of<LeadDetailsProvider>(
-                                            context,
-                                            listen: false);
+                                        context.read<LeadDetailsProvider>();
                                     await leadDetailsProvider
                                         .fetchLeadDetailsNoContext(
                                             widget.lead.customerId.toString());
@@ -1086,8 +1084,9 @@ class _LeadCardState extends State<LeadCard> {
                           const SizedBox(width: 4),
                           if (settingsProvider.menuIsViewMap[93] == 1)
                             Expanded(
-                              child: Consumer<LeadCheckInProvider>(
-                                builder: (context, checkInProvider, child) {
+                              child: BlocBuilder<LeadCheckInProvider, int>(
+                                builder: (context, _) {
+final checkInProvider = context.read<LeadCheckInProvider>();
                                   final isCheckedIn = checkInProvider
                                       .isCheckedIn(widget.lead.customerId);
                                   return CustomActionButton(
@@ -1120,9 +1119,7 @@ class _LeadCardState extends State<LeadCard> {
                             _buildActionButton(
                               onTap: () {
                                 final customerDetailsProvider =
-                                    Provider.of<CustomerDetailsProvider>(
-                                        context,
-                                        listen: false);
+                                    context.read<CustomerDetailsProvider>();
                                 customerDetailsProvider.customerId =
                                     widget.lead.customerId.toString();
                                 Navigator.push(
@@ -1160,19 +1157,16 @@ class _LeadCardState extends State<LeadCard> {
                                     builder: (_) => const Center(
                                         child: CircularProgressIndicator()));
                                 final leadDetailsProvider =
-                                    Provider.of<LeadDetailsProvider>(context,
-                                        listen: false);
+                                    context.read<LeadDetailsProvider>();
                                 await leadDetailsProvider.fetchLeadDetails(
                                     widget.lead.customerId.toString(), context);
                                 final leadsProvider =
-                                    Provider.of<LeadsProvider>(context,
-                                        listen: false);
+                                    context.read<LeadsProvider>();
                                 leadsProvider.setCutomerId(int.tryParse(
                                         widget.lead.customerId.toString()) ??
                                     0);
                                 final dropDownProvider =
-                                    Provider.of<DropDownProvider>(context,
-                                        listen: false);
+                                    context.read<DropDownProvider>();
                                 final leadDetails =
                                     leadDetailsProvider.leadDetails![0];
                                 leadsProvider.enquirySourceController.text =
@@ -1196,9 +1190,7 @@ class _LeadCardState extends State<LeadCard> {
                             _buildActionButton(
                               onTap: () async {
                                 final customerDetailsProvider =
-                                    Provider.of<CustomerDetailsProvider>(
-                                        context,
-                                        listen: false);
+                                    context.read<CustomerDetailsProvider>();
                                 final hasPending =
                                     await customerDetailsProvider
                                         .checkAndWarnPendingApprovalQuotation(

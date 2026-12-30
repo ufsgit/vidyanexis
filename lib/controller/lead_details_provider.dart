@@ -1,9 +1,10 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 
 import 'package:flutter/material.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/utils/util_functions.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/leads_provider.dart';
 import 'package:vidyanexis/controller/models/follow_up_history.dart';
@@ -11,7 +12,7 @@ import 'package:vidyanexis/controller/models/lead_details_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class LeadDetailsProvider with ChangeNotifier {
+class LeadDetailsProvider extends BaseControllerCubit {
   List<LeadDetails> _leadDetails = [];
   List<FollowUpHistory> _followUpHistory = [];
   bool _isLoading = false;
@@ -35,11 +36,11 @@ class LeadDetailsProvider with ChangeNotifier {
 
         if (data != null) {
           final leadProvider =
-              Provider.of<LeadsProvider>(context, listen: false);
+              context.read<LeadsProvider>();
           final dropDownProvider =
-              Provider.of<DropDownProvider>(context, listen: false);
+              context.read<DropDownProvider>();
           final settingsProvider =
-              Provider.of<SettingsProvider>(context, listen: false);
+              context.read<SettingsProvider>();
           leadProvider.clearAllLeadControllers(context);
           dropDownProvider.setSelectedEnquirySourceId(0);
           dropDownProvider.updateDistrict(null, '');

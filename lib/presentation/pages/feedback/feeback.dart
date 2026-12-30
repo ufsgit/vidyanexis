@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/feedback_provider.dart';
 
 class FeedbackPage extends StatefulWidget {
@@ -18,7 +18,7 @@ class FeedbackPageState extends State<FeedbackPage> {
 
   @override
   Widget build(BuildContext context) {
-    final feedbackProvider = Provider.of<FeedbackProvider>(context);
+    final feedbackProvider = context.watch<FeedbackProvider>();
 
     return Scaffold(
       body: Container(

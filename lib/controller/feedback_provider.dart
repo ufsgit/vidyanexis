@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 
-class FeedbackProvider extends ChangeNotifier {
+class FeedbackProvider extends BaseControllerCubit {
   bool _isSubmitting = false;
 
   bool get isSubmitting => _isSubmitting;

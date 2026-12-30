@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -38,11 +38,11 @@ class _OverdueTaskStatusReportScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportProvider =
-          Provider.of<OverdueTaskStatusProvider>(context, listen: false);
+          context.read<OverdueTaskStatusProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       dropDownProvider.getUserDetails(context);
       dropDownProvider.getTaskType(context);
@@ -128,10 +128,10 @@ class _OverdueTaskStatusReportScreenState
 
   @override
   Widget build(BuildContext context) {
-    final reportProvider = Provider.of<OverdueTaskStatusProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final reportProvider = context.watch<OverdueTaskStatusProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -245,7 +245,7 @@ class _OverdueTaskStatusReportScreenState
           Builder(
             builder: (ctx) {
               final sideProvider =
-                  Provider.of<SidebarProvider>(ctx, listen: false);
+                  ctx.read<SidebarProvider>();
               final canGoBack = widget.fromDashBoard ||
                   sideProvider.reportPage != null ||
                   sideProvider.selectedName == 'Overdue Task Status Report';
@@ -908,7 +908,7 @@ class _OverdueTaskStatusReportScreenState
   }
 
   Widget _buildPaginationControls(BuildContext context) {
-    final reportProvider = Provider.of<OverdueTaskStatusProvider>(context);
+    final reportProvider = context.watch<OverdueTaskStatusProvider>();
 
     if (reportProvider.totalCount == 0) return const SizedBox.shrink();
 

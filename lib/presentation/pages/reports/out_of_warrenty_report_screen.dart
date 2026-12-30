@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/warrenty_report_provider.dart';
@@ -41,7 +41,7 @@ class _OutOfWarrentyReportScreen extends State<OutOfWarrentyReportScreen> {
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final reportsProvider =
-          Provider.of<WarrentyReportProvider>(context, listen: false);
+          context.read<WarrentyReportProvider>();
       reportsProvider.setTaskSearchCriteria(
         query,
         reportsProvider.fromDateS,
@@ -58,7 +58,7 @@ class _OutOfWarrentyReportScreen extends State<OutOfWarrentyReportScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<WarrentyReportProvider>(context, listen: false);
+          context.read<WarrentyReportProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '');
       reportsProvider.getSearchOutOfWarrentyReport(context);
     });
@@ -75,7 +75,7 @@ class _OutOfWarrentyReportScreen extends State<OutOfWarrentyReportScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<WarrentyReportProvider>(context);
+    final reportsProvider = context.watch<WarrentyReportProvider>();
     final isWeb = AppStyles.isWebScreen(context);
     final isMobile = !isWeb;
 
@@ -95,14 +95,14 @@ class _OutOfWarrentyReportScreen extends State<OutOfWarrentyReportScreen> {
                 reportsProvider.toggleFilter();
               },
               onSearchTap: () {
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .startSearch();
                 reportsProvider.toggleFilter();
               },
               onClearTap: () {
                 searchController.clear();
                 reportsProvider.toggleFilter();
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .stopSearch();
                 reportsProvider.setTaskSearchCriteria(
                   '',
@@ -712,7 +712,7 @@ class _OutOfWarrentyReportScreen extends State<OutOfWarrentyReportScreen> {
                   onPressed: () {
                     reportsProvider.getSearchOutOfWarrentyReport(context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -734,8 +734,9 @@ class _OutOfWarrentyReportScreen extends State<OutOfWarrentyReportScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<WarrentyReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<WarrentyReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<WarrentyReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

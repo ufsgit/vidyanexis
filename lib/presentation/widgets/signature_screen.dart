@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:signature/signature.dart';
 import 'package:vidyanexis/controller/job_sheet_provider.dart';
 
@@ -11,7 +11,7 @@ class SignatureUploadPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<JobSheetProvider>(context, listen: false);
+    final provider = context.read<JobSheetProvider>();
 
     return Column(
       mainAxisSize: MainAxisSize.min,

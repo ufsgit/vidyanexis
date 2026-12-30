@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -75,9 +75,9 @@ class QuotationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
-    final sideprovider = Provider.of<SidebarProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
+    final sideprovider = context.watch<SidebarProvider>();
     Color statusColor = statusId == "1"
         ? Colors.orange
         : statusId == "2"
@@ -165,17 +165,28 @@ class QuotationCard extends StatelessWidget {
                                 color: Color(0xFF10B981)), // Green for download
                             onPressed: () async {
                               await Loader.showLoader(context);
+                              Uint8List? bytes;
                               try {
-                                final bytes = await customerDetailsProvider
+                                bytes = await customerDetailsProvider
                                     .getQuotationMasterPdfBytes(quotation!
                                         .quotationMasterId
                                         .toString());
-                                if (bytes != null && bytes.isNotEmpty) {
-                                  final fileName =
-                                      'Quotation_${quotation!.quotationNo}.pdf';
-                                  if (kIsWeb) {
-                                    await FileDownloader.saveFile(
-                                        bytes, fileName);
+                              } catch (e) {
+                                debugPrint('Error downloading PDF: $e');
+                              } finally {
+                                if (context.mounted) {
+                                  Loader.stopLoader(context);
+                                }
+                              }
+
+                              if (!context.mounted) return;
+                              if (bytes != null && bytes.isNotEmpty) {
+                                final fileName =
+                                    'Quotation_${quotation!.quotationNo}.pdf';
+                                if (kIsWeb) {
+                                  await FileDownloader.saveFile(
+                                      bytes, fileName);
+                                  if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content:
@@ -183,10 +194,12 @@ class QuotationCard extends StatelessWidget {
                                         backgroundColor: Colors.green,
                                       ),
                                     );
-                                  } else if (Platform.isAndroid) {
-                                    try {
-                                      await FileDownloader.saveFile(
-                                          bytes, fileName);
+                                  }
+                                } else if (Platform.isAndroid) {
+                                  try {
+                                    await FileDownloader.saveFile(
+                                        bytes, fileName);
+                                    if (context.mounted) {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                         const SnackBar(
@@ -195,19 +208,28 @@ class QuotationCard extends StatelessWidget {
                                           backgroundColor: Colors.green,
                                         ),
                                       );
-                                    } catch (e) {
-                                      await Printing.sharePdf(
-                                          bytes: bytes, filename: fileName);
                                     }
-                                  } else {
+                                  } catch (e) {
                                     await Printing.sharePdf(
                                         bytes: bytes, filename: fileName);
                                   }
+                                } else {
+                                  await Printing.sharePdf(
+                                      bytes: bytes, filename: fileName);
                                 }
-                              } catch (e) {
-                                debugPrint('Error downloading PDF: $e');
-                              } finally {
-                                Loader.stopLoader(context);
+                              } else {
+                                final err =
+                                    customerDetailsProvider.lastQuotationPdfError;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      err != null
+                                          ? 'Failed to download quotation PDF: $err'
+                                          : 'Failed to download quotation PDF. Please try again.',
+                                    ),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
                               }
                             },
                             padding: EdgeInsets.zero,
@@ -231,20 +253,37 @@ class QuotationCard extends StatelessWidget {
                             // },
                             onPressed: () async {
                               await Loader.showLoader(context);
+                              Uint8List? bytes;
                               try {
-                                final bytes = await customerDetailsProvider
+                                bytes = await customerDetailsProvider
                                     .getQuotationMasterPdfBytes(quotation!
                                         .quotationMasterId
                                         .toString());
-                                if (bytes != null && bytes.isNotEmpty) {
-                                  await Printing.layoutPdf(
-                                    onLayout: (format) async => bytes,
-                                    name:
-                                        'Quotation_${quotation!.quotationMasterId}',
-                                  );
-                                }
                               } finally {
-                                Loader.stopLoader(context);
+                                if (context.mounted) {
+                                  Loader.stopLoader(context);
+                                }
+                              }
+                              if (!context.mounted) return;
+                              if (bytes != null && bytes.isNotEmpty) {
+                                await Printing.layoutPdf(
+                                  onLayout: (format) async => bytes!,
+                                  name:
+                                      'Quotation_${quotation!.quotationMasterId}',
+                                );
+                              } else {
+                                final err =
+                                    customerDetailsProvider.lastQuotationPdfError;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      err != null
+                                          ? 'Failed to load quotation PDF: $err'
+                                          : 'Failed to load quotation PDF for printing.',
+                                    ),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
                               }
                             },
                           ),
@@ -446,14 +485,21 @@ class QuotationCard extends StatelessWidget {
                                 size: 22, color: AppColors.primaryBlue),
                             onPressed: () async {
                               await Loader.showLoader(context);
-                              await customerDetailsProvider
-                                  .getQuatationListByMasterId(
-                                      quotation!.quotationMasterId.toString(),
-                                      context);
-                              await customerDetailsProvider.fetchLeadDetails(
-                                  customerId, context);
-                              await settingsprovider.getCompanyDetails();
+                              try {
+                                await customerDetailsProvider
+                                    .getQuatationListByMasterId(
+                                        quotation!.quotationMasterId.toString(),
+                                        context);
+                                await customerDetailsProvider.fetchLeadDetails(
+                                    customerId, context);
+                                await settingsprovider.getCompanyDetails();
+                              } finally {
+                                if (context.mounted) {
+                                  Loader.stopLoader(context);
+                                }
+                              }
 
+                              if (!context.mounted) return;
                               if (settingsprovider.companyDetails.isNotEmpty &&
                                   (customerDetailsProvider
                                           .leadDetails?.isNotEmpty ??
@@ -480,7 +526,6 @@ class QuotationCard extends StatelessWidget {
                                           .quotationListByMaster[0]);
                                 }
                               }
-                              Loader.stopLoader(context);
                             },
                           ),
                         ],
@@ -1000,8 +1045,7 @@ class QuotationCard extends StatelessWidget {
                           quotation!.rejectedBy!.trim().isNotEmpty) {
                         try {
                           final dropDownProvider =
-                              Provider.of<DropDownProvider>(context,
-                                  listen: false);
+                              context.read<DropDownProvider>();
                           final staff =
                               dropDownProvider.searchUserDetails.firstWhere(
                             (s) =>

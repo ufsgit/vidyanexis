@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:vidyanexis/controller/models/overdue_task_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class OverdueTaskProvider extends ChangeNotifier {
+class OverdueTaskProvider extends BaseControllerCubit {
   List<OverdueTaskModel> _allReports = [];
   List<OverdueTaskModel> get allReports => _allReports;
 

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/commission_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class CommissionReportProvider extends ChangeNotifier {
+class CommissionReportProvider extends BaseControllerCubit {
   List<CommissionReportModel> _commissionReport = [];
   List<CommissionReportModel> get commissionReport => _commissionReport;
 

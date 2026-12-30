@@ -1,7 +1,7 @@
 ﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -43,12 +43,12 @@ class _WorkReportPhoneState extends State<WorkReportPhone> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
 
       final reportsProvider =
-          Provider.of<WorkReportProvider>(context, listen: false);
+          context.read<WorkReportProvider>();
       final workSummaryProvider =
-          Provider.of<WorkSummaryProvider>(context, listen: false);
+          context.read<WorkSummaryProvider>();
       //pass date from work summary to work report
       reportsProvider.selectDateFilterOption(null);
 
@@ -72,7 +72,7 @@ class _WorkReportPhoneState extends State<WorkReportPhone> {
       searchProvider.stopSearch();
       reportsProvider.setFilter(false);
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getFollowUpStatus(context, '0');
@@ -92,7 +92,7 @@ class _WorkReportPhoneState extends State<WorkReportPhone> {
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final reportsProvider =
-          Provider.of<WorkReportProvider>(context, listen: false);
+          context.read<WorkReportProvider>();
       reportsProvider.setTaskSearchCriteria(
         query,
         reportsProvider.fromDateS,
@@ -107,11 +107,11 @@ class _WorkReportPhoneState extends State<WorkReportPhone> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<WorkReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
-    final customerProvider = Provider.of<CustomerProvider>(context);
-    final leadProvider = Provider.of<LeadsProvider>(context);
+    final reportsProvider = context.watch<WorkReportProvider>();
+    final provider = context.watch<DropDownProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
+    final customerProvider = context.watch<CustomerProvider>();
+    final leadProvider = context.watch<LeadsProvider>();
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Colors.white,
@@ -365,7 +365,7 @@ class _WorkReportPhoneState extends State<WorkReportPhone> {
                   onPressed: () {
                     reportsProvider.getSearchTaskReport(widget.userId, context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -387,8 +387,9 @@ class _WorkReportPhoneState extends State<WorkReportPhone> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<WorkReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<WorkReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<WorkReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

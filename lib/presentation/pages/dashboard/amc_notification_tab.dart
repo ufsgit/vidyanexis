@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/bloc_widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -31,11 +32,11 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<WarrentyReportProvider>(context, listen: false);
+          context.read<WarrentyReportProvider>();
       final dropdownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       dropdownProvider.getUserDetails(context);
       dropdownProvider.getTaskType(context, fetchUserSpecific: false, forceRefresh: true);
@@ -321,7 +322,7 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
 
       if (response != null && response.statusCode == 200) {
         if(mounted) {
-           Provider.of<WarrentyReportProvider>(context, listen: false).getAmcNotification(context, isFilter: true);
+           context.read<WarrentyReportProvider>().getAmcNotification(context, isFilter: true);
         }
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Task created successfully!')),
@@ -341,8 +342,8 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer3<WarrentyReportProvider, DropDownProvider, SettingsProvider>(
-      builder: (context, provider, dropdownProvider, settingsProvider, child) {
+    return BlocBuilder3<WarrentyReportProvider, int, DropDownProvider, int, SettingsProvider, int>(
+      builder: (context, provider, dropdownProvider, settingsProvider) {
         List<AmcNotificationModel> filteredList = provider.amcNotificationList;
         if (provider.selectedStatus != null && provider.selectedStatus != 0) {
           try {
@@ -668,9 +669,9 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
     return InkWell(
       onTap: () {
         final provider =
-            Provider.of<WarrentyReportProvider>(context, listen: false);
+            context.read<WarrentyReportProvider>();
         final dropdownProvider =
-            Provider.of<DropDownProvider>(context, listen: false);
+            context.read<DropDownProvider>();
         _showIntervalPopup(context, item, null, dropdownProvider, provider);
       },
       child: Container(
@@ -729,9 +730,9 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
                                   return;
                                 }
                                 CustomerDetailsProvider customerDetailsProvider =
-                                    Provider.of<CustomerDetailsProvider>(context, listen: false);
+                                    context.read<CustomerDetailsProvider>();
                                 customerDetailsProvider.setCustomerId(item.customerId ?? 0);
-                                final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+                                final sideProvider = context.read<SidebarProvider>();
                                 sideProvider.name = 'Amc /';
                                 context.push('/customerDetails/${item.customerId ?? 0}/false');
                               },
@@ -845,11 +846,9 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
                         return InkWell(
                           onTap: () {
                             final provider =
-                                Provider.of<WarrentyReportProvider>(context,
-                                    listen: false);
+                                context.read<WarrentyReportProvider>();
                             final dropdownProvider =
-                                Provider.of<DropDownProvider>(context,
-                                    listen: false);
+                                context.read<DropDownProvider>();
                             _showIntervalPopup(context, item, interval,
                                 dropdownProvider, provider);
                           },
@@ -1091,9 +1090,9 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
                                     return;
                                   }
                                   CustomerDetailsProvider customerDetailsProvider =
-                                      Provider.of<CustomerDetailsProvider>(context, listen: false);
+                                      context.read<CustomerDetailsProvider>();
                                   customerDetailsProvider.setCustomerId(item.customerId ?? 0);
-                                  final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+                                  final sideProvider = context.read<SidebarProvider>();
                                   sideProvider.name = 'Amc /';
                                   context.push('/customerDetails/${item.customerId ?? 0}/false');
                                 },
@@ -1138,8 +1137,8 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
                                   bool isCompleted = interval.completedStatus == 1;
                                   return InkWell(
                                     onTap: () {
-                                      final provider = Provider.of<WarrentyReportProvider>(context, listen: false);
-                                      final dropdownProvider = Provider.of<DropDownProvider>(context, listen: false);
+                                      final provider = context.read<WarrentyReportProvider>();
+                                      final dropdownProvider = context.read<DropDownProvider>();
                                       _showIntervalPopup(context, item, interval, dropdownProvider, provider);
                                     },
                                     child: Container(

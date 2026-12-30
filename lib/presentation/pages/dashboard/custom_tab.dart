@@ -183,7 +183,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CustomTab extends StatefulWidget {
   const CustomTab({
@@ -204,7 +204,7 @@ class _CustomTabState extends State<CustomTab> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final screenWidth = MediaQuery.of(context).size.width;
 
     // Accurate available width calculation

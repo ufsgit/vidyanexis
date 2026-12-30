@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -62,7 +62,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
     super.initState();
 
     _customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     _customerDetailsProvider?.clearQuotationDetails(
       notify: false,
@@ -74,11 +74,11 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
       try {
         final customerDetailsProvider =
-            Provider.of<CustomerDetailsProvider>(context, listen: false);
+            context.read<CustomerDetailsProvider>();
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
         final expenseProvider =
-            Provider.of<ExpenseProvider>(context, listen: false);
+            context.read<ExpenseProvider>();
 
         settingsProvider.clearTermsFields();
         customerDetailsProvider.clearQuotationDetails();
@@ -268,11 +268,11 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final dropDownProvider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
+    final expenseProvider = context.watch<ExpenseProvider>();
     // String? _validateTotal() {
     //   int advance =
     //       int.tryParse(customerDetailsProvider.advanceController.text) ?? 0;
@@ -2382,8 +2382,8 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   Widget residentialItemWidget(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     bool isCommercialProposal = settingsProvider.companyDetails.isNotEmpty &&
         settingsProvider.companyDetails.first.commercialProposal == 1;
     final bool canAddItem = !companyQuotationItems && !isCommercialProposal;
@@ -3035,7 +3035,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   Widget commercialItemWidget(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFFF6F7F9),
@@ -3161,7 +3161,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   Widget cableDetailsWidget(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Column(
       children: [
         const SizedBox(height: 4),
@@ -3319,7 +3319,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   Widget multiItemsWidget(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -3479,7 +3479,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   Widget scopeOfWorkWidget(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFFF6F7F9),
@@ -3586,7 +3586,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   Widget solarPvSystemSpecificationWidget(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Column(
       children: [
         const SizedBox(height: 4),
@@ -3726,7 +3726,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   Widget billofMaterialsWidget(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -3839,7 +3839,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   Widget structureMaterialsWidget(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -3942,7 +3942,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
 
   Widget newBillOfMaterialsWidget(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -4047,10 +4047,7 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
   }
 
   Widget loadFromCustomField(BuildContext context) {
-    final customerDetailsProvider = Provider.of<CustomerDetailsProvider>(
-      context,
-      listen: false,
-    );
+    final customerDetailsProvider = context.read<CustomerDetailsProvider>();
     return CustomElevatedButton(
       onPressed: () async {
         if (customerDetailsProvider.selectedQuotationType == 0) {
@@ -4223,10 +4220,9 @@ class _QuotationCreationWidgetState extends State<QuotationCreationWidget> {
             TextButton(
               onPressed: () async {
                 final customerDetailsProvider =
-                    Provider.of<CustomerDetailsProvider>(context,
-                        listen: false);
+                    context.read<CustomerDetailsProvider>();
                 final settingsProvider =
-                    Provider.of<SettingsProvider>(context, listen: false);
+                    context.read<SettingsProvider>();
 
                 // Check permission for printing (menuId 32 or 55)
                 bool hasPrintPermission =

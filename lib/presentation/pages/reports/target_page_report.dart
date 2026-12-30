@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -32,8 +32,8 @@ class _TargetPageReportState extends State<TargetPageReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<TargetReportProvider>(context, listen: false);
-      final dropDown = Provider.of<DropDownProvider>(context, listen: false);
+          context.read<TargetReportProvider>();
+      final dropDown = context.read<DropDownProvider>();
 
       // Default: This Month
       provider.setDateFilter('This Month');
@@ -62,8 +62,8 @@ class _TargetPageReportState extends State<TargetPageReport> {
   // WEB UI
   // ---------------------------------------------------------------------------
   Widget _buildWebUI(BuildContext context) {
-    final reportsProvider = Provider.of<TargetReportProvider>(context);
-    final dropDown = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<TargetReportProvider>();
+    final dropDown = context.watch<DropDownProvider>();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -454,8 +454,9 @@ class _TargetPageReportState extends State<TargetPageReport> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => Consumer<TargetReportProvider>(
-        builder: (ctx, provider, _) {
+      builder: (ctx) => BlocBuilder<TargetReportProvider, int>(
+        builder: (ctx, _) {
+final provider = ctx.read<TargetReportProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
@@ -637,10 +638,10 @@ class _TargetPageReportMobileState extends State<_TargetPageReportMobile> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<TargetReportProvider>(context, listen: false);
-      final dropDown = Provider.of<DropDownProvider>(context, listen: false);
+          context.read<TargetReportProvider>();
+      final dropDown = context.read<DropDownProvider>();
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
 
       provider.setFilter(false);
       searchProvider.stopSearch();
@@ -659,9 +660,9 @@ class _TargetPageReportMobileState extends State<_TargetPageReportMobile> {
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<TargetReportProvider>(context);
-    final dropDown = Provider.of<DropDownProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
+    final reportsProvider = context.watch<TargetReportProvider>();
+    final dropDown = context.watch<DropDownProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -917,8 +918,9 @@ class _TargetPageReportMobileState extends State<_TargetPageReportMobile> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => Consumer<TargetReportProvider>(
-        builder: (ctx, provider, _) {
+      builder: (ctx) => BlocBuilder<TargetReportProvider, int>(
+        builder: (ctx, _) {
+final provider = ctx.read<TargetReportProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

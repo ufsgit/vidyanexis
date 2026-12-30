@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
 import 'package:vidyanexis/controller/sales_report_provider.dart';
@@ -24,11 +24,11 @@ class _SalesReportScreenPhoneState extends State<SalesReportScreenPhone> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<SalesReportProvider>(context, listen: false);
+      final provider = context.read<SalesReportProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final expenseProvider =
-          Provider.of<ExpenseProvider>(context, listen: false);
+          context.read<ExpenseProvider>();
       provider.getSalesReport(context);
       settingsProvider.searchEnquiryForData('', context);
       expenseProvider.searchItemList(context: context, isFilter: false);
@@ -37,8 +37,8 @@ class _SalesReportScreenPhoneState extends State<SalesReportScreenPhone> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SalesReportProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final provider = context.watch<SalesReportProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -206,7 +206,7 @@ class _SalesReportScreenPhoneState extends State<SalesReportScreenPhone> {
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (context) {
-        final expenseProvider = Provider.of<ExpenseProvider>(context);
+        final expenseProvider = context.watch<ExpenseProvider>();
         return Padding(
           padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom,

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/lead_status_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class LeadStatusReportProvider extends ChangeNotifier {
+class LeadStatusReportProvider extends BaseControllerCubit {
   List<LeadStatusReportModel> _reportData = [];
   List<LeadStatusReportModel> get reportData => _reportData;
 

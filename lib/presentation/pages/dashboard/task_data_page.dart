@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -319,7 +319,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
   @override
   Widget build(BuildContext context) {
     final isMobile = !AppStyles.isWebScreen(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final sideProvider = context.watch<SidebarProvider>();
     final title = widget.source
         .replaceAll('_', ' ')
         .split(' ')
@@ -474,7 +474,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                 },
                 showStatusUpdate: (ctx, t) {
                   final reportsProvider =
-                      Provider.of<TaskPageProvider>(context, listen: false);
+                      context.read<TaskPageProvider>();
                   reportsProvider.selectedTaskTypeIds.clear();
                   reportsProvider.taskTypeModel.clear();
                   statusDialogMobile(t).then((value) {
@@ -502,7 +502,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
 
   /// Same columns as TaskPage web table
   Widget _buildWebTable() {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final bool showLeadCode = settingsProvider.showLeadCode == 1;
     final bool showJobSheet = settingsProvider.jobSheet == 1;
 
@@ -1031,7 +1031,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
 
   Future<List<TaskTypeStatusModel>> getStatusType(
       BuildContext ctx, String taskTypeId) async {
-    return Provider.of<DropDownProvider>(ctx, listen: false)
+    return ctx.read<DropDownProvider>()
         .getStatusByTaskTypeId(ctx, taskTypeId, '3');
   }
 
@@ -1129,11 +1129,11 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
     required BuildContext context,
   }) {
     final imageProvider =
-        Provider.of<ImageUploadProvider>(context, listen: false);
+        context.read<ImageUploadProvider>();
     final reportsProvider =
-        Provider.of<TaskPageProvider>(context, listen: false);
+        context.read<TaskPageProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
 
     List<dynamic> uploadedList = [];
     if (result is List && result.isNotEmpty) {
@@ -1207,7 +1207,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
     }
 
     final imageProvider =
-        Provider.of<ImageUploadProvider>(context, listen: false);
+        context.read<ImageUploadProvider>();
     // Do NOT call clearFiles() here — files from other rows must be preserved
     // so all pending documents are batched together in uploadAllDocumentsGrouped.
     imageProvider.setCutomerId(customerId);
@@ -1299,7 +1299,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
   }
 
   Future<String?> _findImageIdByUrl(String customerId, String url) async {
-    final cd = Provider.of<CustomerDetailsProvider>(context, listen: false);
+    final cd = context.read<CustomerDetailsProvider>();
     await cd.getDocument(customerId, context);
     final fileName = url.split('/').last;
     for (final group in cd.documentList) {
@@ -1349,7 +1349,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
       return;
     }
 
-    await Provider.of<CustomerDetailsProvider>(context, listen: false)
+    await context.read<CustomerDetailsProvider>()
         .deleteImage(context, imageId, customerId);
 
     if (!mounted) return;
@@ -1365,7 +1365,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
   }
 
   Widget dateFollowUpWidget() {
-    final taskProvider = Provider.of<TaskPageProvider>(context, listen: false);
+    final taskProvider = context.read<TaskPageProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1444,7 +1444,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
   }
 
   Widget timeFollowUpWidget() {
-    final taskProvider = Provider.of<TaskPageProvider>(context, listen: false);
+    final taskProvider = context.read<TaskPageProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1579,9 +1579,9 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
     _uploadProgress.clear();
     _uploadingDocs.clear();
     // Clear any previously staged files so each dialog session starts fresh.
-    Provider.of<ImageUploadProvider>(context, listen: false).clearFiles();
+    context.read<ImageUploadProvider>().clearFiles();
     final prefetchReportsProvider =
-        Provider.of<TaskPageProvider>(context, listen: false);
+        context.read<TaskPageProvider>();
     final Future<Map<String, dynamic>> locationFuture =
         prefetchReportsProvider.getCurrentLocation();
 
@@ -1595,11 +1595,11 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
         final Future<List<TaskTypeStatusModel>> statusOptionsFuture =
             getStatusType(context, task.taskTypeId.toString());
         final List<TaskTypeStatusModel>? cachedStatusOptions =
-            Provider.of<DropDownProvider>(context, listen: false)
+            context.read<DropDownProvider>()
                 .getCachedStatusByTaskTypeId(task.taskTypeId.toString(), '3');
         bool hasInitializedDialog = false;
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
 
         return Dialog(
           backgroundColor: Colors.white,
@@ -1678,8 +1678,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                               InkWell(
                                 onTap: () {
                                   final sideprovider =
-                                      Provider.of<SidebarProvider>(context,
-                                          listen: false);
+                                      context.read<SidebarProvider>();
                                   if (task.isLead == '1') {
                                     sideprovider.name = 'Lead /';
                                   } else {
@@ -1725,9 +1724,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                     ),
                                     onPressed: () {
                                       final cdProvider =
-                                          Provider.of<CustomerDetailsProvider>(
-                                              context,
-                                              listen: false);
+                                          context.read<CustomerDetailsProvider>();
                                       cdProvider.customerId =
                                           task.customerId.toString();
                                       cdProvider.clearRecieptDetails();
@@ -1760,7 +1757,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                     initialData: cachedStatusOptions,
                     builder: (contextBuilder, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting &&
-                          !snapshot.hasData) {
+                          (!snapshot.hasData || snapshot.data!.isEmpty)) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 40.0),
                           child: Column(
@@ -1817,27 +1814,20 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                         int tasktypeId = defaultStatus.taskTypeId ?? 0;
                         int customerId = task.customerId ?? 0;
                         int enquiryForId = task.enquiryForId ?? 0;
-                        final reportsProvider = Provider.of<TaskPageProvider>(
-                            context,
-                            listen: false);
-                        final dropDownProvider = Provider.of<DropDownProvider>(
-                            context,
-                            listen: false);
+                        final reportsProvider = context.read<TaskPageProvider>();
+                        final dropDownProvider = context.read<DropDownProvider>();
                         final leadProvider =
-                            Provider.of<LeadsProvider>(context, listen: false);
+                            context.read<LeadsProvider>();
 
                         if (!hasInitializedDialog) {
                           hasInitializedDialog = true;
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             reportsProvider.clearProcessFlowData(
                                 clearTextFields: true, notify: false);
-                            final formProvider = Provider.of<FormProvider>(
-                                context,
-                                listen: false);
+                            final formProvider = context.read<FormProvider>();
                             formProvider.clearForms();
                             dropDownProvider.getUserDetails(context);
-                            Provider.of<AudioFileProvider>(context,
-                                    listen: false)
+                            context.read<AudioFileProvider>()
                                 .clearAudios();
 
                             formProvider.fetchAvailableFields(context);
@@ -1924,9 +1914,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                                         enquiryForId,
                                                         context);
                                                 final formProvider =
-                                                    Provider.of<FormProvider>(
-                                                        context,
-                                                        listen: false);
+                                                    context.read<FormProvider>();
                                                 // await formProvider
                                                 //     .getFormDataByCustomer(
                                                 //   task.customerId.toString(),
@@ -2033,9 +2021,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                                     context,
                                                   );
                                                   final formProvider =
-                                                      Provider.of<FormProvider>(
-                                                          context,
-                                                          listen: false);
+                                                      context.read<FormProvider>();
                                                   // await formProvider
                                                   //     .getFormDataByCustomer(
                                                   //   task.customerId.toString(),
@@ -2074,8 +2060,9 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                               ),
 
                               // Process Flow / Mandatory Task message banner
-                              Consumer<TaskPageProvider>(
-                                builder: (context, reportsProvider, child) {
+                              BlocBuilder<TaskPageProvider, int>(
+                                builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                                   if (reportsProvider.processFlowMessage ==
                                           null ||
                                       reportsProvider.processFlowMessage!
@@ -2122,8 +2109,9 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                               ),
 
                               // CustomField
-                              Consumer<TaskPageProvider>(
-                                builder: (context, reportsProvider, child) {
+                              BlocBuilder<TaskPageProvider, int>(
+                                builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                                   if (reportsProvider
                                       .showCustomFields.isEmpty) {
                                     return const SizedBox.shrink();
@@ -2169,8 +2157,9 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                               const SizedBox(height: 20),
 
                               // Row 2: Next Task + Department
-                              Consumer<TaskPageProvider>(
-                                builder: (context, reportsProvider, child) {
+                              BlocBuilder<TaskPageProvider, int>(
+                                builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                                   if (reportsProvider.taskTypeModel.isEmpty) {
                                     return const SizedBox.shrink();
                                   }
@@ -2351,11 +2340,9 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                                           child: taskItem
                                                                       .showUser ==
                                                                   1
-                                                              ? Consumer<
-                                                                  DropDownProvider>(
-                                                                  builder: (context,
-                                                                      dropDownProvider,
-                                                                      child) {
+                                                              ? BlocBuilder<DropDownProvider, int>(
+                                                                  builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                                                                     // Compute staff list for this department only
                                                                     List<SearchUserDetails>
                                                                         getDepartmentStaff(
@@ -2449,11 +2436,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                                                         defaultUserName =
                                                                         '';
 
-                                                                    final leadProvider = Provider.of<
-                                                                            LeadsProvider>(
-                                                                        context,
-                                                                        listen:
-                                                                            false);
+                                                                    final leadProvider = context.read<LeadsProvider>();
                                                                     final int loginUserId = leadProvider.loginUserId !=
                                                                             0
                                                                         ? leadProvider
@@ -2569,11 +2552,9 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                                                 )
                                                               : const SizedBox(),
                                                         ),
-                                                        Consumer<
-                                                            SettingsProvider>(
-                                                          builder: (context,
-                                                              settingsProvider,
-                                                              _) {
+                                                        BlocBuilder<SettingsProvider, int>(
+                                                          builder: (context, _) {
+final settingsProvider = context.read<SettingsProvider>();
                                                             if (settingsProvider
                                                                     .taskDuplicateButton !=
                                                                 1) {
@@ -2616,8 +2597,9 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                               ValueListenableBuilder<TaskTypeStatusModel>(
                                 valueListenable: selectedStatus,
                                 builder: (ctx, status, child) {
-                                  return Consumer<TaskPageProvider>(
-                                    builder: (context, reportsProvider, child) {
+                                  return BlocBuilder<TaskPageProvider, int>(
+                                    builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                                       bool showDate = status.followup == 1 ||
                                           status.viewDateFollowup == 1;
                                       bool showTime = status.isTime == 1;
@@ -2628,8 +2610,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                       bool showRightList =
                                           hasDocs || hasMandatory;
                                       final settingsProvider =
-                                          Provider.of<SettingsProvider>(context,
-                                              listen: false);
+                                          context.read<SettingsProvider>();
                                       bool isDocumentButtonEnabled =
                                           settingsProvider
                                                   .documentButtonTaskStatus ==
@@ -2998,9 +2979,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                       color: Colors.grey.shade300, width: 1),
                                 ),
                                 child: TextField(
-                                  controller: Provider.of<TaskPageProvider>(
-                                          context,
-                                          listen: false)
+                                  controller: context.read<TaskPageProvider>()
                                       .descriptionController,
                                   maxLines: 3,
                                   minLines: 2,
@@ -3038,9 +3017,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                         color: Colors.grey.shade300, width: 1),
                                   ),
                                   child: TextField(
-                                    controller: Provider.of<TaskPageProvider>(
-                                            context,
-                                            listen: false)
+                                    controller: context.read<TaskPageProvider>()
                                         .remarksController,
                                     maxLines: 3,
                                     minLines: 2,
@@ -3065,10 +3042,11 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                               const SizedBox(height: 12),
                               const TaskAudioRecordingWidget(),
                               const SizedBox(height: 16),
-                              Consumer<FormProvider>(
-                                builder: (context, formProvider, child) {
+                              BlocBuilder<FormProvider, int>(
+                                builder: (context, _) {
+final formProvider = context.read<FormProvider>();
                                   final settingsProvider =
-                                      Provider.of<SettingsProvider>(context);
+                                      context.watch<SettingsProvider>();
                                   if (settingsProvider
                                           .hideFormFromStatusChange ==
                                       1) {
@@ -3274,9 +3252,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                             ),
                                             onPressed: () async {
                                               final provider =
-                                                  Provider.of<TaskPageProvider>(
-                                                      context,
-                                                      listen: false);
+                                                  context.read<TaskPageProvider>();
                                               await provider.fetchTaskHistory(
                                                   task.userDetailsId ?? 0,
                                                   task.taskId ?? 0);
@@ -3320,10 +3296,9 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                                       color: Colors.white,
                                                       width: 500,
                                                       height: 400,
-                                                      child: Consumer<
-                                                          TaskPageProvider>(
-                                                        builder:
-                                                            (_, provider, __) {
+                                                      child: BlocBuilder<TaskPageProvider, int>(
+                                                        builder: (ctx, _) {
+                                                          final provider = ctx.read<TaskPageProvider>();
                                                           if (provider
                                                               .isHistoryLoading) {
                                                             return const Center(
@@ -3641,10 +3616,8 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                             onPressed: saving
                                                 ? null
                                                 : () async {
-                                                    final provider = Provider
-                                                        .of<TaskPageProvider>(
-                                                            context,
-                                                            listen: false);
+                                                    final provider = context
+                                                        .read<TaskPageProvider>();
                                                     if (provider.processFlowMessage !=
                                                             null &&
                                                         provider
@@ -4018,10 +3991,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                                     }
 
                                                     final settingsProvider =
-                                                        Provider.of<
-                                                                SettingsProvider>(
-                                                            context,
-                                                            listen: false);
+                                                        context.read<SettingsProvider>();
                                                     bool
                                                         isDocumentButtonEnabled =
                                                         settingsProvider
@@ -4737,10 +4707,7 @@ class _TotalTaskDataPageState extends State<TotalTaskDataPage> {
                                                       isSaving.value = true;
                                                       try {
                                                         final audioProvider =
-                                                            Provider.of<
-                                                                    AudioFileProvider>(
-                                                                context,
-                                                                listen: false);
+                                                            context.read<AudioFileProvider>();
                                                         List<
                                                                 Map<String,
                                                                     String>>

@@ -11,7 +11,7 @@ import 'package:vidyanexis/controller/audio_file_provider.dart';
 import 'package:vidyanexis/controller/models/search_leads_model.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/main.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -164,7 +164,7 @@ class _CustomerPageState extends State<CustomerPage> {
   bool _isSyncing = false;
   final ValueNotifier<int?> _hoveredRowNotifier = ValueNotifier<int?>(null);
   SidebarProvider get sideProvider =>
-      Provider.of<SidebarProvider>(context, listen: false);
+      context.read<SidebarProvider>();
   int userId = 0;
   String userName = '';
   String userType = '';
@@ -181,9 +181,9 @@ class _CustomerPageState extends State<CustomerPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
+          context.read<CustomerProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       if (!settingsProvider.canViewCustomerMeAndAll) {
         customerProvider.setEntryType('myown', notify: false);
       }
@@ -215,7 +215,7 @@ class _CustomerPageState extends State<CustomerPage> {
       settingsProvider.searchDepartment('', context);
       settingsProvider.getCompanyDetails();
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getUserDetails(context);
       provider.getFollowUpStatusCustomer(context);
       provider.getEnquirySource(context);
@@ -282,7 +282,7 @@ class _CustomerPageState extends State<CustomerPage> {
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
+          context.read<CustomerProvider>();
       customerProvider.setSearchCriteria(
           query, customerProvider.fromDateS, customerProvider.toDateS);
       customerProvider.getSearchCustomers(context, isSilent: true);
@@ -301,7 +301,7 @@ class _CustomerPageState extends State<CustomerPage> {
 
   Future<void> loadExistingAudioFiles(List<AudioFileLead> audioFiless) async {
     final audioProvider =
-        Provider.of<AudioFileProvider>(context, listen: false);
+        context.read<AudioFileProvider>();
 
     // Clear any existing files first
     audioProvider.clearAudios();
@@ -339,9 +339,9 @@ class _CustomerPageState extends State<CustomerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final customerProvider = Provider.of<CustomerProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context, listen: false);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final customerProvider = context.watch<CustomerProvider>();
+    final provider = context.read<DropDownProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     // Calculate dynamic heights for table
     final screenHeight = MediaQuery.of(context).size.height;
@@ -668,8 +668,7 @@ class _CustomerPageState extends State<CustomerPage> {
                                   );
                                   customerProvider.getSearchCustomers(context,
                                       isSilent: true);
-                                  Provider.of<NotificationProvider>(context,
-                                          listen: false)
+                                  context.read<NotificationProvider>()
                                       .fetchOverdueTaskCount(context: context);
                                 },
                                 tooltip: 'Refresh',
@@ -2031,10 +2030,7 @@ class _CustomerPageState extends State<CustomerPage> {
                                                                     TextButton(
                                                                       onPressed:
                                                                           () {
-                                                                        final leadsProvider = Provider.of<LeadsProvider>(
-                                                                            context,
-                                                                            listen:
-                                                                                false);
+                                                                        final leadsProvider = context.read<LeadsProvider>();
                                                                         leadsProvider
                                                                             .deleteAllTasks(
                                                                           context:
@@ -2412,7 +2408,7 @@ class _CustomerPageState extends State<CustomerPage> {
   }
 
   Widget _buildPaginationControls(BuildContext context) {
-    final customerProvider = Provider.of<CustomerProvider>(context);
+    final customerProvider = context.watch<CustomerProvider>();
 
     // Calculate the range for the current page
     int startItem = customerProvider.startLimit; // Now it starts from 1
@@ -2497,8 +2493,9 @@ class _CustomerPageState extends State<CustomerPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<CustomerProvider>(
-        builder: (contextx, customerProvider, child) {
+      builder: (contextx) => BlocBuilder<CustomerProvider, int>(
+        builder: (contextx, _) {
+final customerProvider = contextx.read<CustomerProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
@@ -2677,8 +2674,9 @@ class _CustomerPageState extends State<CustomerPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<CustomerProvider>(
-        builder: (contextx, customerProvider, child) {
+      builder: (contextx) => BlocBuilder<CustomerProvider, int>(
+        builder: (contextx, _) {
+final customerProvider = contextx.read<CustomerProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
@@ -2851,8 +2849,9 @@ class _CustomerPageState extends State<CustomerPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<CustomerProvider>(
-        builder: (contextx, customerProvider, child) {
+      builder: (contextx) => BlocBuilder<CustomerProvider, int>(
+        builder: (contextx, _) {
+final customerProvider = contextx.read<CustomerProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
@@ -3021,9 +3020,9 @@ class _CustomerPageState extends State<CustomerPage> {
   }
 
   void _handleLeadAction(String value, SearchLeadModel lead) async {
-    final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadsProvider = context.read<LeadsProvider>();
     final customerProvider =
-        Provider.of<CustomerProvider>(context, listen: false);
+        context.read<CustomerProvider>();
     if (value == 'edit') {
       showDialog(
         context: context,
@@ -3036,13 +3035,13 @@ class _CustomerPageState extends State<CustomerPage> {
       );
 
       final leadDetailsProvider =
-          Provider.of<LeadDetailsProvider>(context, listen: false);
+          context.read<LeadDetailsProvider>();
       await leadDetailsProvider.fetchLeadDetails(
           lead.customerId.toString(), context);
 
       leadsProvider.setCutomerId(int.tryParse(lead.customerId.toString()) ?? 0);
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       if (leadDetailsProvider.leadDetails != null &&
           leadDetailsProvider.leadDetails!.isNotEmpty) {
@@ -3065,7 +3064,7 @@ class _CustomerPageState extends State<CustomerPage> {
       );
     } else if (value == 'quotation') {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       final hasPending =
           await customerDetailsProvider.checkAndWarnPendingApprovalQuotation(
               lead.customerId.toString(), context);
@@ -3082,10 +3081,10 @@ class _CustomerPageState extends State<CustomerPage> {
       );
     } else if (value == 'quotation_list_tab') {
       CustomerDetailsProvider customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.setCustomerId(lead.customerId);
       customerDetailsProvider.setInitialTabName("Quotations");
-      final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+      final sideProvider = context.read<SidebarProvider>();
       sideProvider.name = 'Customers /';
 
       context.push('/customerDetails/${lead.customerId}/false');
@@ -3099,16 +3098,16 @@ class _CustomerPageState extends State<CustomerPage> {
       );
     } else if (value == 'documents_tab') {
       CustomerDetailsProvider customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.setCustomerId(lead.customerId);
       customerDetailsProvider.setInitialTabName("Documents");
-      final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+      final sideProvider = context.read<SidebarProvider>();
       sideProvider.name = 'Customers /';
 
       context.push('/customerDetails/${lead.customerId}/false');
     } else if (value == 'task') {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.customerId = lead.customerId.toString();
       customerDetailsProvider.clearTaskDetails();
       if (AppStyles.isWebScreen(context)) {
@@ -3144,7 +3143,7 @@ class _CustomerPageState extends State<CustomerPage> {
   Future<void> _quickSaveTask(SearchLeadModel lead, TaskTypeModel taskType,
       SearchUserDetails user) async {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     customerDetailsProvider.customerId = lead.customerId.toString();
     customerDetailsProvider.clearTaskDetails();
 
@@ -3182,7 +3181,7 @@ class _CustomerPageState extends State<CustomerPage> {
     // Refresh customer list
     if (mounted) {
       final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
+          context.read<CustomerProvider>();
       customerProvider.getSearchCustomers(context, isSilent: true);
     }
   }
@@ -3190,7 +3189,7 @@ class _CustomerPageState extends State<CustomerPage> {
   void _openTaskDialog(
       SearchLeadModel lead, TaskTypeModel taskType, SearchUserDetails user) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     customerDetailsProvider.customerId = lead.customerId.toString();
     customerDetailsProvider.clearTaskDetails();
 
@@ -3223,10 +3222,10 @@ class _CustomerPageState extends State<CustomerPage> {
   void _onStatusClick(BuildContext context, SearchLeadModel lead) {
     try {
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
-      final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
+      final leadsProvider = context.read<LeadsProvider>();
 
       dropDownProvider.selectedStatusId =
           int.tryParse(lead.statusId.toString()) ?? 0;

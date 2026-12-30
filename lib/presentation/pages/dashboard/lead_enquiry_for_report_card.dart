@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -19,8 +19,9 @@ class LeadEnquiryForReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DashboardProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<DashboardProvider, int>(
+      builder: (context, _) {
+final provider = context.read<DashboardProvider>();
         if (provider.isLeadEnquiryReportLoading) {
           return Container(
             height: 400,
@@ -79,8 +80,7 @@ class LeadEnquiryForReportCard extends StatelessWidget {
                             final enquiryForId =
                                 data[details.pointIndex!].enquiryForId;
                             final leadReportProvider =
-                                Provider.of<LeadReportProvider>(context,
-                                    listen: false);
+                                context.read<LeadReportProvider>();
                             SharedPreferences preferences =
                                 await SharedPreferences.getInstance();
                             int userId = int.tryParse(

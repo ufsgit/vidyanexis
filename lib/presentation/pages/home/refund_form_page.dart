@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -19,15 +19,15 @@ class RefundFormPage extends StatefulWidget {
 
 class _RefundFormPageState extends State<RefundFormPage> {
   CustomerDetailsProvider customerDetailsProvider =
-      Provider.of<CustomerDetailsProvider>(navigatorKey.currentState!.context);
+      navigatorKey.currentState!.context.read<CustomerDetailsProvider>();
   SettingsProvider settingsProvider =
-      Provider.of<SettingsProvider>(navigatorKey.currentState!.context);
+      navigatorKey.currentState!.context.read<SettingsProvider>();
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cdProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       cdProvider.getRefundDetails(widget.customerId.toString(), context);
     });
 

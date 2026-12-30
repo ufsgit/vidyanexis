@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
@@ -130,7 +130,7 @@ class MicrotecSocket {
         }
 
         final provider =
-            Provider.of<NotificationProvider>(context, listen: false);
+            context.read<NotificationProvider>();
 
         if (data is Map<String, dynamic>) {
           // Check if it's the expected format with Total_Count and transformedResults
@@ -191,7 +191,7 @@ class MicrotecSocket {
         final context = navigatorKey.currentState?.context;
         if (context != null) {
           final provider =
-              Provider.of<NotificationProvider>(context, listen: false);
+              context.read<NotificationProvider>();
 
           socket?.emit('get_user_notifications', {'userId': userId});
           log('📡 Requested updated notification list from backend');
@@ -240,7 +240,7 @@ class MicrotecSocket {
     if (context != null) {
       try {
         final provider =
-            Provider.of<NotificationProvider>(context, listen: false);
+            context.read<NotificationProvider>();
 
         if (id == 0) {
           provider.markAllNotificationsAsRead();

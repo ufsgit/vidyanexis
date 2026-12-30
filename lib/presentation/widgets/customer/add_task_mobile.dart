@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/task_details_model.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -37,9 +37,9 @@ class _AddTaskMobileState extends State<AddTaskMobile> {
 
   void _updateFilteredUsers() {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     if (customerDetailsProvider.selectedTaskType != null) {
       try {
@@ -109,9 +109,9 @@ class _AddTaskMobileState extends State<AddTaskMobile> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       provider.getTaskType(context, fetchUserSpecific: true);
 
       if (!widget.isEdit) {
@@ -152,7 +152,7 @@ class _AddTaskMobileState extends State<AddTaskMobile> {
 
   Future<void> _handleSave() async {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     if (customerDetailsProvider.selectedTaskType != null &&
         customerDetailsProvider.addTaskModel.taskUser != null &&
@@ -247,9 +247,9 @@ class _AddTaskMobileState extends State<AddTaskMobile> {
 
   @override
   Widget build(BuildContext context) {
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final dropDownProvider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FB),

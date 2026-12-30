@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/advance_model.dart';
@@ -6,8 +7,8 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class AdvanceProvider extends ChangeNotifier {
-  // ── List state ───────────────────────────────────────────────────────────────
+class AdvanceProvider extends BaseControllerCubit {
+  // â”€â”€ List state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   List<AdvanceModel> _advanceList = [];
   List<AdvanceModel> get advanceList => _advanceList;
 
@@ -17,7 +18,7 @@ class AdvanceProvider extends ChangeNotifier {
   bool _isSaving = false;
   bool get isSaving => _isSaving;
 
-  // ── Backend filter state ─────────────────────────────────────────────────────
+  // â”€â”€ Backend filter state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   final TextEditingController searchController = TextEditingController();
   int? _filterUserId;
   int? get filterUserId => _filterUserId;
@@ -53,7 +54,7 @@ class AdvanceProvider extends ChangeNotifier {
     _reloadList();
   }
 
-  // ── Form state ───────────────────────────────────────────────────────────────
+  // â”€â”€ Form state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   final TextEditingController dateController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController amountController = TextEditingController();
@@ -84,7 +85,7 @@ class AdvanceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── API — Get (backend-filtered) ─────────────────────────────────────────────
+  // â”€â”€ API â€” Get (backend-filtered) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> getAdvances(BuildContext context) async {
     await _reloadList();
   }
@@ -129,7 +130,7 @@ class AdvanceProvider extends ChangeNotifier {
     }
   }
 
-  // ── API — Save (create / update) ─────────────────────────────────────────────
+  // â”€â”€ API â€” Save (create / update) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<bool> saveAdvance(BuildContext context, {int editId = 0}) async {
     if (selectedUserId == null) {
       _snack(context, 'Please select a user.');
@@ -203,7 +204,7 @@ class AdvanceProvider extends ChangeNotifier {
     }
   }
 
-  // ── API — Delete ─────────────────────────────────────────────────────────────
+  // â”€â”€ API â€” Delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> deleteAdvance(BuildContext context, int advanceId) async {
     try {
       Loader.showLoader(context);
@@ -231,8 +232,8 @@ class AdvanceProvider extends ChangeNotifier {
     }
   }
 
-  // ── Helpers ───────────────────────────────────────────────────────────────────
-  /// "23 Dec 2026"  →  "2026-12-23"
+  // â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  /// "23 Dec 2026"  â†’  "2026-12-23"
   String _toIsoDate(String display) {
     try {
       final parsed = DateFormat('dd MMM yyyy').parse(display);
@@ -242,7 +243,7 @@ class AdvanceProvider extends ChangeNotifier {
     }
   }
 
-  /// "2026-12-23T00:00:00"  →  "23 Dec 2026"
+  /// "2026-12-23T00:00:00"  â†’  "23 Dec 2026"
   String _toDisplayDate(String raw) {
     if (raw.isEmpty) return DateFormat('dd MMM yyyy').format(DateTime.now());
     try {
@@ -258,12 +259,12 @@ class AdvanceProvider extends ChangeNotifier {
   }
 
   @override
-  void dispose() {
+  Future<void> close() {
     _searchDebounce?.cancel();
     searchController.dispose();
     dateController.dispose();
     descriptionController.dispose();
     amountController.dispose();
-    super.dispose();
+    return super.close();
   }
 }

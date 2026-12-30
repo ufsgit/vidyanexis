@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/models/get_user_model.dart';
 import 'package:vidyanexis/controller/models/sub_user_model.dart';
@@ -23,7 +23,7 @@ class _AssignTeamWidgetState extends State<AssignTeamWidget> {
 
   List<Map<String, dynamic>> _getSelectedUsers() {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     List<Map<String, dynamic>> selectedUsers = [];
 
     for (int i = 0; i < _selectedUsers.length; i++) {
@@ -44,7 +44,7 @@ class _AssignTeamWidgetState extends State<AssignTeamWidget> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       await settingsProvider
           .getSubUsers(widget.userModel.userDetailsId.toString(), context,
               onSubUsersLoaded: (List<SubUsersDatum> subUsers) {
@@ -71,7 +71,7 @@ class _AssignTeamWidgetState extends State<AssignTeamWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Dialog(
       backgroundColor: Colors.white,

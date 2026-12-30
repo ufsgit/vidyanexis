@@ -1,7 +1,7 @@
 import 'package:vidyanexis/controller/side_bar_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/task_summary_provider.dart';
@@ -26,7 +26,7 @@ class _TaskSummaryReportScreenState extends State<TaskSummaryReportScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<TaskSummaryProvider>(context, listen: false);
+      final provider = context.read<TaskSummaryProvider>();
       provider.resetFilters();
       provider.getTaskSummary(context);
     });
@@ -34,7 +34,7 @@ class _TaskSummaryReportScreenState extends State<TaskSummaryReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<TaskSummaryProvider>(context);
+    final provider = context.watch<TaskSummaryProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -173,7 +173,7 @@ class _TaskSummaryReportScreenState extends State<TaskSummaryReportScreen> {
                   onPressed: () {
                     provider.getTaskSummary(context);
                     provider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -664,8 +664,9 @@ class _TaskSummaryReportScreenState extends State<TaskSummaryReportScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<TaskSummaryProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<TaskSummaryProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<TaskSummaryProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

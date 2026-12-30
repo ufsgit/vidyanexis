@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/side_bar_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -130,7 +130,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
 
   @override
   Widget build(BuildContext context) {
-    final searchProvider = Provider.of<SidebarProvider>(context);
+    final searchProvider = context.watch<SidebarProvider>();
 
     if (searchProvider.isSearching) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

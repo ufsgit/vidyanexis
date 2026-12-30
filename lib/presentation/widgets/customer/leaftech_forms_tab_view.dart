@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/models/form_model.dart';
 import 'package:vidyanexis/controller/models/form_settings_provider.dart';
@@ -84,8 +84,8 @@ class _LeaftechFormsTabViewState extends State<LeaftechFormsTabView> {
 
   @override
   Widget build(BuildContext context) {
-    final formProvider = Provider.of<FormProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final formProvider = context.watch<FormProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final sections =
         _buildSections(formProvider.forms, formProvider.customerForms);
 

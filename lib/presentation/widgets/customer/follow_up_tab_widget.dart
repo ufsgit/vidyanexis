@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart' hide StatusUtils;
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -17,10 +17,11 @@ class FollowUpTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
-    return Consumer<CustomerDetailsProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<CustomerDetailsProvider, int>(
+      builder: (context, _) {
+final provider = context.read<CustomerDetailsProvider>();
         if (provider.isFollowUpHistoryLoading) {
           return const Center(child: CircularProgressIndicator());
         }

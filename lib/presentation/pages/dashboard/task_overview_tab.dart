@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
 import 'package:vidyanexis/controller/models/dashboard_task_model.dart';
@@ -21,7 +21,7 @@ class _TaskOverviewTabState extends State<TaskOverviewTab> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final dashBoardProvider =
-          Provider.of<DashboardProvider>(context, listen: false);
+          context.read<DashboardProvider>();
       if (!dashBoardProvider.isTaskOverviewLoaded) {
         dashBoardProvider.fetchDashBoardTaskData();
       }
@@ -54,8 +54,9 @@ class _TaskOverviewTabState extends State<TaskOverviewTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DashboardProvider>(
-      builder: (context, dashboardProvider, child) {
+    return BlocBuilder<DashboardProvider, int>(
+      builder: (context, _) {
+final dashboardProvider = context.read<DashboardProvider>();
         if (dashboardProvider.departments == null && dashboardProvider.isLoading) {
           return _buildLoadingState();
         }

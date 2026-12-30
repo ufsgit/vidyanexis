@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_task_month_provider.dart';
@@ -34,11 +34,11 @@ class _CustomerTaskMonthReportScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<CustomerTaskMonthProvider>(context, listen: false)
+      context.read<CustomerTaskMonthProvider>()
           .getCustomerTaskMonth(context);
 
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
       searchProvider.stopSearch();
     });
   }
@@ -61,8 +61,8 @@ class _CustomerTaskMonthReportScreenState
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerTaskMonthProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
+    final provider = context.watch<CustomerTaskMonthProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     final fromDate = provider.fromDate ??
@@ -637,8 +637,9 @@ class _CustomerTaskMonthReportScreenState
       BuildContext context, CustomerTaskMonthProvider provider) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<CustomerTaskMonthProvider>(
-        builder: (context, reportsProvider, child) {
+      builder: (context) => BlocBuilder<CustomerTaskMonthProvider, int>(
+        builder: (context, _) {
+final reportsProvider = context.read<CustomerTaskMonthProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

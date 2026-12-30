@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/presentation/widgets/reports/report_list_item.dart';
 
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/amc_report_provider.dart';
@@ -42,7 +42,7 @@ class _AmcReportScreen extends State<AmcReportScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<AMCReportProvider>(context, listen: false);
+          context.read<AMCReportProvider>();
 
       // Set default filter to "Today"
       reportsProvider.setDateFilter('Today');
@@ -58,7 +58,7 @@ class _AmcReportScreen extends State<AmcReportScreen> {
       );
 
       reportsProvider.getSearchAmcReport(context);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getLocations(context);
@@ -83,10 +83,10 @@ class _AmcReportScreen extends State<AmcReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<AMCReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<AMCReportProvider>();
+    final provider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -1249,8 +1249,9 @@ class _AmcReportScreen extends State<AmcReportScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<AMCReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<AMCReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<AMCReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

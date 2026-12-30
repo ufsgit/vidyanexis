@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/conversion_model.dart';
@@ -6,7 +7,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class ConversionReportProvider extends ChangeNotifier {
+class ConversionReportProvider extends BaseControllerCubit {
   List<ConversionModel> _conversionReport = [];
   List<ConversionModel> get conversionReport => _conversionReport;
   DateTime? _fromDate;

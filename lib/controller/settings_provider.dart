@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously, unused_local_variable, avoid_print
 
 import 'dart:async';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'dart:developer';
 import 'dart:io';
 // import 'dart:html' as html;
@@ -39,7 +40,7 @@ import 'package:vidyanexis/controller/models/user_task_type_model.dart';
 import 'package:vidyanexis/controller/models/priority_model.dart';
 import 'package:vidyanexis/utils/util_functions.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/models/category_model.dart';
@@ -68,7 +69,7 @@ import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 
-class SettingsProvider extends ChangeNotifier {
+class SettingsProvider extends BaseControllerCubit {
   static final SettingsProvider _instance = SettingsProvider._internal();
 
   factory SettingsProvider() => _instance;
@@ -152,9 +153,7 @@ class SettingsProvider extends ChangeNotifier {
   SidebarProvider? get sideBarProvider {
     if (_sideBarProvider == null &&
         navigatorKey.currentState?.context != null) {
-      _sideBarProvider = Provider.of<SidebarProvider>(
-          navigatorKey.currentState!.context,
-          listen: false);
+      _sideBarProvider = navigatorKey.currentState!.context.read<SidebarProvider>();
     }
     return _sideBarProvider;
   }
@@ -485,8 +484,8 @@ class SettingsProvider extends ChangeNotifier {
       (menuIsViewMap[252] ?? 0).toString() == '1';
 
   /// Task Permission ME and ALL (Menu ID: 209)
-  /// If Company permission is 0 → hidden for all users (no check needed).
-  /// If Company permission is 1 → check User Menu Permission (IsView = 1 to show, 0 to hide).
+  /// If Company permission is 0 â†’ hidden for all users (no check needed).
+  /// If Company permission is 1 â†’ check User Menu Permission (IsView = 1 to show, 0 to hide).
   bool get canViewTaskMeAndAll {
     // 1. First check company permission: if 0, do not check anything, hide button
     int companyPerm = _taskPermissionMeAndAll;
@@ -522,8 +521,8 @@ class SettingsProvider extends ChangeNotifier {
 
   /// Task Permission All (Menu ID: 221)
   /// When ME and ALL buttons are hidden (Menu 209 IsView == 0):
-  /// IsView = 1 → default Entry_Type is 'all'
-  /// IsView = 0 → default Entry_Type is 'myown'
+  /// IsView = 1 â†’ default Entry_Type is 'all'
+  /// IsView = 0 â†’ default Entry_Type is 'myown'
   bool get hasTaskPermissionAll {
     if ((_menuIsViewMap[221] ?? 0) == 1 ||
         (_menuIsViewMap[221] ?? 0).toString() == '1') return true;
@@ -537,8 +536,8 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   /// Lead Permission ME and ALL (Menu ID: 219)
-  /// If Company permission is 0 → hidden for all users (no check needed).
-  /// If Company permission is 1 → check User Menu Permission (IsView = 1 to show, 0 to hide).
+  /// If Company permission is 0 â†’ hidden for all users (no check needed).
+  /// If Company permission is 1 â†’ check User Menu Permission (IsView = 1 to show, 0 to hide).
   bool get canViewLeadMeAndAll {
     // 1. First check company permission: if 0, do not check anything, hide button
     int companyPerm = _leadPermissionMeAndAll;
@@ -573,8 +572,8 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   /// Customer Permission ME and ALL (Menu ID: 220)
-  /// If Company permission is 0 → hidden for all users (no check needed).
-  /// If Company permission is 1 → check User Menu Permission (IsView = 1 to show, 0 to hide).
+  /// If Company permission is 0 â†’ hidden for all users (no check needed).
+  /// If Company permission is 1 â†’ check User Menu Permission (IsView = 1 to show, 0 to hide).
   bool get canViewCustomerMeAndAll {
     // 1. First check company permission: if 0, do not check anything, hide button
     int companyPerm = _customerPermissionMeAndAll;
@@ -994,8 +993,8 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   /// Expand Address Section (Company Permission ID: 77)
-  /// Value = 1 → Address section auto-expanded in New Lead / Edit Lead drawer.
-  /// Value = 0 or permission absent → collapsed by default (no change).
+  /// Value = 1 â†’ Address section auto-expanded in New Lead / Edit Lead drawer.
+  /// Value = 0 or permission absent â†’ collapsed by default (no change).
   bool get expandAddressSection {
     if (_companyDetails.isNotEmpty &&
         _companyDetails[0].permissions.isNotEmpty) {
@@ -2541,8 +2540,8 @@ void setQuotationItemAdhyaglobal(int value) {
         ifscCodeController.clear();
         final data = response.data;
         searchBranch(context, forceRefresh: true);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2692,8 +2691,8 @@ void setQuotationItemAdhyaglobal(int value) {
         campaignNameController.clear();
         campaignIdStringController.clear();
         searchCampaignData('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
       } else {
         Loader.stopLoader(context);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -3134,8 +3133,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         searchSupplierApi('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         searchSupplierController.clear();
         print(data);
       } else {
@@ -3530,8 +3529,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         searchCategoryApi('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         searchCategoryController.clear();
         print(data);
       } else {
@@ -3566,8 +3565,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         searchUnitApi('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         searchUnitController.clear();
         print(data);
       } else {
@@ -3676,8 +3675,10 @@ void setQuotationItemAdhyaglobal(int value) {
 
       if (response?.statusCode == 200) {
         final data = response?.data;
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) {
+          Navigator.pop(context);
+        }
         print(data);
         getMenuPermissionData(userId.toString(), context, forceRefresh: true);
       } else {
@@ -4411,8 +4412,10 @@ void setQuotationItemAdhyaglobal(int value) {
 
       if (response?.statusCode == 200) {
         final data = response?.data;
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) {
+          Navigator.pop(context);
+        }
         print(data);
         getMenuPermissionDataPrint(userId.toString(), context);
       } else {
@@ -5342,7 +5345,7 @@ void setQuotationItemAdhyaglobal(int value) {
             const SnackBar(content: Text('Failed to save')),
           );
         } else {
-          Provider.of<DropDownProvider>(context, listen: false)
+          context.read<DropDownProvider>()
               .getTaskType(context, forceRefresh: true);
           Navigator.pop(context);
         }
@@ -5393,7 +5396,7 @@ void setQuotationItemAdhyaglobal(int value) {
             const SnackBar(content: Text('Failed to save')),
           );
         } else {
-          Provider.of<DropDownProvider>(context, listen: false)
+          context.read<DropDownProvider>()
               .getEnquiryFor(context, forceRefresh: true);
           Navigator.pop(context);
         }
@@ -5444,7 +5447,7 @@ void setQuotationItemAdhyaglobal(int value) {
             const SnackBar(content: Text('Failed to save')),
           );
         } else {
-          Provider.of<DropDownProvider>(context, listen: false)
+          context.read<DropDownProvider>()
               .getEnquirySource(context, forceRefresh: true);
           Navigator.pop(context);
         }
@@ -5478,8 +5481,8 @@ void setQuotationItemAdhyaglobal(int value) {
     try {
       Loader.showLoader(context);
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+          context.read<DropDownProvider>();
+      final leadProvider = context.read<LeadsProvider>();
 
       final response = await HttpRequest.httpPostRequest(
           endPoint: HttpUrls.addLeadStatus,
@@ -6701,8 +6704,8 @@ void setQuotationItemAdhyaglobal(int value) {
       if (response!.statusCode == 200) {
         final data = response.data;
 
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
         getCompanyDetails(forceRefresh: true);
       } else {
@@ -7144,8 +7147,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         searchDocumentType('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -7183,8 +7186,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         searchDocumentCategory('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -7223,8 +7226,8 @@ void setQuotationItemAdhyaglobal(int value) {
       if (response!.statusCode == 200) {
         final data = response.data;
         searchStatus(context, '0');
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         statusPageController.clear();
         statusFollowUpController.clear();
         print(data);
@@ -7348,8 +7351,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
       if (response != null && response.statusCode == 200) {
         getPriorities(context, forceRefresh: true);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Server Error saving priority')),
@@ -7597,8 +7600,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         searchCheckList('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -7738,11 +7741,11 @@ void setQuotationItemAdhyaglobal(int value) {
         final data = response.data;
         searchTaskType('', context);
         try {
-          Provider.of<DropDownProvider>(context, listen: false)
+          context.read<DropDownProvider>()
               .getTaskType(context, forceRefresh: true);
         } catch (_) {}
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -8013,8 +8016,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         getExpenseType('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -8167,8 +8170,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         searchProjects('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -8203,8 +8206,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         searchProjectTypes('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -8430,8 +8433,8 @@ void setQuotationItemAdhyaglobal(int value) {
       if (response != null && response.statusCode == 200) {
         locationController.clear();
         searchLocation('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Location saved successfully')),
         );
@@ -8519,8 +8522,8 @@ void setQuotationItemAdhyaglobal(int value) {
 
         final data = response.data;
         await searchInventoryCustomerApi('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         searchInventoryCustomerController.clear();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Customer saved successfully')),
@@ -9221,8 +9224,8 @@ void setQuotationItemAdhyaglobal(int value) {
       if (response != null && response.statusCode == 200) {
         designationNameController.clear();
         searchDesignation('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
       } else {
         Loader.stopLoader(context);
         ScaffoldMessenger.of(context).showSnackBar(

@@ -1,7 +1,7 @@
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_provider.dart';
@@ -33,9 +33,9 @@ class _ReceiptReportPageState extends State<ReceiptReportPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<ReceiptReportProvider>(context, listen: false);
+          context.read<ReceiptReportProvider>();
       final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
+          context.read<CustomerProvider>();
       provider.getReceiptReport(context);
 
       customerProvider.setLimit();
@@ -46,8 +46,8 @@ class _ReceiptReportPageState extends State<ReceiptReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ReceiptReportProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final provider = context.watch<ReceiptReportProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
     bool isWeb = AppStyles.isWebScreen(context);
 
     if (provider.searchText.isEmpty &&
@@ -215,8 +215,9 @@ class _ReceiptReportPageState extends State<ReceiptReportPage> {
                       ? AppColors.primaryBlue
                       : Colors.grey[300]!),
             ),
-            child: Consumer<CustomerProvider>(
-              builder: (context, customerProvider, child) {
+            child: BlocBuilder<CustomerProvider, int>(
+              builder: (context, _) {
+final customerProvider = context.read<CustomerProvider>();
                 return Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -503,8 +504,9 @@ class _ReceiptReportPageState extends State<ReceiptReportPage> {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<ReceiptReportProvider>(
-        builder: (context, provider, child) {
+      builder: (context) => BlocBuilder<ReceiptReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<ReceiptReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

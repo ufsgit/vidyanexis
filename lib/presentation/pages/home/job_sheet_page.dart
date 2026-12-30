@@ -17,7 +17,7 @@ import 'package:vidyanexis/presentation/widgets/signature_screen.dart';
 
 import 'package:flutter/material.dart';
 
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:printing/printing.dart';
 
@@ -53,7 +53,7 @@ class _JobSheetPageState extends State<JobSheetPage> {
 
       JobSheetProvider jobSheetProvider =
 
-          Provider.of<JobSheetProvider>(context, listen: false);
+          context.read<JobSheetProvider>();
 
       jobSheetProvider.clearFormData();
 
@@ -71,11 +71,11 @@ class _JobSheetPageState extends State<JobSheetPage> {
 
   Widget build(BuildContext context) {
 
-    final jobSheetProvider = Provider.of<JobSheetProvider>(context);
+    final jobSheetProvider = context.watch<JobSheetProvider>();
 
     final customerDetailsProvider =
 
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
 
 
@@ -107,7 +107,7 @@ class _JobSheetPageState extends State<JobSheetPage> {
 
               // await settingsprovider.getCompanyDetails();
 
-              final settingsprovider = Provider.of<SettingsProvider>(context, listen: false);
+              final settingsprovider = context.read<SettingsProvider>();
               await generateJobSheetPdf(
                   jobSheet: jobSheetProvider.jobSheet[0],
                   customerData: customerDetailsProvider.leadDetails![0],
@@ -139,7 +139,7 @@ class _JobSheetPageState extends State<JobSheetPage> {
 
               // await settingsprovider.getCompanyDetails();
 
-              final settingsprovider = Provider.of<SettingsProvider>(context, listen: false);
+              final settingsprovider = context.read<SettingsProvider>();
               await generateJobSheetPdf(
                   jobSheet: jobSheetProvider.jobSheet[0],
                   customerData: customerDetailsProvider.leadDetails![0],

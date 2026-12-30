@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
@@ -111,9 +111,9 @@ class _AddItemWidgetState extends State<AddItemWidget> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final expenseProvider =
-          Provider.of<ExpenseProvider>(context, listen: false);
+          context.read<ExpenseProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       expenseProvider.getItemFieldsApi();
       expenseProvider.clearItemAdd();
       expenseProvider.togglePrimaryCheckbox(false);
@@ -159,8 +159,8 @@ class _AddItemWidgetState extends State<AddItemWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
-    final provider = Provider.of<SettingsProvider>(context);
+    final expenseProvider = context.watch<ExpenseProvider>();
+    final provider = context.watch<SettingsProvider>();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -962,8 +962,9 @@ class _AddItemWidgetState extends State<AddItemWidget> {
     showDialog(
       context: context,
       builder: (context) {
-        return Consumer<ExpenseProvider>(
-          builder: (context, expenseProviderState, child) {
+        return BlocBuilder<ExpenseProvider, int>(
+          builder: (context, _) {
+final expenseProviderState = context.read<ExpenseProvider>();
             return AlertDialog(
               title: const Text("Edit Material"),
           contentPadding: const EdgeInsets.all(16),

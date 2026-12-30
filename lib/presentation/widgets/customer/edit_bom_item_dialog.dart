@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
@@ -38,7 +38,7 @@ class _EditBomItemDialogState extends State<EditBomItemDialog> {
         if (event is KeyDownEvent &&
             (event.logicalKey == LogicalKeyboardKey.enter ||
              event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
-          final controller = Provider.of<CustomerDetailsProvider>(context, listen: false).billmakeController;
+          final controller = context.read<CustomerDetailsProvider>().billmakeController;
           final text = controller.text;
           final selection = controller.selection;
           final start = selection.start >= 0 ? selection.start : text.length;
@@ -54,11 +54,11 @@ class _EditBomItemDialogState extends State<EditBomItemDialog> {
       },
     );
     final provider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final expenseProvider =
-        Provider.of<ExpenseProvider>(context, listen: false);
+        context.read<ExpenseProvider>();
 
     // Pre-populate selected item id when editing
     if (widget.isEdit) {
@@ -91,9 +91,9 @@ class _EditBomItemDialogState extends State<EditBomItemDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
+    final provider = context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
+    final expenseProvider = context.watch<ExpenseProvider>();
 
     final companyQuotationItems =
         settingsProvider.companyDetails.isNotEmpty &&

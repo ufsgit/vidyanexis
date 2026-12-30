@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/lead_stage_detail_report_provider.dart';
@@ -32,7 +32,7 @@ class _LeadStageDetailReportScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<LeadStageDetailReportProvider>(context, listen: false)
+      context.read<LeadStageDetailReportProvider>()
           .fetchReportData(context, widget.stageId);
     });
   }
@@ -41,8 +41,9 @@ class _LeadStageDetailReportScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
-      body: Consumer<LeadStageDetailReportProvider>(
-        builder: (context, provider, child) {
+      body: BlocBuilder<LeadStageDetailReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<LeadStageDetailReportProvider>();
           return Padding(
             padding: EdgeInsets.all(AppStyles.isWebScreen(context) ? 24.0 : 16.0),
             child: Column(

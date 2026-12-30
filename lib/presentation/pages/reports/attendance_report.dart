@@ -1,6 +1,6 @@
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/attendance_report_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -35,25 +35,25 @@ class _AttendanceReportState extends State<AttendanceReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<AttendanceReportProvider>(context, listen: false);
+          context.read<AttendanceReportProvider>();
       reportsProvider.setDateFilter('Today');
       reportsProvider.selectDateFilterOption(1);
       reportsProvider.getSearchTaskReport(context);
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getUserDetails(context);
 
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
       searchProvider.stopSearch();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<AttendanceReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
+    final reportsProvider = context.watch<AttendanceReportProvider>();
+    final provider = context.watch<DropDownProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -644,7 +644,7 @@ class _AttendanceReportState extends State<AttendanceReport> {
                     );
                     reportsProvider.getSearchTaskReport(context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -952,8 +952,9 @@ class _AttendanceReportState extends State<AttendanceReport> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<AttendanceReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<AttendanceReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<AttendanceReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

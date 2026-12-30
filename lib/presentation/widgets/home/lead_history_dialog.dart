@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -40,7 +40,7 @@ class _LeadHistoryDialogState extends State<LeadHistoryDialog> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<LeadDetailsProvider>(context, listen: false)
+      context.read<LeadDetailsProvider>()
           .fetchFollowUpHistory(widget.customerId);
     });
   }
@@ -148,8 +148,9 @@ class _LeadHistoryDialogState extends State<LeadHistoryDialog> {
 
             // Content Area
             Flexible(
-              child: Consumer<LeadDetailsProvider>(
-                builder: (context, provider, child) {
+              child: BlocBuilder<LeadDetailsProvider, int>(
+                builder: (context, _) {
+final provider = context.read<LeadDetailsProvider>();
                   if (provider.isLoading) {
                     return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 48.0),

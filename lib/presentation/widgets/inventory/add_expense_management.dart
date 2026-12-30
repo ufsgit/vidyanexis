@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -43,15 +43,9 @@ class AddExpenseManagement extends StatefulWidget {
 }
 
 class _AddExpenseManagementState extends State<AddExpenseManagement> {
-  final settingsProvider = Provider.of<SettingsProvider>(
-      navigatorKey.currentState!.context,
-      listen: false);
-  final expenseProvider = Provider.of<ExpenseProvider>(
-      navigatorKey.currentState!.context,
-      listen: false);
-  final imageUploadProvider = Provider.of<ImageUploadProvider>(
-      navigatorKey.currentState!.context,
-      listen: false);
+  final settingsProvider = navigatorKey.currentState!.context.read<SettingsProvider>();
+  final expenseProvider = navigatorKey.currentState!.context.read<ExpenseProvider>();
+  final imageUploadProvider = navigatorKey.currentState!.context.read<ImageUploadProvider>();
 
   Future<List<ProjectTypeModel>>? _projectTypeFuture;
   Future<List<ProjectModel>>? _projectFuture;
@@ -241,8 +235,8 @@ class _AddExpenseManagementState extends State<AddExpenseManagement> {
 
   @override
   Widget build(BuildContext context) {
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final expenseProvider = context.watch<ExpenseProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       backgroundColor: Colors.white,

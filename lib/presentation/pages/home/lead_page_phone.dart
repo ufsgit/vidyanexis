@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -45,7 +45,7 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+      final leadProvider = context.read<LeadsProvider>();
       leadProvider.setSearchCriteria(
         query,
         leadProvider.fromDateS,
@@ -57,11 +57,11 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
   }
 
   Future<void> _refreshData() async {
-    final searchProvider = Provider.of<SidebarProvider>(context, listen: false);
+    final searchProvider = context.read<SidebarProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
-    final provider = Provider.of<DropDownProvider>(context, listen: false);
+        context.read<SettingsProvider>();
+    final leadProvider = context.read<LeadsProvider>();
+    final provider = context.read<DropDownProvider>();
     // await leadProvider.toggleFilter();
     leadProvider.setFilter(false);
 
@@ -103,16 +103,16 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
       searchProvider.stopSearch();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+      final leadProvider = context.read<LeadsProvider>();
       if (!settingsProvider.canViewLeadMeAndAll) {
         leadProvider.setEntryType('myown', notify: false);
       }
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       leadProvider.setFilter(false, notify: false);
       leadProvider.resetExpansion(notify: false);
       leadProvider.removeStatus(notify: false);
@@ -146,14 +146,14 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
       provider.getDistricts(context);
       provider.getStatesDropdown(context);
     });
-    Provider.of<LeadsProvider>(context, listen: false)
+    context.read<LeadsProvider>()
         .scrollController
         .addListener(_scrollListener);
   }
 
   void _scrollListener() {
     if (mounted) {
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+      final leadProvider = context.read<LeadsProvider>();
       leadProvider.scrollListener(context);
     }
   }
@@ -161,7 +161,7 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
   @override
   void dispose() {
     _debounce?.cancel();
-    Provider.of<LeadsProvider>(context, listen: false)
+    context.read<LeadsProvider>()
         .scrollController
         .removeListener(_scrollListener);
     super.dispose();
@@ -169,11 +169,11 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
 
   @override
   Widget build(BuildContext context) {
-    final leadProvider = Provider.of<LeadsProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final leadProvider = context.watch<LeadsProvider>();
+    final provider = context.watch<DropDownProvider>();
     final searchProvider =
-        Provider.of<SidebarProvider>(context, listen: false);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.read<SidebarProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       drawer: const SidebarDrawer(),
@@ -802,9 +802,7 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
                                         leadProvider.toggleExpansion(index);
                                         if (leadProvider.expandedIndex ==
                                             index) {
-                                          Provider.of<LeadCheckInProvider>(
-                                                  context,
-                                                  listen: false)
+                                          context.read<LeadCheckInProvider>()
                                               .fetchLeadCheckInReports(context,
                                                   lead.customerId.toString());
                                         }
@@ -859,7 +857,7 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
                     backgroundColor: AppColors.bluebutton,
                     onPressed: () async {
                       // final dropDownProvider =
-                      //     Provider.of<DropDownProvider>(context, listen: false);
+                      //     context.read<DropDownProvider>();
                       // dropDownProvider.updateEnquiryForName(null, '');
                       // dropDownProvider.updateDistrict(null, '');
 
@@ -887,8 +885,9 @@ class _LeadPagePhoneState extends State<LeadPagePhone> {
     showDialog(
       barrierDismissible: false,
       context: context,
-      builder: (contextx) => Consumer<LeadsProvider>(
-        builder: (contextx, leadProvider, child) {
+      builder: (contextx) => BlocBuilder<LeadsProvider, int>(
+        builder: (contextx, _) {
+final leadProvider = contextx.read<LeadsProvider>();
           // return CustomCalendarWidget(
           //   decoration: CustomCalenderDecoration(
           //       selectedDateColor: AppColors.primaryBlue,

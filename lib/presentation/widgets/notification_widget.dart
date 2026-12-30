@@ -5,7 +5,7 @@ import 'package:vidyanexis/controller/side_bar_provider.dart';
 import 'package:vidyanexis/presentation/pages/reports/overdue_task_report_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vidyanexis/presentation/pages/home/homepage.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class NotificationWidget extends StatefulWidget {
   final NotificationModel notification;
@@ -95,10 +95,11 @@ class _NotificationWidgetState extends State<NotificationWidget>
       opacity: _fadeAnimation,
       child: SlideTransition(
         position: _slideAnimation,
-        child: Consumer<SidebarProvider>(builder: (context, provider, child) {
+        child: BlocBuilder<SidebarProvider, int>(builder: (context, _) {
+final provider = context.read<SidebarProvider>();
           return InkWell(
             onTap: () {
-              final notifProvider = Provider.of<NotificationProvider>(context, listen: false);
+              final notifProvider = context.read<NotificationProvider>();
               final notifTitle = (widget.notification.titleNew?.isNotEmpty == true)
                   ? widget.notification.titleNew!
                   : (widget.notification.title?.isNotEmpty == true

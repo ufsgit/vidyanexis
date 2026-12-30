@@ -22,7 +22,11 @@ class Loader {
 
     // Schedule the dialog on the next frame so we never fight with an ongoing navigation
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!context.mounted || _loaderCount <= 0) return;
+      if (!context.mounted) {
+        _loaderCount = (_loaderCount - 1).clamp(0, 999);
+        return;
+      }
+      if (_loaderCount <= 0) return;
 
       showDialog(
         barrierDismissible: false,

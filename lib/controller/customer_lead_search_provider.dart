@@ -1,11 +1,12 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 
 import 'package:flutter/material.dart';
 import 'package:vidyanexis/controller/models/search_lead_by_contact_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class CustomerLeadSearchProvider extends ChangeNotifier {
+class CustomerLeadSearchProvider extends BaseControllerCubit {
   final TextEditingController contactNoController = TextEditingController();
   bool _isLoading = false;
   bool get isLoading => _isLoading;

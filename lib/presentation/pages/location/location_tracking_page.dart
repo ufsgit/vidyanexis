@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/location_tracking_provider.dart';
 import 'package:vidyanexis/presentation/widgets/location/location_tracking_status_card.dart';
@@ -36,8 +36,9 @@ class LocationTrackingPage extends StatelessWidget {
               )
             : null,
       ),
-      body: Consumer<LocationTrackingProvider>(
-        builder: (context, provider, _) {
+      body: BlocBuilder<LocationTrackingProvider, int>(
+        builder: (context, _) {
+final provider = context.read<LocationTrackingProvider>();
           final lastLocation = provider.lastLocation;
           final timeFormat = DateFormat('yyyy-MM-dd hh:mm:ss a');
 

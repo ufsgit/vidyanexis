@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/check_in_out_provider.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_outlined_icon_button_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/presentation/widgets/home/table_cell.dart';
@@ -35,19 +35,19 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<CheckInOutProvider>(context, listen: false);
+          context.read<CheckInOutProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '', '');
       reportsProvider.getSearchTaskReport(context);
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getUserDetails(context);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<CheckInOutProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<CheckInOutProvider>();
+    final provider = context.watch<DropDownProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldColor,
@@ -215,8 +215,9 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<CheckInOutProvider>(
-        builder: (context, reportsProvider, child) {
+      builder: (context) => BlocBuilder<CheckInOutProvider, int>(
+        builder: (context, _) {
+final reportsProvider = context.read<CheckInOutProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

@@ -7,7 +7,7 @@ import 'package:vidyanexis/presentation/widgets/home/custom_text_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/lead_stage_report_provider.dart';
@@ -35,7 +35,7 @@ class _LeadStageReportScreenState extends State<LeadStageReportScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<LeadStageReportProvider>(context, listen: false);
+          context.read<LeadStageReportProvider>();
 
       provider.fetchReportData(context);
     });
@@ -58,7 +58,7 @@ class _LeadStageReportScreenState extends State<LeadStageReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<LeadStageReportProvider>(context);
+    final provider = context.watch<LeadStageReportProvider>();
     return Scaffold(
       backgroundColor: AppColors.scaffoldColor,
       drawer: AppStyles.isWebScreen(context) ? null : const SidebarDrawer(),
@@ -74,8 +74,9 @@ class _LeadStageReportScreenState extends State<LeadStageReportScreen> {
               onSearch: (query) {},
               showSearch: false,
             ),
-      body: Consumer<LeadStageReportProvider>(
-        builder: (context, provider, child) {
+      body: BlocBuilder<LeadStageReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<LeadStageReportProvider>();
           if (AppStyles.isWebScreen(context)) {
             return SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
@@ -410,8 +411,9 @@ class _LeadStageReportScreenState extends State<LeadStageReportScreen> {
     showDialog(
       context: context,
       builder: (dialogContext) {
-        return Consumer<LeadStageReportProvider>(
-          builder: (context, provider, _) {
+        return BlocBuilder<LeadStageReportProvider, int>(
+          builder: (context, _) {
+final provider = context.read<LeadStageReportProvider>();
             return AlertDialog(
               backgroundColor: Colors.white,
               surfaceTintColor: Colors.white,

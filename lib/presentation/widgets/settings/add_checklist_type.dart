@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -84,7 +84,7 @@ class _AddCheckListState extends State<AddCheckList> {
     if (widget.isEdit) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
         settingsProvider.checkListController.text = widget.status;
       });
     }
@@ -92,7 +92,7 @@ class _AddCheckListState extends State<AddCheckList> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return AlertDialog(
       backgroundColor: Colors.white,

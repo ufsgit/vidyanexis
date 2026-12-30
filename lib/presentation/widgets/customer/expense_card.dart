@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -108,8 +108,8 @@ class ExpenseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     String type = expense.expenseTypeName ?? "Unknown";
     String description = expense.description ?? "";

@@ -6,7 +6,7 @@ import 'package:vidyanexis/constants/enums.dart';
 import 'package:vidyanexis/controller/audio_file_provider.dart';
 import 'package:vidyanexis/presentation/widgets/home/auto_complete_textfield_search.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_field_section_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -85,11 +85,11 @@ class _AddFollowupDialogState extends State<AddFollowupDialog> {
     } else {
       amountController = TextEditingController();
     }
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
 
     if (leadProvider.nextFollowUpDateController.text.isNotEmpty) {
       try {
@@ -227,8 +227,8 @@ class _AddFollowupDialogState extends State<AddFollowupDialog> {
 
   void _clearDateControllerIfNotRequired() {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+        context.read<DropDownProvider>();
+    final leadProvider = context.read<LeadsProvider>();
     if (!dropDownProvider.isFollowupRequiredNew()) {
       leadProvider.nextFollowUpDateController.clear();
     }
@@ -236,13 +236,14 @@ class _AddFollowupDialogState extends State<AddFollowupDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final leadProvider = Provider.of<LeadsProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final audioProvider = Provider.of<AudioFileProvider>(context);
+    final leadProvider = context.watch<LeadsProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
+    final audioProvider = context.watch<AudioFileProvider>();
 
-    return Consumer<DropDownProvider>(
-      builder: (context, dropDownProvider, child) {
+    return BlocBuilder<DropDownProvider, int>(
+      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
         return !AppStyles.isWebScreen(context)
             ? Scaffold(
                 backgroundColor: AppColors.whiteColor,
@@ -790,8 +791,9 @@ class _AddFollowupDialogState extends State<AddFollowupDialog> {
               },
             ),
             const SizedBox(height: 16),
-            Consumer<DropDownProvider>(
-              builder: (context, dropDownProvider, child) {
+            BlocBuilder<DropDownProvider, int>(
+              builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                 return CustomAutocompleteSearch<SearchUserDetails>(
                   focusNode: staffNode,
                   showOptionsOnTap: true,

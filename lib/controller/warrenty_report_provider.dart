@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,7 +23,7 @@ List<WarrentyModel> _parseWarrenty(List<dynamic> data) {
   return data.map((item) => WarrentyModel.fromJson(item)).toList();
 }
 
-class WarrentyReportProvider extends ChangeNotifier {
+class WarrentyReportProvider extends BaseControllerCubit {
   List<WarrentyModel> _amcReport = [];
   List<WarrentyModel> get amcReport => _amcReport;
   DateTime? _fromDate;

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:vidyanexis/controller/models/lead_customer_model.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_textfield_widget_mobile.dart';
 
 class LeadAutocompleteWidget extends StatefulWidget {
@@ -62,7 +62,7 @@ class _LeadAutocompleteWidgetState extends State<LeadAutocompleteWidget> {
     });
     try {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       await settingsProvider.searchLeadCustomerApi(query, context);
       // Trigger options refresh in RawAutocomplete safely
       _controller.value = _controller.value.copyWith();
@@ -77,8 +77,9 @@ class _LeadAutocompleteWidgetState extends State<LeadAutocompleteWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SettingsProvider>(
-      builder: (context, settingsProvider, child) {
+    return BlocBuilder<SettingsProvider, int>(
+      builder: (context, _) {
+final settingsProvider = context.read<SettingsProvider>();
         return RawAutocomplete<LeadCustomerModel>(
           focusNode: _focusNode,
           textEditingController: _controller,
@@ -136,8 +137,9 @@ class _LeadAutocompleteWidgetState extends State<LeadAutocompleteWidget> {
               child: Material(
                 elevation: 4.0,
                 borderRadius: BorderRadius.circular(4),
-                child: Consumer<SettingsProvider>(
-                  builder: (context, settingsProvider, child) {
+                child: BlocBuilder<SettingsProvider, int>(
+                  builder: (context, _) {
+final settingsProvider = context.read<SettingsProvider>();
                     // Use a slightly larger pool for the reactive view
                     var currentOptions = settingsProvider.searchLeadCustomer;
 

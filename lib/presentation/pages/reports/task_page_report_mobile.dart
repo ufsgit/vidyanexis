@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/presentation/widgets/reports/report_list_item.dart';
 import 'package:vidyanexis/utils/csv_function.dart';
 import 'package:vidyanexis/presentation/widgets/reports/common_report_widgets.dart';
@@ -37,7 +37,7 @@ class _tasksPageReportState extends State<TaskPageReportMobile> {
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final reportsProvider =
-          Provider.of<TaskReportProvider>(context, listen: false);
+          context.read<TaskReportProvider>();
       reportsProvider.setTaskSearchCriteria(
         query,
         reportsProvider.fromDateS,
@@ -59,16 +59,16 @@ class _tasksPageReportState extends State<TaskPageReportMobile> {
     scrollController.addListener(_scrollListener);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<TaskReportProvider>(context, listen: false);
+          context.read<TaskReportProvider>();
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
 
       reportsProvider.setTaskSearchCriteria('', '', '', '', '', '');
       hasMoreData = true;
       reportsProvider.getSearchTaskReport(context);
       searchProvider.stopSearch();
       reportsProvider.setFilter(false);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getTaskType(context);
@@ -80,7 +80,7 @@ class _tasksPageReportState extends State<TaskPageReportMobile> {
     setState(() {
       hasMoreData = true;
     });
-    Provider.of<TaskReportProvider>(context, listen: false)
+    context.read<TaskReportProvider>()
         .getSearchTaskReport(context);
   }
 
@@ -95,7 +95,7 @@ class _tasksPageReportState extends State<TaskPageReportMobile> {
 
   Future<void> loadMoreTasks() async {
     final reportsProvider =
-        Provider.of<TaskReportProvider>(context, listen: false);
+        context.read<TaskReportProvider>();
 
     setState(() {
       isLoadingMore = true;
@@ -124,13 +124,13 @@ class _tasksPageReportState extends State<TaskPageReportMobile> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<TaskReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
-    final customerProvider = Provider.of<CustomerProvider>(context);
-    final leadProvider = Provider.of<LeadsProvider>(context);
+    final reportsProvider = context.watch<TaskReportProvider>();
+    final provider = context.watch<DropDownProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
+    final customerProvider = context.watch<CustomerProvider>();
+    final leadProvider = context.watch<LeadsProvider>();
     // final customerDetailsProvider =
-    //     Provider.of<CustomerDetailsProvider>(context);
+    //     context.watch<CustomerDetailsProvider>();
     return Scaffold(
       key: _scaffoldKey,
       drawer: const SidebarDrawer(),
@@ -532,8 +532,9 @@ class _tasksPageReportState extends State<TaskPageReportMobile> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<TaskReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<TaskReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<TaskReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

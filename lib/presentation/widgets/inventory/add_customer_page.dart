@@ -7,7 +7,7 @@ import 'package:vidyanexis/controller/models/inventory_customer_model.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddCustomer extends StatefulWidget {
   final bool isEdit;
@@ -67,7 +67,7 @@ class _AddCustomerState extends State<AddCustomer> {
     // Initialize immediately in initState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       if (widget.isEdit && widget.data != null) {
         print('>>> Setting controller values <<<');
@@ -175,7 +175,7 @@ class _AddCustomerState extends State<AddCustomer> {
   Widget build(BuildContext context) {
     // Use listen: false to prevent rebuilds from clearing the data
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -560,7 +560,7 @@ class _AddCustomerState extends State<AddCustomer> {
 // import 'package:futore_nxt/presentation/widgets/home/custom_button_widget.dart';
 // import 'package:futore_nxt/presentation/widgets/home/custom_text_field.dart';
 // import 'package:google_fonts/google_fonts.dart';
-// import 'package:provider/provider.dart';
+// import 'package:flutter_bloc/flutter_bloc.dart';
 
 // class AddCustomer extends StatefulWidget {
 //   final bool isEdit;
@@ -596,7 +596,7 @@ class _AddCustomerState extends State<AddCustomer> {
 //     if (widget.isEdit) {
 //       WidgetsBinding.instance.addPostFrameCallback((_) {
 //         final settingsProvider =
-//             Provider.of<SettingsProvider>(context, listen: false);
+//             context.read<SettingsProvider>();
 //         settingsProvider.inventoryCustomerNameController.text =
 //             widget.data?.customerName ?? '';
 //         settingsProvider.inventoryCustomerAddressController.text =
@@ -663,7 +663,7 @@ class _AddCustomerState extends State<AddCustomer> {
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final settingsProvider = Provider.of<SettingsProvider>(context);
+//     final settingsProvider = context.watch<SettingsProvider>();
 
 //     return AlertDialog(
 //       scrollable: true,

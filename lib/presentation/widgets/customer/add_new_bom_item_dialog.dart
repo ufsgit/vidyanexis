@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
@@ -44,9 +44,9 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
   void initState() {
     super.initState();
     final provider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     final expenseProvider =
-        Provider.of<ExpenseProvider>(context, listen: false);
+        context.read<ExpenseProvider>();
 
     if (widget.isEdit) {
       _selectedItemId = provider.selectedNewBomItemId;
@@ -139,8 +139,8 @@ class _AddNewBomItemDialogState extends State<AddNewBomItemDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerDetailsProvider>(context);
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
+    final provider = context.watch<CustomerDetailsProvider>();
+    final expenseProvider = context.watch<ExpenseProvider>();
 
     // ---------------- LOADING STATE ----------------
     if (_isInitializing || provider.isLoadingBomCustomFields) {

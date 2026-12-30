@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/bloc_widgets.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
 import 'package:vidyanexis/controller/models/purchase_item_model.dart';
@@ -75,10 +76,10 @@ class _PurchaseWidgetState extends State<PurchaseWidget> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       await settingsProvider.searchSupplierApi('', context);
       final expenseProvider =
-          Provider.of<ExpenseProvider>(context, listen: false);
+          context.read<ExpenseProvider>();
       await expenseProvider.searchItemListPurchase(context);
 
       expenseProvider.resetPurchaseItems();
@@ -114,8 +115,8 @@ class _PurchaseWidgetState extends State<PurchaseWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<ExpenseProvider, SettingsProvider>(
-      builder: (context, expenseProvider, settingsProvider, child) {
+    return BlocBuilder2<ExpenseProvider, int, SettingsProvider, int>(
+      builder: (context, expenseProvider, settingsProvider) {
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: AppBar(

@@ -5,7 +5,7 @@ import 'package:vidyanexis/controller/models/checklist_item_model.dart';
 import 'package:vidyanexis/controller/models/document_checklist_model.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/utils/extensions.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 
@@ -34,7 +34,7 @@ class _AddCheckListManagementWidgetState
   }
 
   void getData() {
-    settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    settingsProvider = context.read<SettingsProvider>();
     categoryListFuture = settingsProvider.getDocumentChecklistDetails(
         (widget.documentChecklistModel.documentCheckListMasterId ?? 0)
             .toString(),

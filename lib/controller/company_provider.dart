@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 
-class CompanyProvider extends ChangeNotifier {
+class CompanyProvider extends BaseControllerCubit {
   String _baseUrl = '';
   String _companyCode = '';
   bool _isLoading = false;

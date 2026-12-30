@@ -6,7 +6,7 @@ import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/main.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_reciept.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/http/http_urls.dart';
@@ -23,14 +23,14 @@ class ReceiptScreen extends StatefulWidget {
 
 class _ReceiptScreenState extends State<ReceiptScreen> {
   CustomerDetailsProvider customerDetailsProvider =
-      Provider.of<CustomerDetailsProvider>(navigatorKey.currentState!.context);
+      navigatorKey.currentState!.context.read<CustomerDetailsProvider>();
   SettingsProvider settingsProvider =
-      Provider.of<SettingsProvider>(navigatorKey.currentState!.context);
+      navigatorKey.currentState!.context.read<SettingsProvider>();
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cdProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       if (cdProvider.receiptList.isEmpty && !cdProvider.isLoading) {
         cdProvider.getRecieptListApi(widget.customerId.toString(), context);
       }
@@ -236,8 +236,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
 
   @override
   Widget build(BuildContext context) {
-    customerDetailsProvider = Provider.of<CustomerDetailsProvider>(context);
-    settingsProvider = Provider.of<SettingsProvider>(context);
+    customerDetailsProvider = context.watch<CustomerDetailsProvider>();
+    settingsProvider = context.watch<SettingsProvider>();
     const borderColor = Color(0xFFE9EDF1);
 
     final projectCost = _getProjectCost(customerDetailsProvider);

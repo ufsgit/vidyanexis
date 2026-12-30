@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/serive_report_model.dart';
@@ -32,7 +32,7 @@ class _ComplaintsDetailsPageMobileState
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.serviceDetails.clear();
       customerDetailsProvider.getServiceDetails(
           widget.service.serviceId.toString(), context);
@@ -42,8 +42,8 @@ class _ComplaintsDetailsPageMobileState
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,

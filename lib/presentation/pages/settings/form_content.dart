@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/form_settings_provider.dart';
@@ -22,9 +22,9 @@ class _FormContentState extends State<FormContent> {
   @override
   void initState() {
     super.initState();
-    settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    settingsProvider = context.read<SettingsProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<FormProvider>(context, listen: false).fetchForms(context);
+      context.read<FormProvider>().fetchForms(context);
       settingsProvider.setOnAddPressed(_openAddDialog);
     });
   }
@@ -49,8 +49,8 @@ class _FormContentState extends State<FormContent> {
   @override
   Widget build(BuildContext context) {
     const double minContentWidth = 800.0;
-    final formProvider = Provider.of<FormProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final formProvider = context.watch<FormProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final filteredForms = formProvider.filteredForms;
     final isMobile = !AppStyles.isWebScreen(context);
 

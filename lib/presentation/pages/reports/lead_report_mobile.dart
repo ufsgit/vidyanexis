@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/bloc_widgets.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -47,7 +48,7 @@ class _leadReportMobile extends State<LeadReportMobile> {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
       final leadReportProvider =
-          Provider.of<LeadReportProvider>(context, listen: false);
+          context.read<LeadReportProvider>();
       leadReportProvider.getSearchLeadReports(
         searchController.text,
         leadReportProvider.fromDateS,
@@ -72,11 +73,11 @@ class _leadReportMobile extends State<LeadReportMobile> {
     super.initState();
     searchController.addListener(_onSearchChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       final leadReportProvider =
-          Provider.of<LeadReportProvider>(context, listen: false);
+          context.read<LeadReportProvider>();
       final reportsProvider =
-          Provider.of<TaskReportProvider>(context, listen: false);
+          context.read<TaskReportProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '', '');
 
       if (!widget.fromDashBoard) {
@@ -126,12 +127,12 @@ class _leadReportMobile extends State<LeadReportMobile> {
       return colors[nameHash % colors.length];
     }
 
-    final leadReportProvider = Provider.of<LeadReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
-    final customerProvider = Provider.of<CustomerProvider>(context);
+    final leadReportProvider = context.watch<LeadReportProvider>();
+    final provider = context.watch<DropDownProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
+    final customerProvider = context.watch<CustomerProvider>();
     // final customerDetailsProvider =
-    //     Provider.of<CustomerDetailsProvider>(context);
+    //     context.watch<CustomerDetailsProvider>();
 
     final screenHeight = MediaQuery.of(context).size.height;
     const headerHeight = 60;
@@ -777,8 +778,9 @@ class _leadReportMobile extends State<LeadReportMobile> {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<LeadReportProvider>(
-        builder: (context, leadReportProvider, child) {
+      builder: (context) => BlocBuilder<LeadReportProvider, int>(
+        builder: (context, _) {
+final leadReportProvider = context.read<LeadReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
@@ -953,11 +955,11 @@ class _leadReportMobile extends State<LeadReportMobile> {
 
   void _showTransferDialog(BuildContext parentContext) {
     final leadReportProvider =
-        Provider.of<LeadReportProvider>(parentContext, listen: false);
+        parentContext.read<LeadReportProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(parentContext, listen: false);
+        parentContext.read<SettingsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(parentContext, listen: false);
+        parentContext.read<DropDownProvider>();
 
     if (leadReportProvider.selectedLeadIds.isEmpty) {
       ScaffoldMessenger.of(parentContext).showSnackBar(
@@ -1002,9 +1004,8 @@ class _leadReportMobile extends State<LeadReportMobile> {
             content: SizedBox(
               width: MediaQuery.of(context).size.width,
               child: SingleChildScrollView(
-                child: Consumer2<DropDownProvider, SettingsProvider>(
-                  builder:
-                      (context, dropDownProvider, settingsProvider, child) {
+                child: BlocBuilder2<DropDownProvider, int, SettingsProvider, int>(
+                  builder: (context, dropDownProvider, settingsProvider) {
                     return Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,6 @@
 import 'dart:developer' as dev;
 import 'package:file_picker/file_picker.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,13 +9,13 @@ import 'package:vidyanexis/http/cloudflare_upload.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/utils/csv_function.dart';
 import 'package:vidyanexis/utils/extensions.dart';
 import 'package:vidyanexis/utils/pdf_function.dart';
 
-class TravelAllowanceProvider extends ChangeNotifier {
+class TravelAllowanceProvider extends BaseControllerCubit {
   List<TravelAllowanceModel> _taList = [];
   List<TravelAllowanceModel> get taList => _taList;
 
@@ -528,7 +529,7 @@ class TravelAllowanceProvider extends ChangeNotifier {
       {String? remark}) async {
     // 1. Authorization Guard: Purely permission-driven via existing Report Permission (menuIsViewMap 26/201)
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final bool hasReportPermission =
         (settingsProvider.menuIsViewMap[26] ?? 0).toString() == '1' ||
             (settingsProvider.menuIsViewMap[201] ?? 0).toString() == '1';
@@ -683,7 +684,7 @@ class TravelAllowanceProvider extends ChangeNotifier {
       'To Location',
       'Purpose',
       'Distance Travelled (KM)',
-      'TA Amount (₹)',
+      'TA Amount (â‚¹)',
       'Approval Status',
     ];
 
@@ -695,7 +696,7 @@ class TravelAllowanceProvider extends ChangeNotifier {
         'To Location': item.toLocation ?? '',
         'Purpose': item.purpose ?? '',
         'Distance Travelled (KM)': item.computedTotalKm.toStringAsFixed(1),
-        'TA Amount (₹)': item.computedTotalAmount.toStringAsFixed(2),
+        'TA Amount (â‚¹)': item.computedTotalAmount.toStringAsFixed(2),
         'Approval Status': (item.status ?? 'PENDING').toUpperCase(),
       };
     }).toList();
@@ -712,7 +713,7 @@ class TravelAllowanceProvider extends ChangeNotifier {
       'To Location': '',
       'Purpose': '',
       'Distance Travelled (KM)': totalKm.toStringAsFixed(1),
-      'TA Amount (₹)': totalAmount.toStringAsFixed(2),
+      'TA Amount (â‚¹)': totalAmount.toStringAsFixed(2),
       'Approval Status': '',
     });
 
@@ -754,7 +755,7 @@ class TravelAllowanceProvider extends ChangeNotifier {
       'To Location',
       'Purpose',
       'Distance (KM)',
-      'Amount (₹)',
+      'Amount (â‚¹)',
       'Status',
     ];
 
@@ -766,7 +767,7 @@ class TravelAllowanceProvider extends ChangeNotifier {
         'To Location': item.toLocation ?? '',
         'Purpose': item.purpose ?? '',
         'Distance (KM)': item.computedTotalKm.toStringAsFixed(1),
-        'Amount (₹)': item.computedTotalAmount.toStringAsFixed(2),
+        'Amount (â‚¹)': item.computedTotalAmount.toStringAsFixed(2),
         'Status': (item.status ?? 'PENDING').toUpperCase(),
       };
     }).toList();
@@ -783,7 +784,7 @@ class TravelAllowanceProvider extends ChangeNotifier {
       'To Location': '',
       'Purpose': '',
       'Distance (KM)': totalKm.toStringAsFixed(1),
-      'Amount (₹)': totalAmount.toStringAsFixed(2),
+      'Amount (â‚¹)': totalAmount.toStringAsFixed(2),
       'Status': '',
     });
 

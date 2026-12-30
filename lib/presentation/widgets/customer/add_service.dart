@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -22,9 +22,9 @@ class ServiceCreationWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final dropDownProvider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return AlertDialog(
       scrollable: true,
       backgroundColor: Colors.white,

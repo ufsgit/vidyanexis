@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/company_provider.dart';
@@ -28,9 +28,9 @@ class _SplashScreenState extends State<SplashScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final companyProvider =
-          Provider.of<CompanyProvider>(context, listen: false);
+          context.read<CompanyProvider>();
 
       final List<Future> startupFutures = [
         settingsProvider.initCacheIfNeeded(),
@@ -67,16 +67,16 @@ class _SplashScreenState extends State<SplashScreen> {
         if (!kIsWeb) {
           try {
             final locationProvider =
-                Provider.of<LocationTrackingProvider>(context, listen: false);
+                context.read<LocationTrackingProvider>();
             locationProvider.startTracking(context);
           } catch (e) {
             print('Auto-login location tracking note: $e');
           }
         }
         final sideProvider =
-            Provider.of<SidebarProvider>(context, listen: false);
+            context.read<SidebarProvider>();
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
         if (!sideProvider.hasUserNavigated) {
           sideProvider.initLandingPage(
             jbDefault: settingsProvider.jbDefault,
@@ -95,7 +95,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final displayLogo = settingsProvider.displayLogo;
 
     return Scaffold(

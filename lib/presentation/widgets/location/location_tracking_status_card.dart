@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/location_tracking_provider.dart';
 import 'package:vidyanexis/helpers/location_tracking_service.dart';
@@ -17,8 +17,9 @@ class LocationTrackingStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<LocationTrackingProvider>(
-      builder: (context, provider, _) {
+    return BlocBuilder<LocationTrackingProvider, int>(
+      builder: (context, _) {
+final provider = context.read<LocationTrackingProvider>();
         final isTracking = provider.isTracking;
         final isOnline = provider.isOnline;
         final isSyncing = provider.isSyncing;

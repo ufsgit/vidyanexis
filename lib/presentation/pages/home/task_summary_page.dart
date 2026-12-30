@@ -4,7 +4,7 @@ import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
 import 'package:vidyanexis/controller/models/dashboard_info_model.dart';
 import 'package:vidyanexis/presentation/pages/home/customer_detail_page_mobile.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class TaskSummaryPage extends StatefulWidget {
@@ -47,8 +47,9 @@ class _TaskSummaryPageState extends State<TaskSummaryPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DashboardProvider>(
-      builder: (context, dashBoardProvider, child) {
+    return BlocBuilder<DashboardProvider, int>(
+      builder: (context, _) {
+final dashBoardProvider = context.read<DashboardProvider>();
         final List<TaskInfoDashboardModel> taskInfoList =
             dashBoardProvider.pagedTaskInfoModel;
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/bloc_widgets.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -29,14 +30,14 @@ class _ProcessFlowPageState extends State<ProcessFlowPage> {
   @override
   void initState() {
     super.initState();
-    settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    settingsProvider = context.read<SettingsProvider>();
     processFlowProvider =
-        Provider.of<ProcessFlowProvider>(context, listen: false);
+        context.read<ProcessFlowProvider>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Ensure enquiry source list is available for the filter dropdown
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       if (dropDownProvider.enquiryData.isEmpty) {
         dropDownProvider.getEnquirySource(context);
       }
@@ -47,10 +48,14 @@ class _ProcessFlowPageState extends State<ProcessFlowPage> {
   Future<void> getData() async {
     if (!mounted) return;
     setState(() => isLoadingData = true);
-    await processFlowProvider.getProcessFlow(context);
-    processFlowProvider.filterData(searchController.text);
-    if (!mounted) return;
-    setState(() => isLoadingData = false);
+    try {
+      await processFlowProvider.getProcessFlow(context);
+      processFlowProvider.filterData(searchController.text);
+    } finally {
+      if (mounted) {
+        setState(() => isLoadingData = false);
+      }
+    }
   }
 
   @override
@@ -66,8 +71,9 @@ class _ProcessFlowPageState extends State<ProcessFlowPage> {
             _buildHeader(isMobile),
             if (isMobile) _buildSearchBar(isHeader: false),
             Expanded(
-              child: Consumer<ProcessFlowProvider>(
-                builder: (context, provider, child) {
+              child: BlocBuilder<ProcessFlowProvider, int>(
+                builder: (context, _) {
+final provider = context.read<ProcessFlowProvider>();
                   if (isLoadingData) {
                     return const Center(child: CircularProgressIndicator());
                   }
@@ -215,8 +221,8 @@ class _ProcessFlowPageState extends State<ProcessFlowPage> {
   }
 
   Widget _buildEnquirySourceFilter() {
-    return Consumer2<ProcessFlowProvider, DropDownProvider>(
-      builder: (context, pfProvider, dropDownProvider, _) {
+    return BlocBuilder2<ProcessFlowProvider, int, DropDownProvider, int>(
+      builder: (context, pfProvider, dropDownProvider) {
         final items = [
           const DropdownMenuItem<int>(
             value: 0,
@@ -286,8 +292,8 @@ class _ProcessFlowPageState extends State<ProcessFlowPage> {
   }
 
   Widget _buildEnquiryForFilter() {
-    return Consumer2<ProcessFlowProvider, DropDownProvider>(
-      builder: (context, pfProvider, dropDownProvider, _) {
+    return BlocBuilder2<ProcessFlowProvider, int, DropDownProvider, int>(
+      builder: (context, pfProvider, dropDownProvider) {
         final items = [
           const DropdownMenuItem<int>(
             value: 0,

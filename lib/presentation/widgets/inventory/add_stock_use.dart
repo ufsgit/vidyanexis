@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/stock_use_provider.dart';
 import 'package:vidyanexis/utils/csv_function.dart';
 import '../../../constants/app_colors.dart';
@@ -228,9 +228,9 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
 
   Future<void> _loadData() async {
     final expenseProvider =
-        Provider.of<StockUseProvider>(context, listen: false);
+        context.read<StockUseProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     try {
       await expenseProvider.searchItemListStock(context);
@@ -255,7 +255,7 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
 
       if (mounted) {
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
         final bool isC9x = settingsProvider.c9xchecklist == 1;
         final bool isEsat = !isC9x && (settingsProvider.esatchecklist == 1);
         _updateFilteredList(expenseProvider, isC9x, isEsat);
@@ -276,9 +276,9 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
     if (widget.isEdit && widget.stockUse != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final expenseProvider =
-            Provider.of<StockUseProvider>(context, listen: false);
+            context.read<StockUseProvider>();
         final customerDetailsProvider =
-            Provider.of<CustomerDetailsProvider>(context, listen: false);
+            context.read<CustomerDetailsProvider>();
 
         expenseProvider.suDateController.text = widget.stockUse!.date;
         expenseProvider.suDescriptionController.text =
@@ -304,10 +304,10 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final expenseProvider = Provider.of<StockUseProvider>(context);
+    final expenseProvider = context.watch<StockUseProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     // Priority: c9x first, only if false then esat
     final bool isC9x = settingsProvider.c9xchecklist == 1;
@@ -541,8 +541,9 @@ class _AddStockUseWidgetState extends State<AddStockUseWidget> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           _buildSectionTitle(isEsat ? 'BOM / Items' : 'Items'),
-                          Consumer<StockUseProvider>(
-                            builder: (context, provider, _) {
+                          BlocBuilder<StockUseProvider, int>(
+                            builder: (context, _) {
+final provider = context.read<StockUseProvider>();
                               final count = provider.stockUseItems
                                   .where((item) => item.isChecked)
                                   .length;

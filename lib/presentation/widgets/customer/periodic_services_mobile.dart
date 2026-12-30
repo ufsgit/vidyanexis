@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_periodic_service_mobile.dart';
 import 'package:vidyanexis/presentation/widgets/customer/periodic_service_details_page_mobile.dart';
 import 'package:vidyanexis/utils/extensions.dart';
@@ -25,7 +25,7 @@ class _PeriodicServicesMobileState extends State<PeriodicServicesMobile> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<CustomerDetailsProvider>(context, listen: false)
+      context.read<CustomerDetailsProvider>()
           .getAmc(widget.customerId, '0', context);
     });
   }
@@ -34,8 +34,9 @@ class _PeriodicServicesMobileState extends State<PeriodicServicesMobile> {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.white,
-        body: Consumer<CustomerDetailsProvider>(
-            builder: (context, customerDetailsProvider, child) {
+        body: BlocBuilder<CustomerDetailsProvider, int>(
+            builder: (context, _) {
+final customerDetailsProvider = context.read<CustomerDetailsProvider>();
           if (customerDetailsProvider.isAmcListLoading) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -55,7 +56,7 @@ class _PeriodicServicesMobileState extends State<PeriodicServicesMobile> {
                         color: const Color(0xFF1E293B),
                       ),
                     ),
-                    if (Provider.of<SettingsProvider>(context, listen: false)
+                    if (context.read<SettingsProvider>()
                             .menuIsSaveMap[15] ==
                         1)
                       GestureDetector(

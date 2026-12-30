@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
@@ -21,7 +22,7 @@ import 'package:vidyanexis/controller/models/task_history_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/utils/extensions.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/models/form_settings_provider.dart';
@@ -29,9 +30,10 @@ import 'package:vidyanexis/controller/dashboard_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 
-class TaskPageProvider extends ChangeNotifier {
+class TaskPageProvider extends BaseControllerCubit {
   bool _isTaskLoading = false;
   bool get isTaskLoading => _isTaskLoading;
+  int _searchRequestId = 0;
 
   String _loginUserId = '';
   String get loginUserId => _loginUserId;
@@ -1148,7 +1150,7 @@ class TaskPageProvider extends ChangeNotifier {
 
     _pageIndex = 1;
     notifyListeners();
-    searchTaskByCustomer(context);
+    searchTaskByCustomer(context, isShowLoader: false);
   }
 
   String _sortOrder = 'DESC'; // ASC or DESC
@@ -1157,7 +1159,7 @@ class TaskPageProvider extends ChangeNotifier {
   void toggleSortOrder(BuildContext context) {
     _sortOrder = _sortOrder == 'ASC' ? 'DESC' : 'ASC';
     _pageIndex = 1;
-    searchTaskByCustomer(context);
+    searchTaskByCustomer(context, isShowLoader: false);
     notifyListeners();
   }
 
@@ -1224,9 +1226,14 @@ class TaskPageProvider extends ChangeNotifier {
   }
 
   //task report
-  //task report
   Future<void> searchTaskByCustomer(BuildContext context,
       {bool isShowLoader = true}) async {
+    final int requestId = ++_searchRequestId;
+    final bool isPaginating = !AppStyles.isWebScreen(context) && _pageIndex > 1;
+    if (!isPaginating) {
+      _isTaskLoading = true;
+      notifyListeners();
+    }
     try {
       if (isShowLoader) Loader.showLoader(context);
 
@@ -1255,8 +1262,6 @@ class TaskPageProvider extends ChangeNotifier {
       } else {
         isTaskDate = "1";
       }
-      SharedPreferences preferences = await SharedPreferences.getInstance();
-      String userId = preferences.getString('userId') ?? "";
 
       String toUserId = _selectedUserIds.join(',');
       _Status = _selectedStatusIds.join(',');
@@ -1292,6 +1297,9 @@ class TaskPageProvider extends ChangeNotifier {
           endPoint:
               '${HttpUrls.searchTaskByCustomer}?Customer_Name=$_Search&Phone_Number=$_Search&Consumer_Number=$_Search&Task_Status_Id=$_Status&To_User=$toUserId&Is_Date=$isDate&Fromdate=$_fromDateS&Todate=$_toDateS&Task_Type_Id=$_TaskType&Enquiry_For_Id=$_enquiryForS&Department_Id=$_Department_Id&Branch_Id=$_Branch_Id&Page_Index=$apiPageIndex&PageSize=$_pageSize&Order_By_=$apiSortOption&Order_Type_=$_sortOrder&Entry_Type_=$_entryType&Priority_Id_=$_selectedPriority&Customer_Type_Id_=$_customerTypeId&Is_Task_Date=$isTaskDate&Task_Fromdate=$_taskFromDateS&Task_Todate=$_taskToDateS');
 
+      // Ignore stale out-of-order responses when a newer search is in flight.
+      if (requestId != _searchRequestId) return;
+
       if (response.statusCode == 200) {
         var data = response.data;
 
@@ -1325,66 +1333,29 @@ class TaskPageProvider extends ChangeNotifier {
             // For web or first page load (e.g. filter change), replace the entire list
             _taskReport = newTasks;
           }
-
-          // // Apply local sorting to guarantee proper ordering
-          // if (_selectedSortOption == 1) {
-          //   if (_sortOrder == 'ASC') {
-          //     _taskReport.sort((a, b) => a.taskId.compareTo(b.taskId));
-          //   } else {
-          //     _taskReport.sort((a, b) => b.taskId.compareTo(a.taskId));
-          //   }
-          // } else if (_selectedSortOption == 2) {
-          //   _taskReport.sort((a, b) {
-          //     final dateA = a.parsedCreationDate;
-          //     final dateB = b.parsedCreationDate;
-          //     if (dateA != null && dateB != null) {
-          //       final dateComp = _sortOrder == 'ASC'
-          //           ? dateA.compareTo(dateB)
-          //           : dateB.compareTo(dateA);
-          //       if (dateComp != 0) return dateComp;
-          //     } else if (dateA == null && dateB != null) {
-          //       return 1;
-          //     } else if (dateA != null && dateB == null) {
-          //       return -1;
-          //     }
-          //     return _sortOrder == 'ASC'
-          //         ? a.taskId.compareTo(b.taskId)
-          //         : b.taskId.compareTo(a.taskId);
-          //   });
-          // } else if (_selectedSortOption == 3) {
-          //   if (_sortOrder == 'ASC') {
-          //     _taskReport.sort((a, b) => (a.nextFollowupDate ?? '')
-          //         .compareTo(b.nextFollowupDate ?? ''));
-          //   } else {
-          //     _taskReport.sort((a, b) => (b.nextFollowupDate ?? '')
-          //         .compareTo(a.nextFollowupDate ?? ''));
-          //   }
-          // } else if (_selectedSortOption == 4) {
-          //   if (_sortOrder == 'ASC') {
-          //     _taskReport.sort((a, b) => a.customerName
-          //         .toLowerCase()
-          //         .compareTo(b.customerName.toLowerCase()));
-          //   } else {
-          //     _taskReport.sort((a, b) => b.customerName
-          //         .toLowerCase()
-          //         .compareTo(a.customerName.toLowerCase()));
-          //   }
-          // }
         }
-        if (isShowLoader) Loader.stopLoader(context);
-        notifyListeners();
       } else {
-        if (isShowLoader) Loader.stopLoader(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Server Error')),
-        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Server Error')),
+          );
+        }
       }
     } catch (e) {
-      if (isShowLoader) Loader.stopLoader(context);
       print('Exception occurred: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('An error occurred')),
-      );
+      if (requestId == _searchRequestId && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('An error occurred')),
+        );
+      }
+    } finally {
+      if (isShowLoader && context.mounted) {
+        Loader.stopLoader(context);
+      }
+      if (requestId == _searchRequestId) {
+        _isTaskLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -1591,7 +1562,7 @@ class TaskPageProvider extends ChangeNotifier {
             clearProcessFlowData(clearTextFields: true, notify: true);
             try {
               final dbProvider =
-                  Provider.of<DashboardProvider>(context, listen: false);
+                  context.read<DashboardProvider>();
               dbProvider.clearDashboardFlags();
               dbProvider.getTaskInfoDashBoard(context,
                   isSilent: true, shouldNotify: true);
@@ -1952,7 +1923,7 @@ class TaskPageProvider extends ChangeNotifier {
 
     try {
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       _taskTypeModel = (newData as List<dynamic>).map((item) {
         if (item is Map<String, dynamic>) {
           final tId = item["Task_Type_Id"] ?? item["task_type_id"];
@@ -2027,7 +1998,7 @@ class TaskPageProvider extends ChangeNotifier {
     // Update forms in FormProvider if present
     if (context.mounted) {
       try {
-        final formProvider = Provider.of<FormProvider>(context, listen: false);
+        final formProvider = context.read<FormProvider>();
         formProvider.setCustomerForms(data);
       } catch (e) {
         debugPrint("Error updating customer forms: $e");
@@ -2131,7 +2102,7 @@ class TaskPageProvider extends ChangeNotifier {
     }
 
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final bool isCombinationFlow =
         settingsProvider.processFlowCombination == 1;
 

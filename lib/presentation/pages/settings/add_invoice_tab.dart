@@ -12,7 +12,7 @@ import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
 import 'package:vidyanexis/utils/extensions.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddInvoiceTab extends StatefulWidget {
   final bool isEdit;
@@ -84,8 +84,7 @@ class _AddInvoiceTabState extends State<AddInvoiceTab> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final invoiceTabProvider =
-          Provider.of<InvoiceTabProvider>(listen: false, context);
+      final invoiceTabProvider = context.read<InvoiceTabProvider>();
       invoiceTabProvider.resetInvoiceItems();
       invoiceTabProvider.clearInvoiceItemFields();
       invoiceTabProvider.resetInvoiceValues();
@@ -160,8 +159,9 @@ class _AddInvoiceTabState extends State<AddInvoiceTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<InvoiceTabProvider>(
-        builder: (context, invoiceTabProvider, child) {
+    return BlocBuilder<InvoiceTabProvider, int>(
+        builder: (context, _) {
+final invoiceTabProvider = context.read<InvoiceTabProvider>();
       final isWeb = AppStyles.isWebScreen(context);
       return AlertDialog(
         backgroundColor: Colors.white,

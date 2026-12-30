@@ -10,7 +10,7 @@ import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/presentation/widgets/common/responsive_button_wrapper.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_button_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../controller/expense_provider.dart';
@@ -77,12 +77,10 @@ class _SalesWidgetState extends State<SalesWidget> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final settingsProvider =
-          Provider.of<SettingsProvider>(listen: false, context);
+      final settingsProvider = context.read<SettingsProvider>();
       await settingsProvider.searchInventoryCustomerApi('', context);
 
-      final expenseProvider =
-          Provider.of<ExpenseProvider>(listen: false, context);
+      final expenseProvider = context.read<ExpenseProvider>();
       await expenseProvider.searchItemListSales(context);
 
       if (widget.isEdit && widget.data != null) {
@@ -180,11 +178,11 @@ class _SalesWidgetState extends State<SalesWidget> {
   //   super.initState();
   //   WidgetsBinding.instance.addPostFrameCallback((_) async {
   //     final settingsProvider =
-  //     Provider.of<SettingsProvider>(listen: false, context);
+  //     listen: false.watch<SettingsProvider>();
   //     await settingsProvider.searchInventoryCustomerApi('', context);
   //
   //     final expenseProvider =
-  //     Provider.of<ExpenseProvider>(listen: false, context);
+  //     listen: false.watch<ExpenseProvider>();
   //     await expenseProvider.searchItemListPurchase(context);
   //     expenseProvider.resetSalesItems();
   //     expenseProvider.clearSalesItemFields();
@@ -263,8 +261,8 @@ class _SalesWidgetState extends State<SalesWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final expenseProvider = context.watch<ExpenseProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       backgroundColor: Colors.white,

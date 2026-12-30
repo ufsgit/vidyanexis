@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'models/form_model.dart';
 
-class FormBuilderProvider extends ChangeNotifier {
+class FormBuilderProvider extends BaseControllerCubit {
   // Controllers for form fields
   final TextEditingController formNameController = TextEditingController();
   final TextEditingController fieldNameController = TextEditingController();

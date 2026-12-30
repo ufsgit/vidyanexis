@@ -11,7 +11,7 @@ import 'package:vidyanexis/presentation/pages/home/edit_quotation_screen.dart';
 import 'package:vidyanexis/presentation/widgets/customer/pdf/print_commercial.dart';
 import 'package:vidyanexis/presentation/widgets/customer/pdf/print_residential.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_outlined_icon_button_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/quotaion_list_model.dart';
@@ -78,7 +78,7 @@ class _QuotationDetailsPagePhoneState extends State<QuotationDetailsPagePhone> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.getQuatationListByMasterId(
           widget.quotationId.toString(), context);
     });
@@ -87,8 +87,8 @@ class _QuotationDetailsPagePhoneState extends State<QuotationDetailsPagePhone> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       appBar: AppBar(
@@ -500,7 +500,7 @@ class _QuotationDetailsPagePhoneState extends State<QuotationDetailsPagePhone> {
             )
           : RefreshIndicator(
               onRefresh: () async {
-                await Provider.of<CustomerDetailsProvider>(context, listen: false)
+                await context.read<CustomerDetailsProvider>()
                     .getQuatationListByMasterId(widget.quotationId, context);
               },
               child: SingleChildScrollView(

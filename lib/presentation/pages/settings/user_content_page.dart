@@ -2,7 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/get_user_model.dart';
@@ -28,7 +28,7 @@ class _UsersContentState extends State<UsersContent> {
 
   @override
   void initState() {
-    settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    settingsProvider = context.read<SettingsProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       settingsProvider.getUserDetails(
         '',
@@ -68,7 +68,7 @@ class _UsersContentState extends State<UsersContent> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     const double minContentWidth = 1520.0;
     return LayoutBuilder(
       builder: (context, constraints) {

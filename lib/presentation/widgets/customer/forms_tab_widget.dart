@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/models/form_settings_provider.dart';
 import 'package:vidyanexis/controller/models/form_model.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -30,11 +30,11 @@ class _FormsTabWidgetState extends State<FormsTabWidget> {
   void _fetchForms({bool forceRefresh = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final formProvider = Provider.of<FormProvider>(context, listen: false);
+      final formProvider = context.read<FormProvider>();
       formProvider.getFormDataByCustomer(widget.customerId,
           forceRefresh: forceRefresh);
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       if (settingsProvider.leaftechForm == 1 &&
           (forceRefresh || formProvider.forms.isEmpty)) {
         formProvider.fetchForms(context);
@@ -44,8 +44,8 @@ class _FormsTabWidgetState extends State<FormsTabWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final formProvider = Provider.of<FormProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final formProvider = context.watch<FormProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final bool isLoading = formProvider.isFetchingCustomerForms;
     final bool isLeaftechFormEnabled = settingsProvider.leaftechForm == 1;
 
@@ -106,8 +106,8 @@ class _FormsTabWidgetState extends State<FormsTabWidget> {
   }
 
   Widget _buildFormCard(FormModel form, int serialNum) {
-    final formProvider = Provider.of<FormProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+    final formProvider = context.watch<FormProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
 
     // Format date string safely
     String dateStr = "N/A";

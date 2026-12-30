@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -42,7 +42,7 @@ class _AddReceiptPagePhoneState extends State<AddReceiptPagePhone> {
     String? path = widget.initialReportPath?.trim();
     if (widget.isEdit && (path == null || path.isEmpty)) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       for (final r in customerDetailsProvider.receiptList) {
         if (r.receiptId.toString() == widget.recieptId &&
             r.reportPath.trim().isNotEmpty) {
@@ -55,7 +55,7 @@ class _AddReceiptPagePhoneState extends State<AddReceiptPagePhone> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Provider.of<ReportUploadProvider>(context, listen: false).clearFile();
+      context.read<ReportUploadProvider>().clearFile();
       _leadNameFocusNode.requestFocus();
     });
     super.initState();
@@ -190,9 +190,9 @@ class _AddReceiptPagePhoneState extends State<AddReceiptPagePhone> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final reportUploadProvider = Provider.of<ReportUploadProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final reportUploadProvider = context.watch<ReportUploadProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final bool isSavingNow =
         _isSaving || customerDetailsProvider.isSavingReciept;
     final bool isDocumentMandatory =

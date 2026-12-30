@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/audio_file_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 
@@ -9,8 +9,9 @@ class TaskAudioRecordingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AudioFileProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<AudioFileProvider, int>(
+      builder: (context, _) {
+final provider = context.read<AudioFileProvider>();
         final isSmallScreen = MediaQuery.of(context).size.width < 600;
         final settingsProvider = context.watch<SettingsProvider>();
 

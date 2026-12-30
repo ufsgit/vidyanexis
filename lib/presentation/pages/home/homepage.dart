@@ -28,7 +28,7 @@ import 'package:vidyanexis/presentation/pages/reports/lead_check_in_report_scree
 import 'package:vidyanexis/presentation/pages/reports/target_page_report.dart';
 import 'package:vidyanexis/presentation/pages/reports/work_completion_report_screen.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/side_bar_model.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -126,7 +126,7 @@ class _HomePageState extends State<HomePage> {
     initDevicePlugin();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       MicrotecSocket.initSocket();
-      Provider.of<NotificationProvider>(context, listen: false)
+      context.read<NotificationProvider>()
           .fetchOverdueTaskCount(context: context);
 
       final preferences = await SharedPreferences.getInstance();
@@ -140,14 +140,14 @@ class _HomePageState extends State<HomePage> {
 
       String userId = preferences.getString('userId') ?? "0";
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       await Future.wait([
         settingsProvider.getMenuPermissionData(userId, context),
         settingsProvider.getCompanyDetails(),
       ]);
       if (mounted) {
         final sideProvider =
-            Provider.of<SidebarProvider>(context, listen: false);
+            context.read<SidebarProvider>();
         if (!sideProvider.hasUserNavigated) {
           sideProvider.initLandingPage(
             jbDefault: settingsProvider.jbDefault,
@@ -163,7 +163,7 @@ class _HomePageState extends State<HomePage> {
       if (mounted &&
           (settingsProvider.menuIsViewMap[251] ?? 0).toString() == '1') {
         final overdueStatusProvider =
-            Provider.of<OverdueTaskStatusProvider>(context, listen: false);
+            context.read<OverdueTaskStatusProvider>();
         final count = await overdueStatusProvider.fetchOverdueTaskStatusCount();
         if (mounted && count > 0) {
           OverdueTaskStatusReminderDialog.show(
@@ -172,7 +172,7 @@ class _HomePageState extends State<HomePage> {
             message: overdueStatusProvider.reminderMessage,
             onViewReport: () {
               final sideProvider =
-                  Provider.of<SidebarProvider>(context, listen: false);
+                  context.read<SidebarProvider>();
               sideProvider.updateSelectedName('Overdue Task Status Report');
               sideProvider.setReportPage(const OverdueTaskStatusReportScreen());
             },
@@ -208,9 +208,9 @@ class _HomePageState extends State<HomePage> {
             TextButton(
               onPressed: () async {
                 final loginController =
-                    Provider.of<LoginController>(context, listen: false);
+                    context.read<LoginController>();
                 final dropDownProvider =
-                    Provider.of<DropDownProvider>(context, listen: false);
+                    context.read<DropDownProvider>();
                 final router = GoRouter.of(context);
 
                 Navigator.of(ctx).pop();
@@ -279,7 +279,7 @@ class _HomePageState extends State<HomePage> {
 
                 if (context.mounted) {
                   final sideProvider =
-                      Provider.of<SidebarProvider>(context, listen: false);
+                      context.read<SidebarProvider>();
                   sideProvider.initLandingPage(
                     jbDefault: cachedJbDefault ?? 0,
                     force: true,
@@ -305,9 +305,9 @@ class _HomePageState extends State<HomePage> {
       print('[PERF-BOOT] HomePage first build');
       _isFirstBuild = false;
     }
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final sideProvider = context.watch<SidebarProvider>();
     final screenWidth = MediaQuery.of(context).size.width;
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     String logo = settingsProvider.displayLogo;
 
     final bool showDashboardFirst = settingsProvider.jbDefault == 1;
@@ -953,8 +953,9 @@ class _HomePageState extends State<HomePage> {
                     );
                   },
                 ),
-                Consumer<NotificationProvider>(
-                  builder: (context, notificationProvider, child) {
+                BlocBuilder<NotificationProvider, int>(
+                  builder: (context, _) {
+final notificationProvider = context.read<NotificationProvider>();
                     final count = notificationProvider.totalCount;
 
                     return Stack(
@@ -1042,8 +1043,9 @@ class _HomePageState extends State<HomePage> {
           //     },
           //   ),
           Expanded(
-            child: Consumer<SidebarProvider>(
-              builder: (context, provider, child) {
+            child: BlocBuilder<SidebarProvider, int>(
+              builder: (context, _) {
+final provider = context.read<SidebarProvider>();
                 Widget baseContent = sidebarOptions.isNotEmpty
                     ? sidebarOptions.first.baseContent
                     : const SizedBox.shrink();

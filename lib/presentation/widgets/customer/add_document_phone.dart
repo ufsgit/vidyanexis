@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/image_upload_provider.dart';
@@ -28,8 +28,8 @@ class _AddDocumentPhoneState extends State<AddDocumentPhone> {
   void initState() {
     complaintNode = FocusNode();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
-    final provider = Provider.of<ImageUploadProvider>(context, listen: false);
+        context.read<DropDownProvider>();
+    final provider = context.read<ImageUploadProvider>();
     provider.docTypeController.text = "";
     provider.clearFiles();
     dropDownProvider.getDocumentType(context);
@@ -44,8 +44,8 @@ class _AddDocumentPhoneState extends State<AddDocumentPhone> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ImageUploadProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final provider = context.watch<ImageUploadProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,

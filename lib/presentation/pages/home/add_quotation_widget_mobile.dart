@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/custom_field_by_status.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -46,7 +46,7 @@ class _AddQuotationWidgetMobileState extends State<AddQuotationWidgetMobile> {
     statusNode = FocusNode();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.getCustomFieldsByQuotationId(context);
       customerDetailsProvider.getAdditionalCustomFields(context);
     });
@@ -55,8 +55,8 @@ class _AddQuotationWidgetMobileState extends State<AddQuotationWidgetMobile> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     if (customerDetailsProvider.qsubsidyAmountController.text.isEmpty) {
       customerDetailsProvider.qsubsidyAmountController.text = "0";
     }
@@ -1576,8 +1576,7 @@ class _AddQuotationWidgetMobileState extends State<AddQuotationWidgetMobile> {
               onPressed: () async {
                 Navigator.pop(dialogContext); // Close dialog
                 final customerDetailsProvider =
-                    Provider.of<CustomerDetailsProvider>(context,
-                        listen: false);
+                    context.read<CustomerDetailsProvider>();
 
                 PdfActionHelper.showShareOptions(
                   context: context,

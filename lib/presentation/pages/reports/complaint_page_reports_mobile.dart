@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/customer_provider.dart';
@@ -42,7 +42,7 @@ class _ComplaintPageReportsMobileState
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final reportsProvider =
-          Provider.of<ServiceReportProvider>(context, listen: false);
+          context.read<ServiceReportProvider>();
       reportsProvider.setTaskSearchCriteria(
         query,
         reportsProvider.fromDateS,
@@ -60,12 +60,12 @@ class _ComplaintPageReportsMobileState
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<ServiceReportProvider>(context, listen: false);
+          context.read<ServiceReportProvider>();
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '');
       reportsProvider.getSearchServiceReport(context);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       searchProvider.stopSearch();
       reportsProvider.setFilter(false);
@@ -85,13 +85,13 @@ class _ComplaintPageReportsMobileState
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<ServiceReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<ServiceReportProvider>();
+    final provider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
-    final customerProvider = Provider.of<CustomerProvider>(context);
-    final leadProvider = Provider.of<LeadsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
+    final customerProvider = context.watch<CustomerProvider>();
+    final leadProvider = context.watch<LeadsProvider>();
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       drawer: const SidebarDrawer(),
@@ -408,8 +408,9 @@ class _ComplaintPageReportsMobileState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<ServiceReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<ServiceReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<ServiceReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

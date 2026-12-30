@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/attendance_details_model.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/check_in_out_provider.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_button_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
@@ -98,8 +98,9 @@ class _AddCheckInOutWidgetState extends State<AddCheckInOutWidget> {
   }
 
   Widget _buildDialogContent(BuildContext context) {
-    return Consumer<CheckInOutProvider>(
-      builder: (context, attendanceProvider, child) {
+    return BlocBuilder<CheckInOutProvider, int>(
+      builder: (context, _) {
+final attendanceProvider = context.read<CheckInOutProvider>();
         final screenWidth = MediaQuery.of(context).size.width;
 
         return Container(
@@ -135,7 +136,7 @@ class _AddCheckInOutWidgetState extends State<AddCheckInOutWidget> {
   }
 
   List<Widget> _buildDialogActions(BuildContext context) {
-    final attendanceProvider = Provider.of<CheckInOutProvider>(context);
+    final attendanceProvider = context.watch<CheckInOutProvider>();
 
     return [
       CustomElevatedButton(

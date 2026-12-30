@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 
 import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
@@ -27,7 +29,7 @@ import 'package:vidyanexis/controller/models/scope_of_work_model.dart';
 import 'package:vidyanexis/controller/models/task_page_provider.dart';
 import 'package:vidyanexis/controller/models/user_location_model.dart';
 import 'package:vidyanexis/controller/models/tab_state.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/models/custom_field_by_status.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/http/cloudflare_upload.dart';
@@ -79,7 +81,7 @@ import 'package:vidyanexis/controller/models/task_history_model.dart';
 import 'package:vidyanexis/controller/models/structure_material_model.dart';
 import 'package:vidyanexis/controller/models/lead_history_report_model.dart';
 
-class CustomerDetailsProvider extends ChangeNotifier {
+class CustomerDetailsProvider extends BaseControllerCubit {
   AddTaskModel addTaskModel = AddTaskModel();
 
   String? _initialTabName;
@@ -707,7 +709,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     try {
       _isFollowUpHistoryLoading = true;
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       String url = HttpUrls.followUpHistory;
       if (settingsProvider.ramcoHistory == 1) {
         url = HttpUrls.getAllHistory; // only for ramco
@@ -1654,13 +1656,13 @@ class CustomerDetailsProvider extends ChangeNotifier {
         final data = response.data;
 
         if (data != null && data is List && data.isNotEmpty) {
-          // Use the existing fromJson – this is the correct way
+          // Use the existing fromJson â€“ this is the correct way
           _customerTaskOverviewTasks = data
               .map<TaskCustomerModel>(
                   (json) => TaskCustomerModel.fromJson(json))
               .toList();
 
-          // Create simple departments (optional – for Gantt/Timeline if needed)
+          // Create simple departments (optional â€“ for Gantt/Timeline if needed)
           final Map<String, List<TaskCustomerModel>> groups = {};
           for (var t in _customerTaskOverviewTasks) {
             groups.putIfAbsent(t.taskTypeName, () => []).add(t);
@@ -1906,22 +1908,22 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
           for (var f in _bomCustomFields) {
             debugPrint(
-              '→ ID: ${f.customFieldId} | Name: ${f.customFieldName} | '
+              'â†’ ID: ${f.customFieldId} | Name: ${f.customFieldName} | '
               'Dropdowns: ${f.dropdownValues?.length ?? 0}',
             );
 
             if (f.dropdownValues != null && f.dropdownValues!.isNotEmpty) {
               for (var d in f.dropdownValues!) {
-                debugPrint('     ${d.dropdownId} → ${d.dropdownValue}');
+                debugPrint('     ${d.dropdownId} â†’ ${d.dropdownValue}');
               }
             } else {
-              debugPrint('     ⚠ dropdownValues is EMPTY');
+              debugPrint('     âš  dropdownValues is EMPTY');
             }
           }
           debugPrint('=============================================');
         } else {
           _bomCustomFields = [];
-          debugPrint('⚠ fieldsData is empty');
+          debugPrint('âš  fieldsData is empty');
         }
       } else {
         _bomCustomFields = [];
@@ -2049,7 +2051,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     }
   }
 
-  // ── Periodic Service Fields ──────────────────────────────────────────────
+  // â”€â”€ Periodic Service Fields â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   Future<void> getPeriodicServiceFieldsApi() async {
     try {
@@ -2560,7 +2562,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          '• ',
+                          'â€¢ ',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -2608,7 +2610,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     }
 
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     if (settingsProvider.quotationItemAdhyaglobal != 1 ||
         itemTotalController.text.trim().isEmpty) {
       calculateTotalAmount();
@@ -2765,7 +2767,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
   }
 
   void clearItemFields(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    final settingsProvider = context.read<SettingsProvider>();
     _selectedQuotationItemId = null;
     itemNameController.clear();
     itemPriceController.clear();
@@ -3604,14 +3606,14 @@ class CustomerDetailsProvider extends ChangeNotifier {
         }
 
         clearTaskDetails();
-        getTaskList(customerId, context);
+        await getTaskList(customerId, context, forceRefresh: true);
         if (isEdit) {
           getTaskDetails(taskMasterId, context);
         }
 
         try {
           final dbProvider =
-              Provider.of<DashboardProvider>(context, listen: false);
+              context.read<DashboardProvider>();
           dbProvider.clearDashboardFlags();
           dbProvider.getTaskInfoDashBoard(context,
               isSilent: true, shouldNotify: true);
@@ -3788,8 +3790,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
         clearServiceDetails();
 
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         getServiceList(customerId, context, forceRefresh: true);
         if (isEdit) {
           getServiceDetails(serviceId, context);
@@ -3884,7 +3886,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
       String userName = preferences.getString('userName') ?? "";
 
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       final response = await HttpRequest.httpPostRequest(
           endPoint: HttpUrls.saveAmcDetails,
@@ -3947,7 +3949,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
   Future<void> getQuatationList(String customerId, BuildContext context,
       {bool forceRefresh = false}) async {
-    // 1) Already have data for this customer → skip (unless forced)
+    // 1) Already have data for this customer â†’ skip (unless forced)
     if (!forceRefresh &&
         _lastQuotationCustomerId == customerId &&
         _quotationList.isNotEmpty) {
@@ -3958,7 +3960,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
       return;
     }
 
-    // 2) Already fetching and not forced → don't start another request
+    // 2) Already fetching and not forced â†’ don't start another request
     if (_isQuotationListLoading && !forceRefresh) {
       return;
     }
@@ -3969,7 +3971,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
     try {
       quotationListState.setLoading();
     } catch (_) {}
-    // Do NOT clear list here — keep old data visible until new data arrives
+    // Do NOT clear list here â€” keep old data visible until new data arrives
     notifyListeners();
 
     try {
@@ -4178,6 +4180,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
   Future<dynamic> saveQuotation(String quotationId, String customerId,
       BuildContext context, bool isEdit) async {
+    _quotationPdfCache.remove(quotationId);
     try {
       Loader.showLoader(context);
       SharedPreferences preferences = await SharedPreferences.getInstance();
@@ -4302,7 +4305,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
           final allFields = [
             ...?customFieldQuotationKey.currentState?.getFieldValuesAsJson(),
             // Only include additional fields (361, 362) if they were actually
-            // loaded and displayed — avoids saving fields the user never saw.
+            // loaded and displayed â€” avoids saving fields the user never saw.
             if (_additionalCustomFieldsQuotation.isNotEmpty)
               ..._additionalCustomFieldsQuotation.map((field) {
                 // Prefer the value from the widget state (user-entered) over
@@ -4813,8 +4816,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
         maplinkController.clear();
         pincodeController.clear();
 
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         fetchLeadDetails(customerId, context);
         print(data);
       } else {
@@ -5043,8 +5046,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
         clearPaymentDetails();
 
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         getRecieptListApi(customerId, context, forceRefresh: true);
         getInvoiceRecieptTotal(customerId, context);
         print(data);
@@ -5096,8 +5099,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
         clearRefundDetails();
 
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         getRefundDetails(customerId, context);
         getInvoiceRecieptTotal(customerId, context);
         print(data);
@@ -5270,8 +5273,8 @@ class CustomerDetailsProvider extends ChangeNotifier {
 
         clearInvoiceDetails();
 
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         getInvoiceListApi(customerId, context);
         getInvoiceRecieptTotal(customerId, context);
         print(data);
@@ -5326,7 +5329,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
   Future<void> removeRegister(String customerId, BuildContext context) async {
     try {
       final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
+          context.read<CustomerProvider>();
 
       // Optimistic removal and immediate navigation back
       customerProvider.removeCustomerFromList(customerId);
@@ -5339,7 +5342,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
       } else {
         // Fallback for embedded views (Web logic)
         final sidebarProvider =
-            Provider.of<SidebarProvider>(context, listen: false);
+            context.read<SidebarProvider>();
         sidebarProvider.replaceWidget(true, '');
         sidebarProvider.replaceWidgetCustomer(true, '');
       }
@@ -5365,7 +5368,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
       String taskId, String customerId, BuildContext context) async {
     try {
       final reportsProvider =
-          Provider.of<TaskPageProvider>(context, listen: false);
+          context.read<TaskPageProvider>();
       _isDeleteLoading = true;
       final response = await HttpRequest.httpDeleteRequest(
           endPoint: '${HttpUrls.deleteTask}/$taskId');
@@ -5373,7 +5376,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
       if (response != null && response.statusCode == 200) {
         log('Task deleted successfully');
         // _leadData.removeWhere((lead) => lead.toUserId == leadId);
-        await getTaskList(customerId, context);
+        await getTaskList(customerId, context, forceRefresh: true);
         await reportsProvider.searchTaskByCustomer(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -5430,6 +5433,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
           endPoint: '${HttpUrls.deleteAMC}/$amcId');
 
       if (response != null && response.statusCode == 200) {
+        _quotationPdfCache.remove(amcId);
         log('AMC deleted successfully');
         // _leadData.removeWhere((lead) => lead.toUserId == leadId);
 
@@ -5458,6 +5462,7 @@ class CustomerDetailsProvider extends ChangeNotifier {
           endPoint: '${HttpUrls.deleteQuotation}/$amcId');
 
       if (response != null && response.statusCode == 200) {
+        _quotationPdfCache.remove(amcId);
         log('AMC deleted successfully');
         // _leadData.removeWhere((lead) => lead.toUserId == leadId);
 
@@ -6488,21 +6493,62 @@ class CustomerDetailsProvider extends ChangeNotifier {
     }
   }
 
-  Future<Uint8List?> getQuotationMasterPdfBytes(String masterId) async {
-    try {
-      final response = await HttpRequest.httpGetRequest(
-          endPoint:
-              '${HttpUrls.getQuotationMasterPdf}?quotation_master_id=$masterId',
-          returnBytes: true);
+  final Map<String, Uint8List> _quotationPdfCache = {};
+  final Map<String, Future<Uint8List?>> _inFlightQuotationPdfs = {};
+  String? lastQuotationPdfError;
 
-      if (response.statusCode == 200 && response.data is List<int>) {
-        return Uint8List.fromList(response.data);
-      }
-      return null;
-    } catch (e) {
-      print('Exception occurred: $e');
-      return null;
+  Future<Uint8List?> getQuotationMasterPdfBytes(String masterId,
+      {bool forceRefresh = false}) async {
+    lastQuotationPdfError = null;
+    if (!forceRefresh && _quotationPdfCache.containsKey(masterId)) {
+      return _quotationPdfCache[masterId];
     }
+    if (!forceRefresh && _inFlightQuotationPdfs.containsKey(masterId)) {
+      return _inFlightQuotationPdfs[masterId];
+    }
+
+    final future = () async {
+      try {
+        final response = await HttpRequest.httpGetRequest(
+            endPoint:
+                '${HttpUrls.getQuotationMasterPdf}?quotation_master_id=$masterId',
+            returnBytes: true,
+            receiveTimeout: const Duration(seconds: 90));
+
+        if (response.statusCode == 200) {
+          Uint8List? bytes;
+          if (response.data is Uint8List) {
+            bytes = response.data as Uint8List;
+          } else if (response.data is List<int>) {
+            bytes = Uint8List.fromList(response.data as List<int>);
+          } else if (response.data is ByteBuffer) {
+            bytes = (response.data as ByteBuffer).asUint8List();
+          }
+
+          if (bytes != null && bytes.isNotEmpty) {
+            _quotationPdfCache[masterId] = bytes;
+            return bytes;
+          }
+          lastQuotationPdfError =
+              'Empty or invalid PDF response (${response.data.runtimeType})';
+          debugPrint('[PDF] $lastQuotationPdfError');
+        } else {
+          lastQuotationPdfError =
+              'HTTP ${response.statusCode}: ${response.statusMessage ?? 'Server error'}';
+          debugPrint('[PDF] $lastQuotationPdfError');
+        }
+        return null;
+      } catch (e) {
+        lastQuotationPdfError = e.toString();
+        print('Exception occurred: $e');
+        return null;
+      } finally {
+        _inFlightQuotationPdfs.remove(masterId);
+      }
+    }();
+
+    _inFlightQuotationPdfs[masterId] = future;
+    return future;
   }
 
   Future<void> getQuotationMasterPdf(
@@ -6514,13 +6560,14 @@ class CustomerDetailsProvider extends ChangeNotifier {
         if (kIsWeb) {
           final blob = html.Blob([data], 'application/pdf');
           final url = html.Url.createObjectUrlFromBlob(blob);
-          final anchor = html.AnchorElement(href: url)
+          html.AnchorElement(href: url)
             ..setAttribute("download", "Quotation_$quotationNo.pdf")
             ..click();
 
-          // Delay cleanup to ensure download starts
-          await Future.delayed(const Duration(seconds: 2));
-          html.Url.revokeObjectUrl(url);
+          // Revoke object URL in background so UI/loader finishes immediately
+          Future.delayed(const Duration(seconds: 2), () {
+            html.Url.revokeObjectUrl(url);
+          });
 
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(

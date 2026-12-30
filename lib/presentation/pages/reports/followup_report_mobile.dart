@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/controller/followup_reports_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/side_bar_provider.dart';
@@ -32,7 +32,7 @@ class _FollowupReportMobile extends State<FollowupReportMobile> {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
       final followUpReportsProvider =
-          Provider.of<FollowupReportsProvider>(context, listen: false);
+          context.read<FollowupReportsProvider>();
       followUpReportsProvider.setFollowupSearch(
         searchController.text,
         followUpReportsProvider.fromDateS,
@@ -59,7 +59,7 @@ class _FollowupReportMobile extends State<FollowupReportMobile> {
     searchController.addListener(_onSearchChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final followUpReportsProvider =
-          Provider.of<FollowupReportsProvider>(context, listen: false);
+          context.read<FollowupReportsProvider>();
       followUpReportsProvider.setFollowupSearch(
         '',
         '',
@@ -68,7 +68,7 @@ class _FollowupReportMobile extends State<FollowupReportMobile> {
         '',
       );
       followUpReportsProvider.getFollowupReports(context);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getTaskType(context);
@@ -96,11 +96,11 @@ class _FollowupReportMobile extends State<FollowupReportMobile> {
       return colors[nameHash % colors.length];
     }
 
-    final searchProvider = Provider.of<SidebarProvider>(context);
+    final searchProvider = context.watch<SidebarProvider>();
 
-    final provider = Provider.of<DropDownProvider>(context);
+    final provider = context.watch<DropDownProvider>();
     final followUpReportsProvider =
-        Provider.of<FollowupReportsProvider>(context);
+        context.watch<FollowupReportsProvider>();
     return Scaffold(
       key: _scaffoldKey,
       drawer: const SidebarDrawer(),
@@ -421,8 +421,9 @@ class _FollowupReportMobile extends State<FollowupReportMobile> {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<FollowupReportsProvider>(
-        builder: (context, followUprovider, child) {
+      builder: (context) => BlocBuilder<FollowupReportsProvider, int>(
+        builder: (context, _) {
+final followUprovider = context.read<FollowupReportsProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

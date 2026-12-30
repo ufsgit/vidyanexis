@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_invoice_phone.dart';
@@ -24,7 +24,7 @@ class _BillingDetailsPagePhoneState extends State<BillingDetailsPagePhone> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       // customerDetailsProvider.getRecieptListApi(widget.customerId, context);
       customerDetailsProvider.getInvoiceListApi(widget.customerId, context);
       customerDetailsProvider.getInvoiceRecieptTotal(
@@ -36,7 +36,7 @@ class _BillingDetailsPagePhoneState extends State<BillingDetailsPagePhone> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Scaffold(
         backgroundColor: AppColors.whiteColor,
         body: Column(
@@ -283,7 +283,7 @@ class _BillingDetailsPagePhoneState extends State<BillingDetailsPagePhone> {
   // Invoices tab content
   Widget _buildInvoicesContent() {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -369,7 +369,7 @@ class _BillingDetailsPagePhoneState extends State<BillingDetailsPagePhone> {
   // Payments tab content
   Widget _buildPaymentsContent() {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -505,7 +505,7 @@ class _BillingDetailsPagePhoneState extends State<BillingDetailsPagePhone> {
 // import 'package:go_router/go_router.dart';
 // import 'package:google_fonts/google_fonts.dart';
 // import 'package:intl/intl.dart';
-// import 'package:provider/provider.dart';
+// import 'package:flutter_bloc/flutter_bloc.dart';
 // import 'package:vidyanexis/constants/app_colors.dart';
 // import 'package:vidyanexis/controller/customer_details_provider.dart';
 // import 'package:vidyanexis/controller/leads_provider.dart';
@@ -535,7 +535,7 @@ class _BillingDetailsPagePhoneState extends State<BillingDetailsPagePhone> {
 //   void initState() {
 //     WidgetsBinding.instance.addPostFrameCallback((_) {
 //       final customerDetailsProvider =
-//           Provider.of<CustomerDetailsProvider>(context, listen: false);
+//           context.read<CustomerDetailsProvider>();
 //       customerDetailsProvider.getRecieptListApi(widget.customerId, context);
 //     });
 //     super.initState();
@@ -544,7 +544,7 @@ class _BillingDetailsPagePhoneState extends State<BillingDetailsPagePhone> {
 //   @override
 //   Widget build(BuildContext context) {
 //     final customerDetailsProvider =
-//         Provider.of<CustomerDetailsProvider>(context);
+//         context.watch<CustomerDetailsProvider>();
 
 //     return Scaffold(
 //         backgroundColor: AppColors.whiteColor,
@@ -723,7 +723,7 @@ class _BillingDetailsPagePhoneState extends State<BillingDetailsPagePhone> {
 //           buttonText: 'Add receipt',
 //           onPressed: () {
 //             final customerDetailsProvider =
-//                 Provider.of<CustomerDetailsProvider>(context, listen: false);
+//                 context.read<CustomerDetailsProvider>();
 //             customerDetailsProvider.customerId = widget.customerId;
 //             customerDetailsProvider.clearTaskDetails();
 //             Navigator.push(context, MaterialPageRoute(

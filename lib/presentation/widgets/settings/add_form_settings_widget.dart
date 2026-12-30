@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/form_model.dart';
@@ -38,7 +38,7 @@ class _AddFormSettingsWidgetState extends State<AddFormSettingsWidget> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<FormProvider>(context, listen: false);
+      final provider = context.read<FormProvider>();
       provider.fetchAvailableFields(context);
       provider.fetchDepartments(context);
       provider.fetchTaskTypes(context);
@@ -134,8 +134,9 @@ class _AddFormSettingsWidgetState extends State<AddFormSettingsWidget> {
               title: const Text('Select Custom Fields'),
               content: SizedBox(
                 width: 400,
-                child: Consumer<FormProvider>(
-                  builder: (context, provider, child) {
+                child: BlocBuilder<FormProvider, int>(
+                  builder: (context, _) {
+final provider = context.read<FormProvider>();
                     if (provider.isLoadingFields) {
                       return const Padding(
                         padding: EdgeInsets.all(32.0),
@@ -364,7 +365,7 @@ class _AddFormSettingsWidgetState extends State<AddFormSettingsWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final formProvider = Provider.of<FormProvider>(context, listen: false);
+    final formProvider = context.read<FormProvider>();
 
     final isWeb = AppStyles.isWebScreen(context);
     final dialogWidth = isWeb
@@ -416,8 +417,9 @@ class _AddFormSettingsWidgetState extends State<AddFormSettingsWidget> {
               const SizedBox(height: 16),
 
               // Department Dropdown
-              Consumer<FormProvider>(
-                builder: (context, provider, child) {
+              BlocBuilder<FormProvider, int>(
+                builder: (context, _) {
+final provider = context.read<FormProvider>();
                   return provider.isLoadingDepartments
                       ? const Center(child: CircularProgressIndicator())
                       : CommonDropdown<int>(
@@ -444,8 +446,9 @@ class _AddFormSettingsWidgetState extends State<AddFormSettingsWidget> {
               const SizedBox(height: 16),
 
               // Task Type Dropdown
-              Consumer<FormProvider>(
-                builder: (context, provider, child) {
+              BlocBuilder<FormProvider, int>(
+                builder: (context, _) {
+final provider = context.read<FormProvider>();
                   return provider.isLoadingTaskTypes
                       ? const Center(child: CircularProgressIndicator())
                       : CommonDropdown<int>(
@@ -471,8 +474,9 @@ class _AddFormSettingsWidgetState extends State<AddFormSettingsWidget> {
               // const SizedBox(height: 16),
 
               // // Customer Dropdown
-              // Consumer<FormProvider>(
-              //   builder: (context, provider, child) {
+              // BlocBuilder<FormProvider, int>(
+              //   builder: (context, _) {
+              //     final provider = context.read<FormProvider>();
               //     return provider.isLoadingCustomers
               //         ? const Center(child: CircularProgressIndicator())
               //         : CommonDropdown<int>(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/enquiry_settings_model.dart';
 import 'package:vidyanexis/controller/models/target_enquiry_source_model.dart';
@@ -6,8 +7,8 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class TargetEnquirySourceProvider extends ChangeNotifier {
-  // ── Enquiry Source dropdown ──────────────────────────────────────────────
+class TargetEnquirySourceProvider extends BaseControllerCubit {
+  // â”€â”€ Enquiry Source dropdown â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   List<EnquirySourceModel> _enquirySources = [];
   List<EnquirySourceModel> get enquirySources => _enquirySources;
 
@@ -19,11 +20,11 @@ class TargetEnquirySourceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Target list ──────────────────────────────────────────────────────────
+  // â”€â”€ Target list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   List<TargetEnquirySourceModel> _targetList = [];
   List<TargetEnquirySourceModel> get targetList => _targetList;
 
-  // ── Date pickers ─────────────────────────────────────────────────────────
+  // â”€â”€ Date pickers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   DateTime? _targetFrom;
   DateTime? _targetTo;
   DateTime? _durationFrom;
@@ -100,7 +101,7 @@ class TargetEnquirySourceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Fetch enquiry sources for dropdown ───────────────────────────────────
+  // â”€â”€ Fetch enquiry sources for dropdown â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> fetchEnquirySources(BuildContext context,
       {String query = ''}) async {
     try {
@@ -125,7 +126,7 @@ class TargetEnquirySourceProvider extends ChangeNotifier {
     }
   }
 
-  // ── Fetch saved targets ──────────────────────────────────────────────────
+  // â”€â”€ Fetch saved targets â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> fetchTargetList(BuildContext context) async {
     try {
       final response = await HttpRequest.httpGetRequest(
@@ -156,7 +157,7 @@ class TargetEnquirySourceProvider extends ChangeNotifier {
     }
   }
 
-  // ── Save / Update target ─────────────────────────────────────────────────
+  // â”€â”€ Save / Update target â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> saveTarget(
     BuildContext context, {
     int editId = 0,
@@ -213,7 +214,7 @@ class TargetEnquirySourceProvider extends ChangeNotifier {
     }
   }
 
-  // ── Delete target ────────────────────────────────────────────────────────
+  // â”€â”€ Delete target â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> deleteTarget(BuildContext context, int id) async {
     try {
       Loader.showLoader(context);
@@ -237,7 +238,7 @@ class TargetEnquirySourceProvider extends ChangeNotifier {
     }
   }
 
-  // ── Populate form for editing ────────────────────────────────────────────
+  // â”€â”€ Populate form for editing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   void populateForEdit(TargetEnquirySourceModel model) {
     _selectedEnquirySource = EnquirySourceModel(
       enquirySourceId: model.enquirySourceId,

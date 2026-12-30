@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:universal_html/html.dart' as html;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -30,7 +30,7 @@ class _DocumentCategoryDownloadDialogState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<CustomerDetailsProvider>(context, listen: false)
+      context.read<CustomerDetailsProvider>()
           .getItemDocumentCategories(widget.customerId);
     });
   }
@@ -409,8 +409,9 @@ class _DocumentCategoryDownloadDialogState
           maxWidth: isWeb ? 780 : double.infinity,
           maxHeight: MediaQuery.of(context).size.height * 0.82,
         ),
-        child: Consumer<CustomerDetailsProvider>(
-          builder: (context, provider, _) {
+        child: BlocBuilder<CustomerDetailsProvider, int>(
+          builder: (context, _) {
+final provider = context.read<CustomerDetailsProvider>();
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [

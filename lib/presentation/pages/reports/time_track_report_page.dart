@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -29,7 +29,7 @@ class _TimeTrackReportPageState extends State<TimeTrackReportPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final providerTimeTrack =
-          Provider.of<TimeTrackReportProvider>(context, listen: false);
+          context.read<TimeTrackReportProvider>();
 
       providerTimeTrack.clearFilters();
       await providerTimeTrack.initializeWithLoggedInUser();
@@ -38,15 +38,15 @@ class _TimeTrackReportPageState extends State<TimeTrackReportPage> {
           1); // Optional: highlight "Today" chip if there's an index 1
       providerTimeTrack.getTimeTrackReport(context);
 
-      Provider.of<DropDownProvider>(context, listen: false)
+      context.read<DropDownProvider>()
           .getUserDetails(context);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final providerTimeTrack = Provider.of<TimeTrackReportProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final providerTimeTrack = context.watch<TimeTrackReportProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -142,8 +142,9 @@ class _TimeTrackReportPageState extends State<TimeTrackReportPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Consumer<TimeTrackReportProvider>(
-                    builder: (context, chartProvider, _) {
+                  BlocBuilder<TimeTrackReportProvider, int>(
+                    builder: (context, _) {
+final chartProvider = context.read<TimeTrackReportProvider>();
                       return Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
@@ -505,8 +506,9 @@ class _TimeTrackReportPageState extends State<TimeTrackReportPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<TimeTrackReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<TimeTrackReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<TimeTrackReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

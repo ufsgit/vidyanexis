@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:vidyanexis/controller/models/customer_task_month_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:intl/intl.dart';
 
-class CustomerTaskMonthProvider extends ChangeNotifier {
+class CustomerTaskMonthProvider extends BaseControllerCubit {
   List<CustomerTaskMonthModel> _taskData = [];
   List<CustomerTaskMonthModel> get taskData => _taskData;
 

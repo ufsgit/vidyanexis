@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/user_location_model.dart';
 import 'package:vidyanexis/main.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/attendance_report_provider.dart';
@@ -26,9 +26,7 @@ class _EmployeeLocationReportScreenState
   TextEditingController searchController = TextEditingController();
   final FocusNode searchFocusNodeWeb = FocusNode();
   final FocusNode searchFocusNodeMobile = FocusNode();
-  final reportsProvider = Provider.of<CustomerDetailsProvider>(
-      navigatorKey.currentState!.context,
-      listen: false);
+  final reportsProvider = navigatorKey.currentState!.context.read<CustomerDetailsProvider>();
   Future<List<UserLocationModel>>? userLocationFuture;
   List<UserLocationModel> locationDataList = [];
 
@@ -40,7 +38,7 @@ class _EmployeeLocationReportScreenState
 
   void getData() {
     final reportsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     userLocationFuture =
         reportsProvider.getUserLocationDetails(context, searchController.text);
     setState(() {});
@@ -716,8 +714,9 @@ class _EmployeeLocationReportScreenState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<AttendanceReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<AttendanceReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<AttendanceReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

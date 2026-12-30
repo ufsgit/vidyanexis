@@ -2,7 +2,7 @@ import 'package:vidyanexis/presentation/widgets/common/common_empty_state.dart';
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/stockreturn_provider.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -25,7 +25,7 @@ class _StockReturnPageState extends State<StockReturnPage> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final stockReturnProvider =
-          Provider.of<StockreturnProvider>(context, listen: false);
+          context.read<StockreturnProvider>();
       stockReturnProvider.searchItemListStock(context);
       stockReturnProvider.searchStockReturnList(
           context: context, customerId: widget.customerId.toString());
@@ -35,8 +35,8 @@ class _StockReturnPageState extends State<StockReturnPage> {
 
   @override
   Widget build(BuildContext context) {
-    final stockReturnProvider = Provider.of<StockreturnProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final stockReturnProvider = context.watch<StockreturnProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final isMobile = !AppStyles.isWebScreen(context);
 
     return Column(
@@ -213,8 +213,9 @@ class _StockReturnPageState extends State<StockReturnPage> {
   void _showDateDialog(BuildContext context, StockreturnProvider provider) {
     showDialog(
       context: context,
-      builder: (contextx) => Consumer<StockreturnProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<StockreturnProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<StockreturnProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

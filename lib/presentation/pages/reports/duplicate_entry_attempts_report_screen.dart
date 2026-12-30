@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -35,9 +35,9 @@ class _DuplicateEntryAttemptsReportScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportProvider =
-          Provider.of<DuplicateEntryAttemptsProvider>(context, listen: false);
+          context.read<DuplicateEntryAttemptsProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       dropDownProvider.getUserDetails(context);
       reportProvider.fetchReports(context);
@@ -243,9 +243,9 @@ class _DuplicateEntryAttemptsReportScreenState
 
   @override
   Widget build(BuildContext context) {
-    final reportProvider = Provider.of<DuplicateEntryAttemptsProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final reportProvider = context.watch<DuplicateEntryAttemptsProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -860,7 +860,7 @@ class _DuplicateEntryAttemptsReportScreenState
   }
 
   Widget _buildPaginationControls(BuildContext context) {
-    final reportProvider = Provider.of<DuplicateEntryAttemptsProvider>(context);
+    final reportProvider = context.watch<DuplicateEntryAttemptsProvider>();
 
     final startItem = reportProvider.startLimit;
     final endItem = (reportProvider.endLimit < reportProvider.totalCount)

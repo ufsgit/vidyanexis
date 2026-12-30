@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/presentation/pages/settings/add_status.dart';
 
 import '../../../constants/app_colors.dart';
@@ -20,7 +20,7 @@ class _StatusPageState extends State<StatusPage> {
 
   @override
   void initState() {
-    settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    settingsProvider = context.read<SettingsProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       settingsProvider.searchStatus(context, '0');
       settingsProvider.setOnAddPressed(_openAddDialog);
@@ -51,7 +51,7 @@ class _StatusPageState extends State<StatusPage> {
   @override
   Widget build(BuildContext context) {
     const double minContentWidth = 800.0;
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return LayoutBuilder(

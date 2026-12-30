@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,7 +7,7 @@ import 'package:vidyanexis/controller/models/notification_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class NotificationProvider extends ChangeNotifier {
+class NotificationProvider extends BaseControllerCubit {
   final List<NotificationModel> _notifications = [];
   List<NotificationModel> _notificationsList = [];
   bool _isLoading = false;

@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'dart:io';
 // import 'dart:html' as html;
 import 'package:file_picker/file_picker.dart';
@@ -8,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/http/cloudflare_upload.dart';
@@ -16,7 +17,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class ImageUploadProvider extends ChangeNotifier {
+class ImageUploadProvider extends BaseControllerCubit {
   ScrollController scrollController = ScrollController();
   TextEditingController docTypeController = TextEditingController();
 
@@ -647,7 +648,7 @@ class ImageUploadProvider extends ChangeNotifier {
     print(customerId);
 
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
@@ -708,7 +709,7 @@ class ImageUploadProvider extends ChangeNotifier {
     String? taskId,
   }) async {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
@@ -733,7 +734,7 @@ class ImageUploadProvider extends ChangeNotifier {
       for (var entry in groupedFiles.entries) {
         int? typeId = entry.key;
 
-        // ── Guard: never send Document_Type_Id 0 or null to the API ──
+        // â”€â”€ Guard: never send Document_Type_Id 0 or null to the API â”€â”€
         if (typeId == null || typeId == 0) {
           debugPrint(
               '[ImageUploadProvider] Skipping ${entry.value.length} file(s) '

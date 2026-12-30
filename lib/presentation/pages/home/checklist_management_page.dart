@@ -8,7 +8,7 @@ import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/main.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_checklist_management_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/confirmation_dialog_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_button_widget.dart';
 
 class CheckListManagementWidget extends StatefulWidget {
@@ -26,7 +26,7 @@ class CheckListManagementWidget extends StatefulWidget {
 
 class _CheckListManagementWidgetState extends State<CheckListManagementWidget> {
   SettingsProvider settingsProvider =
-      Provider.of<SettingsProvider>(navigatorKey.currentState!.context);
+      navigatorKey.currentState!.context.read<SettingsProvider>();
   Future<List<DocumentChecklistModel>>? checkListListFuture;
 
   List<DocumentChecklistModel> documentList = [];

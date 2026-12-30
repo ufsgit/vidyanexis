@@ -2,7 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -78,11 +78,11 @@ class _CustomerDataPageState extends State<CustomerDataPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
+          context.read<CustomerProvider>();
 
       final prefs = await SharedPreferences.getInstance();
       final userId = prefs.getString('userId') ?? '';
@@ -246,12 +246,12 @@ class _CustomerDataPageState extends State<CustomerDataPage> {
   Future<void> _onStatusClick(
       BuildContext context, SearchLeadModel customer) async {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
-    final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
+    final leadsProvider = context.read<LeadsProvider>();
     final audioProvider =
-        Provider.of<AudioFileProvider>(context, listen: false);
+        context.read<AudioFileProvider>();
 
     dropDownProvider.selectedStatusId =
         int.tryParse(customer.statusId.toString());
@@ -450,9 +450,9 @@ class _CustomerDataPageState extends State<CustomerDataPage> {
         .map((w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : w)
         .join(' ');
 
-    final sideProvider = Provider.of<SidebarProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final customerProvider = Provider.of<CustomerProvider>(context);
+    final sideProvider = context.watch<SidebarProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
+    final customerProvider = context.watch<CustomerProvider>();
     final isMobile = !AppStyles.isWebScreen(context);
     const double tableHeaderHeight = 40.0;
     const double rowHeight = 36.0;
@@ -637,7 +637,7 @@ class _CustomerDataPageState extends State<CustomerDataPage> {
     double tableHeaderHeight,
     double rowHeight,
   ) {
-    final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+    final sideProvider = context.read<SidebarProvider>();
 
     final bool showCustomerCode = settingsProvider.menuIsViewMap[184] == 1;
     final bool showLeadCode = settingsProvider.showLeadCode == 1;

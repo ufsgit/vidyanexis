@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/models/form_model.dart';
 import '../../../controller/form_builder_provider.dart';
 import '../../widgets/home/custom_button_widget.dart';
@@ -201,7 +201,7 @@ class _FormBuilderPageState extends State<FormBuilderPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<FormBuilderProvider>(context);
+    final provider = context.watch<FormBuilderProvider>();
     return Scaffold(
       appBar: AppBar(title: const Text('Forms')),
       body: Padding(

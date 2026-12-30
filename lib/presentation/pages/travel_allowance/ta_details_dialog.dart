@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/models/travel_allowance_model.dart';
@@ -26,8 +26,8 @@ class _TADetailsDialogState extends State<TADetailsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final taProvider = Provider.of<TravelAllowanceProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final taProvider = context.watch<TravelAllowanceProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     // TA Approval is strictly controlled by existing Report Permission (menuIsViewMap 26/201)
     final bool canApprove =
         (settingsProvider.menuIsViewMap[26] ?? 0).toString() == '1' ||

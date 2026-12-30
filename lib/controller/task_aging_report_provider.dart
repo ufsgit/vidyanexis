@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:vidyanexis/controller/models/task_aging_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class TaskAgingReportProvider extends ChangeNotifier {
+class TaskAgingReportProvider extends BaseControllerCubit {
   List<TaskAgingReportModel> _reportData = [];
   List<TaskAgingReportModel> get reportData => _reportData;
 

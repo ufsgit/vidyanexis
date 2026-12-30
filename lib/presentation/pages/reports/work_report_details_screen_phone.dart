@@ -2,7 +2,7 @@
 // import 'package:go_router/go_router.dart';
 // import 'package:google_fonts/google_fonts.dart';
 // import 'package:vidyanexis/main.dart';
-// import 'package:provider/provider.dart';
+// import 'package:flutter_bloc/flutter_bloc.dart';
 // import 'package:vidyanexis/constants/app_colors.dart';
 // import 'package:vidyanexis/controller/customer_provider.dart';
 // import 'package:vidyanexis/controller/leads_provider.dart';
@@ -30,7 +30,7 @@
 //     extends State<WorkReportDetailsScreenPhone> {
 //   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 //   TextEditingController searchController = TextEditingController();
-//   final searchProvider = Provider.of<SidebarProvider>(navigatorKey.currentState!.context);
+//   final searchProvider = navigatorKey.currentState!.context.watch<SidebarProvider>();
 
 //   @override
 //   void initState() {
@@ -42,9 +42,9 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final searchProvider = Provider.of<SidebarProvider>(context);
-//     final customerProvider = Provider.of<CustomerProvider>(context);
-//     final leadProvider = Provider.of<LeadsProvider>(context);
+//     final searchProvider = context.watch<SidebarProvider>();
+//     final customerProvider = context.watch<CustomerProvider>();
+//     final leadProvider = context.watch<LeadsProvider>();
 //     return Scaffold(
 //       key: _scaffoldKey,
 //       backgroundColor: Colors.white,

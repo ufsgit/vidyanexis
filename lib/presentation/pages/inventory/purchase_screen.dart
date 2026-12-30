@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -23,10 +23,10 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final expenseProvider =
-          Provider.of<ExpenseProvider>(context, listen: false);
+          context.read<ExpenseProvider>();
       expenseProvider.getPurchaseDataMaster(context);
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       settingsProvider.searchSupplierApi('', context);
     });
     super.initState();
@@ -36,8 +36,8 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final expenseProvider = context.watch<ExpenseProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -276,8 +276,9 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   void _showDateDialog(BuildContext context, ExpenseProvider provider) {
     showDialog(
       context: context,
-      builder: (contextx) => Consumer<ExpenseProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<ExpenseProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<ExpenseProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

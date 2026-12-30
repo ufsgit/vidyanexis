@@ -19,7 +19,7 @@ import 'package:vidyanexis/controller/models/task_report_model.dart';
 import 'package:vidyanexis/controller/models/task_type_status_model.dart';
 import 'package:vidyanexis/presentation/pages/home/customer_detail_page_mobile.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:vidyanexis/controller/models/form_settings_provider.dart';
 import 'package:vidyanexis/controller/models/form_model.dart';
@@ -72,26 +72,26 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
     statusOptionsFuture = getStatusType(widget.task.taskTypeId.toString());
     if (widget.task.locationTracking == 1) {
       _locationFuture =
-          Provider.of<TaskPageProvider>(context, listen: false)
+          context.read<TaskPageProvider>()
               .getCurrentLocation();
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final reportsProvider =
-          Provider.of<TaskPageProvider>(context, listen: false);
+          context.read<TaskPageProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
-      final formProvider = Provider.of<FormProvider>(context, listen: false);
+          context.read<DropDownProvider>();
+      final formProvider = context.read<FormProvider>();
       reportsProvider.clearProcessFlowData(clearTextFields: true, notify: false);
       _uploadedDocUrls.clear();
       _uploadedDocImageIds.clear(); // ADD
       final imageProvider =
-          Provider.of<ImageUploadProvider>(context, listen: false);
+          context.read<ImageUploadProvider>();
       imageProvider.clearFiles();
 
       // Clear any previously recorded audio
       final audioProvider =
-          Provider.of<AudioFileProvider>(context, listen: false);
+          context.read<AudioFileProvider>();
       audioProvider.clearAudios();
 
       if (widget.task.nextFollowupDate != null &&
@@ -121,7 +121,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         final reportsProvider =
-            Provider.of<TaskPageProvider>(context, listen: false);
+            context.read<TaskPageProvider>();
         reportsProvider.clearDescription();
         staffFocusNode.dispose();
       }
@@ -130,13 +130,13 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
   }
 
   Future<List<TaskTypeStatusModel>> getStatusType(String taskTypeId) async {
-    return Provider.of<DropDownProvider>(context, listen: false)
+    return context.read<DropDownProvider>()
         .getStatusByTaskTypeId(context, taskTypeId, '3');
   }
 
   void _refreshData() {
     final reportsProvider =
-        Provider.of<TaskPageProvider>(context, listen: false);
+        context.read<TaskPageProvider>();
     int statusId = selectedStatus.statusId ?? 0;
     int tasktypeId = selectedStatus.taskTypeId ?? 0;
     int customerId = widget.task.customerId;
@@ -149,9 +149,9 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
   @override
   Widget build(BuildContext context) {
     final reportsProvider =
-        Provider.of<TaskPageProvider>(context, listen: false);
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.read<TaskPageProvider>();
+    final leadProvider = context.read<LeadsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -173,7 +173,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                 onTap: () async {
                   bool fromLead = widget.task.isLead == '1' ? true : false;
                   final sideprovider =
-                      Provider.of<SidebarProvider>(context, listen: false);
+                      context.read<SidebarProvider>();
                   if (widget.task.isLead == '1') {
                     sideprovider.name = 'Lead /';
                   } else {
@@ -196,7 +196,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                     selectedSubStatus = null;
                   });
 
-                  await Provider.of<TaskPageProvider>(context, listen: false)
+                  await context.read<TaskPageProvider>()
                       .fetchTaskTypes(
                     selectedStatus.taskTypeId ?? 0,
                     selectedStatus.statusId ?? 0,
@@ -250,9 +250,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
                 onPressed: () {
-                  final cdProvider = Provider.of<CustomerDetailsProvider>(
-                      context,
-                      listen: false);
+                  final cdProvider = context.read<CustomerDetailsProvider>();
                   cdProvider.customerId = widget.task.customerId.toString();
                   cdProvider.clearRecieptDetails();
                   Navigator.push(
@@ -272,12 +270,12 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
       ),
       body: FutureBuilder<List<TaskTypeStatusModel>>(
         future: statusOptionsFuture,
-        initialData: Provider.of<DropDownProvider>(context, listen: false)
+        initialData: context.read<DropDownProvider>()
             .getCachedStatusByTaskTypeId(
                 widget.task.taskTypeId.toString(), '3'),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting &&
-              !snapshot.hasData) {
+              (!snapshot.hasData || snapshot.data!.isEmpty)) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError ||
               !snapshot.hasData ||
@@ -324,7 +322,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                 // Always ensure forms are fetched with the determined initial task type
                 // The provider's internal check will still prevent redundant network calls
                 // final formProvider =
-                //     Provider.of<FormProvider>(context, listen: false);
+                //     context.read<FormProvider>();
                 // formProvider.getFormDataByCustomer(
                 //   customerId.toString(),
                 //   taskTypeId: tasktypeId.toString(),
@@ -413,8 +411,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                         context);
 
                                     final formProvider =
-                                        Provider.of<FormProvider>(context,
-                                            listen: false);
+                                        context.read<FormProvider>();
                                     debugPrint(
                                         "DEBUG: Status changed to ${status.statusName}, refreshing forms for taskTypeId: $tasktypeId");
                                     // await formProvider.getFormDataByCustomer(
@@ -517,8 +514,9 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                           ],
 
                           // Process Flow / Mandatory Task message banner
-                          Consumer<TaskPageProvider>(
-                            builder: (context, reportsProvider, child) {
+                          BlocBuilder<TaskPageProvider, int>(
+                            builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                               final hasMessage =
                                   reportsProvider.processFlowMessage != null &&
                                       reportsProvider.processFlowMessage!
@@ -583,8 +581,9 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                           const SizedBox(height: 8),
 
                           // CustomField
-                          Consumer<TaskPageProvider>(
-                            builder: (context, reportsProvider, child) {
+                          BlocBuilder<TaskPageProvider, int>(
+                            builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                               if (reportsProvider.showCustomFields.isEmpty) {
                                 return const SizedBox.shrink();
                               }
@@ -635,8 +634,9 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                           const SizedBox(height: 8),
 
                           // --- Section: Tasks ---
-                          Consumer<TaskPageProvider>(
-                            builder: (context, reportsProvider, child) {
+                          BlocBuilder<TaskPageProvider, int>(
+                            builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                               if (reportsProvider.taskTypeModel.isNotEmpty) {
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -701,9 +701,9 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                           ),
                                           //User DropDown
                                           if (task.showUser == 1)
-                                            Consumer<DropDownProvider>(
-                                              builder: (context,
-                                                  dropDownProvider, child) {
+                                            BlocBuilder<DropDownProvider, int>(
+                                              builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                                                 // Compute staff list for this department only
                                                 List<SearchUserDetails>
                                                     getDepartmentStaff(
@@ -814,9 +814,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                                 String defaultUserName = '';
 
                                                 final leadProvider =
-                                                    Provider.of<LeadsProvider>(
-                                                        context,
-                                                        listen: false);
+                                                    context.read<LeadsProvider>();
                                                 final int loginUserId = leadProvider
                                                             .loginUserId !=
                                                         0
@@ -1089,10 +1087,11 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
 
                           const SizedBox(height: 8),
 
-                          Consumer<FormProvider>(
-                            builder: (context, formProvider, child) {
+                          BlocBuilder<FormProvider, int>(
+                            builder: (context, _) {
+final formProvider = context.read<FormProvider>();
                               final settingsProvider =
-                                  Provider.of<SettingsProvider>(context);
+                                  context.watch<SettingsProvider>();
                               if (settingsProvider.hideFormFromStatusChange ==
                                   1) {
                                 return const SizedBox.shrink();
@@ -1182,13 +1181,13 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                           ),
 
                           // --- Section: Pending Documents ---
-                          Consumer<TaskPageProvider>(
-                            builder: (context, reportsProvider, child) {
+                          BlocBuilder<TaskPageProvider, int>(
+                            builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                               if (reportsProvider
                                   .documentTypeModel.isNotEmpty) {
                                 final settingsProvider =
-                                    Provider.of<SettingsProvider>(context,
-                                        listen: false);
+                                    context.read<SettingsProvider>();
                                 bool isDocumentButtonEnabled =
                                     settingsProvider.documentButtonTaskStatus ==
                                         1;
@@ -1422,8 +1421,9 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
 
                           // --- Section: Mandatory Tasks ---
                           const SizedBox(height: 8),
-                          Consumer<TaskPageProvider>(
-                            builder: (context, reportsProvider, child) {
+                          BlocBuilder<TaskPageProvider, int>(
+                            builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                               if (reportsProvider.statusData.isNotEmpty) {
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1584,8 +1584,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                     }
 
                                     final settingsProvider =
-                                        Provider.of<SettingsProvider>(context,
-                                            listen: false);
+                                        context.read<SettingsProvider>();
                                     // Follow-up Date Mandatory Check
                                     final bool isFollowupDateRequired =
                                         selectedStatus.followup == 1 ||
@@ -2134,9 +2133,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                     try {
                                       // Upload audio files if any
                                       final audioProvider =
-                                          Provider.of<AudioFileProvider>(
-                                              context,
-                                              listen: false);
+                                          context.read<AudioFileProvider>();
                                       List<Map<String, String>>
                                           uploadedAudioFiles = [];
                                       if (audioProvider.audios.isNotEmpty) {
@@ -2168,6 +2165,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                               taskTypeId:
                                                   widget.task.taskTypeId);
 
+                                      if (!mounted) return;
                                       if (isSuccess) {
                                         audioProvider.clearAudios();
                                         Navigator.of(context).pop(true);
@@ -2183,9 +2181,11 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                                         );
                                       }
                                     } catch (e) {
-                                      setState(() {
-                                        isSaving = false;
-                                      });
+                                      if (mounted) {
+                                        setState(() {
+                                          isSaving = false;
+                                        });
+                                      }
                                     }
                                   },
                             style: ElevatedButton.styleFrom(
@@ -2347,7 +2347,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
                 trailingAction,
                 const SizedBox(width: 8),
               ],
-              if (Provider.of<SettingsProvider>(context).taskStatusChangeHideButton == 1) ...[
+              if (context.watch<SettingsProvider>().taskStatusChangeHideButton == 1) ...[
                 //black tick box
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
@@ -2571,7 +2571,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
     }
 
     final imageProvider =
-        Provider.of<ImageUploadProvider>(context, listen: false);
+        context.read<ImageUploadProvider>();
     // Do NOT call clearFiles() here — files from other rows must be preserved
     // so all pending documents are uploaded together in one batch.
     imageProvider.setCutomerId(widget.task.customerId.toString());
@@ -2803,7 +2803,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
   }
 
   Future<String?> _findImageIdByUrl(String customerId, String url) async {
-    final cd = Provider.of<CustomerDetailsProvider>(context, listen: false);
+    final cd = context.read<CustomerDetailsProvider>();
     await cd.getDocument(customerId, context);
     final fileName = url.split('/').last;
     for (final group in cd.documentList) {
@@ -2859,7 +2859,7 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
       return;
     }
 
-    final cd = Provider.of<CustomerDetailsProvider>(context, listen: false);
+    final cd = context.read<CustomerDetailsProvider>();
     for (final imageId in imageIds) {
       await cd.deleteImage(context, imageId, customerId);
     }
@@ -2881,11 +2881,11 @@ class ProcessFlowDialogState extends State<ProcessFlowDialog> {
     required BuildContext context,
   }) async {
     final imageProvider =
-        Provider.of<ImageUploadProvider>(context, listen: false);
+        context.read<ImageUploadProvider>();
     final reportsProvider =
-        Provider.of<TaskPageProvider>(context, listen: false);
+        context.read<TaskPageProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
 
     List<dynamic> uploadedList = [];
     if (result is List && result.isNotEmpty) {

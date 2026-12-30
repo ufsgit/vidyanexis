@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/target_enquiry_source_model.dart';
@@ -24,8 +24,8 @@ class _TargetEnquirySourcePageState extends State<TargetEnquirySourcePage> {
   void initState() {
     super.initState();
     _provider =
-        Provider.of<TargetEnquirySourceProvider>(context, listen: false);
-    _settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+        context.read<TargetEnquirySourceProvider>();
+    _settingsProvider = context.read<SettingsProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _provider.fetchEnquirySources(context);
       _provider.fetchTargetList(context);
@@ -70,7 +70,7 @@ class _TargetEnquirySourcePageState extends State<TargetEnquirySourcePage> {
   @override
   Widget build(BuildContext context) {
     final isWeb = AppStyles.isWebScreen(context);
-    final provider = Provider.of<TargetEnquirySourceProvider>(context);
+    final provider = context.watch<TargetEnquirySourceProvider>();
     const double minWidth = 800.0;
 
     return LayoutBuilder(
@@ -86,7 +86,7 @@ class _TargetEnquirySourcePageState extends State<TargetEnquirySourcePage> {
             children: [
               // Header row with "New Target" button (mobile – Save permission)
               if (!isWeb &&
-                  Provider.of<SettingsProvider>(context, listen: false)
+                  context.read<SettingsProvider>()
                           .menuIsSaveMap[155] ==
                       1)
                 Padding(
@@ -190,8 +190,7 @@ class _TargetEnquirySourcePageState extends State<TargetEnquirySourcePage> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
-                                      if (Provider.of<SettingsProvider>(context,
-                                                  listen: false)
+                                      if (context.read<SettingsProvider>()
                                               .menuIsEditMap[155] ==
                                           1)
                                         TextButton(
@@ -206,8 +205,7 @@ class _TargetEnquirySourcePageState extends State<TargetEnquirySourcePage> {
                                             ),
                                           ),
                                         ),
-                                      if (Provider.of<SettingsProvider>(context,
-                                                  listen: false)
+                                      if (context.read<SettingsProvider>()
                                               .menuIsDeleteMap[155] ==
                                           1)
                                         TextButton(
@@ -332,7 +330,7 @@ class _AddTargetDialogState extends State<_AddTargetDialog> {
   void initState() {
     super.initState();
     _provider =
-        Provider.of<TargetEnquirySourceProvider>(context, listen: false);
+        context.read<TargetEnquirySourceProvider>();
     // Ensure enquiry sources are loaded
     if (_provider.enquirySources.isEmpty) {
       _provider.fetchEnquirySources(context);
@@ -355,7 +353,7 @@ class _AddTargetDialogState extends State<_AddTargetDialog> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.editModel != null;
-    final provider = Provider.of<TargetEnquirySourceProvider>(context);
+    final provider = context.watch<TargetEnquirySourceProvider>();
 
     // Filter enquiry sources by search query
     final filteredSources = provider.enquirySources

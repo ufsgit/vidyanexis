@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/presentation/widgets/settings/add_custom_field.dart';
 
 import '../../../constants/app_colors.dart';
@@ -21,7 +21,7 @@ class _CustomFieldState extends State<CustomField> {
 
   @override
   void initState() {
-    settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    settingsProvider = context.read<SettingsProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       getData();
       settingsProvider.setOnAddPressed(_openAddDialog);
@@ -72,8 +72,9 @@ class _CustomFieldState extends State<CustomField> {
                   ? minContentWidth
                   : constraints.maxWidth)
               : double.infinity,
-          child: Consumer<SettingsProvider>(
-            builder: (context, settingsProvider, child) {
+          child: BlocBuilder<SettingsProvider, int>(
+            builder: (context, _) {
+final settingsProvider = context.read<SettingsProvider>();
               final query = settingsProvider.customFieldSearchQuery;
               final filteredList = settingsProvider.customFieldModelList
                   .where((field) => (field.customFieldName ?? "")

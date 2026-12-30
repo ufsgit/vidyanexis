@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/controller/models/enquiry_for_model.dart';
@@ -101,7 +101,7 @@ class _AddEnquiryForState extends State<AddEnquiryFor> {
 
   void _showCustomFieldDialog() {
     SettingsProvider settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     showDialog(
       context: context,
       builder: (context) {
@@ -429,7 +429,7 @@ class _AddEnquiryForState extends State<AddEnquiryFor> {
 
   void _showTaskTypeDialog() {
     SettingsProvider settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     showDialog(
       context: context,
       builder: (context) {
@@ -562,7 +562,7 @@ class _AddEnquiryForState extends State<AddEnquiryFor> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       settingsProvider.searchTaskType('', context);
       if (widget.isEdit) {
         settingsProvider.enquiryForController.text = widget.status;
@@ -615,7 +615,7 @@ class _AddEnquiryForState extends State<AddEnquiryFor> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return AlertDialog(

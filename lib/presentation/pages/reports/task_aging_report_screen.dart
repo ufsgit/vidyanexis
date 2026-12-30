@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/task_aging_report_provider.dart';
@@ -20,7 +20,7 @@ class _TaskAgingReportScreenState extends State<TaskAgingReportScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<TaskAgingReportProvider>(context, listen: false)
+      context.read<TaskAgingReportProvider>()
           .fetchReportData(context);
     });
   }
@@ -29,8 +29,9 @@ class _TaskAgingReportScreenState extends State<TaskAgingReportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
-      body: Consumer<TaskAgingReportProvider>(
-        builder: (context, provider, child) {
+      body: BlocBuilder<TaskAgingReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<TaskAgingReportProvider>();
           return Padding(
             padding:
                 EdgeInsets.all(AppStyles.isWebScreen(context) ? 24.0 : 16.0),

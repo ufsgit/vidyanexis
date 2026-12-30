@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
@@ -17,8 +17,9 @@ class CustomerOutstandingSummaryTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DashboardProvider>(
-      builder: (context, dashProvider, child) {
+    return BlocBuilder<DashboardProvider, int>(
+      builder: (context, _) {
+final dashProvider = context.read<DashboardProvider>();
         if (dashProvider.customerOutstandingSummary == null &&
             !dashProvider.isCustomerOutstandingSummaryLoaded) {
           return const SizedBox(
@@ -48,10 +49,10 @@ class CustomerOutstandingSummaryTab extends StatelessWidget {
 
         void navigateToReport() {
           final sideProvider =
-              Provider.of<SidebarProvider>(context, listen: false);
+              context.read<SidebarProvider>();
           if (AppStyles.isWebScreen(context)) {
             final settingsProvider =
-                Provider.of<SettingsProvider>(context, listen: false);
+                context.read<SettingsProvider>();
             int index = 0;
             // non-report options:
             if (settingsProvider.menuIsViewMap[12].toString() == '1') index++;

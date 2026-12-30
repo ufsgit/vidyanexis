@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/widgets/home/filter_chip_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -45,11 +45,11 @@ class _EnquirySourceReportsScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<EnquiryReportProvider>(context, listen: false);
+          context.read<EnquiryReportProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '');
       reportsProvider.getSearchTaskReport(widget.userId, context);
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getFollowUpStatus(context, '0');
@@ -68,8 +68,8 @@ class _EnquirySourceReportsScreenState
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<EnquiryReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<EnquiryReportProvider>();
+    final provider = context.watch<DropDownProvider>();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -100,8 +100,9 @@ class _EnquirySourceReportsScreenState
               },
               searchController: searchController,
             ),
-      body: Consumer<EnquiryReportProvider>(
-        builder: (context, reportsProvider, child) {
+      body: BlocBuilder<EnquiryReportProvider, int>(
+        builder: (context, _) {
+final reportsProvider = context.read<EnquiryReportProvider>();
           if (AppStyles.isWebScreen(context)) {
             return Container(
               color: Colors.grey[50],
@@ -706,8 +707,9 @@ class _EnquirySourceReportsScreenState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<EnquiryReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<EnquiryReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<EnquiryReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

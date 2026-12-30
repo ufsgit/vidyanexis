@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/models/task_page_provider.dart';
@@ -149,8 +149,9 @@ class _AddTaskWidgetState extends State<AddTaskWidget> {
                       height: 54,
                     ),
                     const SizedBox(height: 16),
-                    Consumer<DropDownProvider>(
-                      builder: (context, provider, child) {
+                    BlocBuilder<DropDownProvider, int>(
+                      builder: (context, _) {
+final provider = context.read<DropDownProvider>();
                         return CommonDropdown<int>(
                           hintText: 'User',
                           items: provider.searchUserDetails

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/department_model.dart';
@@ -90,7 +90,7 @@ class _PermissionHandlingPageState extends State<PermissionHandlingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
     // Filter menus based on search query
     final filteredMenus = settingsProvider.getMenu.where((item) {
@@ -569,7 +569,7 @@ class _PermissionHandlingPageState extends State<PermissionHandlingPage> {
       List<GetMenuPermissionModel> menus,
       Function(int, String, bool) updatePermission,
       {required int startIndex}) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Column(
       children: [
@@ -706,7 +706,7 @@ class _PermissionHandlingPageState extends State<PermissionHandlingPage> {
       BuildContext context,
       List<GetMenuPermissionModel> menus,
       Function(int, String, bool) updatePermission) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return ListView.builder(
       itemCount: menus.length,

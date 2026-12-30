@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/agency_payment_provider.dart';
@@ -22,9 +22,9 @@ class _AddAgencyPaymentWidgetState extends State<AddAgencyPaymentWidget> {
   void initState() {
     super.initState();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final agencyPaymentProvider =
-        Provider.of<AgencyPaymentProvider>(context, listen: false);
+        context.read<AgencyPaymentProvider>();
 
     dropDownProvider.getEnquirySource(context);
     agencyPaymentProvider.clearForm();
@@ -47,7 +47,7 @@ class _AddAgencyPaymentWidgetState extends State<AddAgencyPaymentWidget> {
   @override
   Widget build(BuildContext context) {
     final agencyPaymentProvider =
-        Provider.of<AgencyPaymentProvider>(context);
+        context.watch<AgencyPaymentProvider>();
     final isMobile = !AppStyles.isWebScreen(context);
 
     Widget buildFormContent(BuildContext context) {
@@ -66,8 +66,9 @@ class _AddAgencyPaymentWidgetState extends State<AddAgencyPaymentWidget> {
             ),
             const SizedBox(height: 24),
           ],
-          Consumer<DropDownProvider>(
-            builder: (context, dropDownProvider, child) {
+          BlocBuilder<DropDownProvider, int>(
+            builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
               return CommonDropdown<int>(
                 hintText: 'Enquiry Source',
                 items: dropDownProvider.enquiryData
@@ -141,7 +142,7 @@ class _AddAgencyPaymentWidgetState extends State<AddAgencyPaymentWidget> {
                 isLoading: agencyPaymentProvider.isLoading,
                 onPressed: () {
                   final dropDownProvider =
-                      Provider.of<DropDownProvider>(context, listen: false);
+                      context.read<DropDownProvider>();
                   final matchingSources = dropDownProvider.enquiryData.where(
                       (e) =>
                           e.enquirySourceId ==

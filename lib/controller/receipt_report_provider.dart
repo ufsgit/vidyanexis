@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
@@ -6,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/receipt_report_model.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class ReceiptReportProvider with ChangeNotifier {
+class ReceiptReportProvider extends BaseControllerCubit {
   List<ReceiptReportModel> receiptReportList = [];
   bool isLoading = false;
   String searchText = '';

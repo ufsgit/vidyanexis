@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:file_picker/file_picker.dart';
@@ -10,7 +11,7 @@ import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/http/cloudflare_upload.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class ReportUploadProvider extends ChangeNotifier {
+class ReportUploadProvider extends BaseControllerCubit {
   Uint8List? _selectedFileBytes;
   String? _selectedFileName;
   String? _selectedFileExtension;

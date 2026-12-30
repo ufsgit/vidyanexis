@@ -4,7 +4,7 @@ import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/task_document_model.dart';
 import 'package:vidyanexis/http/http_urls.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TaskDocumentsPage extends StatefulWidget {
   final String customerId;
@@ -23,7 +23,7 @@ class _TaskDocumentsPageState extends State<TaskDocumentsPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.getTaskDocument(widget.customerId, context);
     });
   }
@@ -31,7 +31,7 @@ class _TaskDocumentsPageState extends State<TaskDocumentsPage> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/quotation_report_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/side_bar_provider.dart';
@@ -33,7 +33,7 @@ class _QuotationReportMobile extends State<QuotationReportMobile> {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
       final quotationProvider =
-          Provider.of<QuotationReportProvider>(context, listen: false);
+          context.read<QuotationReportProvider>();
       quotationProvider.setQuotationSearch(
         searchController.text,
         quotationProvider.fromDateS,
@@ -59,10 +59,10 @@ class _QuotationReportMobile extends State<QuotationReportMobile> {
     searchController.addListener(_onSearchChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<QuotationReportProvider>(context, listen: false);
+          context.read<QuotationReportProvider>();
       reportsProvider.setQuotationSearch('', '', '', '');
       // reportsProvider.getQuotationReports(context);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getTaskType(context);
@@ -90,10 +90,10 @@ class _QuotationReportMobile extends State<QuotationReportMobile> {
       return colors[nameHash % colors.length];
     }
 
-    final searchProvider = Provider.of<SidebarProvider>(context);
+    final searchProvider = context.watch<SidebarProvider>();
 
-    final provider = Provider.of<DropDownProvider>(context);
-    final quotationProvider = Provider.of<QuotationReportProvider>(context);
+    final provider = context.watch<DropDownProvider>();
+    final quotationProvider = context.watch<QuotationReportProvider>();
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldColor,
@@ -241,7 +241,7 @@ class _QuotationReportMobile extends State<QuotationReportMobile> {
 
   Widget _buildFilterPanel(BuildContext context,
       QuotationReportProvider quotationProvider, DropDownProvider provider) {
-    final searchProvider = Provider.of<SidebarProvider>(context, listen: false);
+    final searchProvider = context.read<SidebarProvider>();
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 80),
       child: Column(
@@ -427,8 +427,9 @@ class _QuotationReportMobile extends State<QuotationReportMobile> {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<QuotationReportProvider>(
-        builder: (context, quotationProvider, child) {
+      builder: (context) => BlocBuilder<QuotationReportProvider, int>(
+        builder: (context, _) {
+final quotationProvider = context.read<QuotationReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

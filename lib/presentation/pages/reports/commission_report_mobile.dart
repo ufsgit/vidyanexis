@@ -2,7 +2,7 @@ import 'package:vidyanexis/controller/side_bar_provider.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/commission_report_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -40,7 +40,7 @@ class _CommissionReportMobileState extends State<CommissionReportMobile> {
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final provider =
-          Provider.of<CommissionReportProvider>(context, listen: false);
+          context.read<CommissionReportProvider>();
       // Wait, there's no setSearch in CommissionReportProvider, but it uses the search parameter or we can just fetch:
       provider.getCommissionReport(context);
     });
@@ -51,9 +51,9 @@ class _CommissionReportMobileState extends State<CommissionReportMobile> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<CommissionReportProvider>(context, listen: false);
+          context.read<CommissionReportProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       dropDownProvider.getEnquirySource(context);
       dropDownProvider.getEnquiryFor(context);
@@ -70,8 +70,8 @@ class _CommissionReportMobileState extends State<CommissionReportMobile> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CommissionReportProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final provider = context.watch<CommissionReportProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
 
     return Scaffold(
       drawer: const SidebarDrawer(),
@@ -369,7 +369,7 @@ class _CommissionReportMobileState extends State<CommissionReportMobile> {
                   onPressed: () {
                     provider.getCommissionReport(context);
                     provider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -390,8 +390,9 @@ class _CommissionReportMobileState extends State<CommissionReportMobile> {
   void _showDateFilterDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<CommissionReportProvider>(
-        builder: (context, provider, child) {
+      builder: (context) => BlocBuilder<CommissionReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<CommissionReportProvider>();
           return AlertDialog(
             title: const Text('Choose Date'),
             content: Column(

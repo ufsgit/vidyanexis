@@ -15,7 +15,7 @@ import 'package:vidyanexis/utils/file_downloader.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/presentation/widgets/home/signature_capture_dialog.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/custom_field_model.dart';
 import 'package:vidyanexis/presentation/widgets/settings/add_custom_field.dart';
@@ -640,7 +640,7 @@ class CustomFieldWidgetBuilder {
       if (context.mounted) {
         try {
           final customerDetailsProvider =
-              Provider.of<CustomerDetailsProvider>(context, listen: false);
+              context.read<CustomerDetailsProvider>();
           await customerDetailsProvider.getCustomFieldsByQuotationId(context);
         } catch (e) {
           debugPrint('Error reloading quotation custom fields: $e');

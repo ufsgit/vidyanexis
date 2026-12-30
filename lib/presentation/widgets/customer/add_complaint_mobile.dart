@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -47,10 +47,10 @@ class _AddComplaintMobileState extends State<AddComplaintMobile> {
 
   @override
   Widget build(BuildContext context) {
-    final leadProvider = Provider.of<LeadsProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final leadProvider = context.watch<LeadsProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,

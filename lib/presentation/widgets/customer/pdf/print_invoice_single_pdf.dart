@@ -7,7 +7,7 @@ import 'package:vidyanexis/controller/models/lead_details_model.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../controller/invoice_tab_provider.dart';
 import '../../../../controller/models/invoice_print_item_model.dart';
@@ -37,7 +37,7 @@ Future<void> invoiceSinglePDFPrint({
     final sealImage = pw.MemoryImage(sealBytes.buffer.asUint8List());
     // Only fetch additional data if needed (like HSN details)
     final invoiceProvider =
-        Provider.of<InvoiceTabProvider>(context, listen: false);
+        context.read<InvoiceTabProvider>();
 
     // Only fetch HSN details if you really need them
     if (invoiceDetails?.invoiceMasterId != null) {

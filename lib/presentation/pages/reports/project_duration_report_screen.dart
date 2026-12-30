@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/project_duration_report_provider.dart';
 import 'package:vidyanexis/controller/side_bar_provider.dart';
@@ -24,14 +24,14 @@ class _ProjectDurationReportScreenState extends State<ProjectDurationReportScree
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<ProjectDurationReportProvider>(context, listen: false)
+      context.read<ProjectDurationReportProvider>()
           .getProjectDurationReport(context);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final reportProvider = Provider.of<ProjectDurationReportProvider>(context);
+    final reportProvider = context.watch<ProjectDurationReportProvider>();
 
     return Scaffold(
       key: _scaffoldKey,

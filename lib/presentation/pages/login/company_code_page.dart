@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/company_provider.dart';
@@ -127,8 +127,9 @@ class _CompanyCodePageState extends State<CompanyCodePage> {
                             },
                           ),
                           const SizedBox(height: 24),
-                          Consumer<CompanyProvider>(
-                            builder: (context, companyProvider, child) {
+                          BlocBuilder<CompanyProvider, int>(
+                            builder: (context, _) {
+final companyProvider = context.read<CompanyProvider>();
                               return SizedBox(
                                 width: double.infinity,
                                 height: 50,
@@ -182,7 +183,7 @@ class _CompanyCodePageState extends State<CompanyCodePage> {
   void _handleSubmit(BuildContext context) async {
     if (_formKey.currentState!.validate()) {
       final companyProvider =
-          Provider.of<CompanyProvider>(context, listen: false);
+          context.read<CompanyProvider>();
       final success =
           await companyProvider.validateCompanyCode(_codeController.text);
       if (success) {

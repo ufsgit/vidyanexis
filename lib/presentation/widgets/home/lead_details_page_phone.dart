@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:go_router/go_router.dart';
@@ -37,11 +37,11 @@ class LeadDetailsPagePhoneState extends State<LeadDetailsPagePhone> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final leadDetailsProvider =
-          Provider.of<LeadDetailsProvider>(context, listen: false);
+          context.read<LeadDetailsProvider>();
       leadDetailsProvider.fetchLeadDetails(widget.customerId, context);
       leadDetailsProvider.fetchFollowUpHistory(widget.customerId);
       final checkInProvider =
-          Provider.of<LeadCheckInProvider>(context, listen: false);
+          context.read<LeadCheckInProvider>();
       checkInProvider.initLocalStatus(int.parse(widget.customerId));
       checkInProvider.fetchLeadCheckInReports(context, widget.customerId);
     });
@@ -49,12 +49,13 @@ class LeadDetailsPagePhoneState extends State<LeadDetailsPagePhone> {
 
   @override
   Widget build(BuildContext context) {
-    final sideprovider = Provider.of<SidebarProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final sideprovider = context.watch<SidebarProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     return Scaffold(
       body: SafeArea(
-        child: Consumer<LeadDetailsProvider>(
-          builder: (context, leadDetailsProvider, child) {
+        child: BlocBuilder<LeadDetailsProvider, int>(
+          builder: (context, _) {
+final leadDetailsProvider = context.read<LeadDetailsProvider>();
             if (leadDetailsProvider.isLoading) {
               return const Center(child: CircularProgressIndicator());
             }
@@ -92,8 +93,9 @@ class LeadDetailsPagePhoneState extends State<LeadDetailsPagePhone> {
                           ],
                         ),
                         const SizedBox(width: 8),
-                        Consumer<LeadCheckInProvider>(
-                          builder: (context, checkInProvider, child) {
+                        BlocBuilder<LeadCheckInProvider, int>(
+                          builder: (context, _) {
+final checkInProvider = context.read<LeadCheckInProvider>();
                             final isCheckedIn = checkInProvider
                                 .isCheckedIn(int.parse(widget.customerId));
 
@@ -162,14 +164,11 @@ class LeadDetailsPagePhoneState extends State<LeadDetailsPagePhone> {
                             onPressed: () async {
                               await leadDetailsProvider.fetchLeadDetails(
                                   widget.customerId, context);
-                              final leadsProvider = Provider.of<LeadsProvider>(
-                                  context,
-                                  listen: false);
+                              final leadsProvider = context.read<LeadsProvider>();
                               leadsProvider.enquirySourceController.text =
                                   leadDetails.enquirySourceName.toString();
                               final dropDownProvider =
-                                  Provider.of<DropDownProvider>(context,
-                                      listen: false);
+                                  context.read<DropDownProvider>();
                               dropDownProvider.selectedEnquirySourceId =
                                   leadDetails.enquirySourceId;
                               showDialog(
@@ -205,9 +204,7 @@ class LeadDetailsPagePhoneState extends State<LeadDetailsPagePhone> {
                                         onPressed: () async {
                                           Navigator.pop(dialogContext);
                                           final leadsProvider =
-                                              Provider.of<LeadsProvider>(
-                                                  context,
-                                                  listen: false);
+                                              context.read<LeadsProvider>();
                                           await leadsProvider.deleteLead(
                                               context, widget.customerId);
                                           
@@ -227,8 +224,7 @@ class LeadDetailsPagePhoneState extends State<LeadDetailsPagePhone> {
                         ElevatedButton(
                           onPressed: () {
                             final customerDetailsProvider =
-                                Provider.of<CustomerDetailsProvider>(context,
-                                    listen: false);
+                                context.read<CustomerDetailsProvider>();
                             customerDetailsProvider.setCustomerId(
                                 int.tryParse(widget.customerId.toString()) ?? 0);
                             sideprovider.replaceWidget(
@@ -502,8 +498,9 @@ class LeadDetailsPagePhoneState extends State<LeadDetailsPagePhone> {
                                           ))),
                                 Container(
                                   margin: const EdgeInsets.only(top: 15),
-                                  child: Consumer<LeadCheckInProvider>(
-                                    builder: (context, provider, child) {
+                                  child: BlocBuilder<LeadCheckInProvider, int>(
+                                    builder: (context, _) {
+final provider = context.read<LeadCheckInProvider>();
                                       final history =
                                           provider.getHistoryForCustomer(
                                               int.parse(widget.customerId));

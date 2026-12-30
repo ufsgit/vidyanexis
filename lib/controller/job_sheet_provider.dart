@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:vidyanexis/controller/models/job_sheet_model.dart';
 import 'package:vidyanexis/http/cloudflare_upload.dart';
 import 'package:vidyanexis/http/http_requests.dart';
@@ -8,7 +9,7 @@ import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart
 import 'package:flutter/material.dart';
 import 'package:signature/signature.dart';
 
-class JobSheetProvider extends ChangeNotifier {
+class JobSheetProvider extends BaseControllerCubit {
   // Task ID (should be provided when creating job sheet)
   int taskId = 0;
   int jobSheetId = 0;
@@ -361,51 +362,51 @@ class JobSheetProvider extends ChangeNotifier {
     String errorMessage = '';
 
     if (selectedTaskType == null) {
-      errorMessage += '• Task type is required.\n';
+      errorMessage += 'â€¢ Task type is required.\n';
     }
     if (selectedSatisfactionId == null) {
-      errorMessage += '• Satisfaction level is required.\n';
+      errorMessage += 'â€¢ Satisfaction level is required.\n';
     }
     if (selectedScheduleDateType == null) {
-      errorMessage += '• Schedule date type is required.\n';
+      errorMessage += 'â€¢ Schedule date type is required.\n';
     }
 
     if (weatherConditionController.text.trim().isEmpty) {
-      errorMessage += '• Weather condition is required.\n';
+      errorMessage += 'â€¢ Weather condition is required.\n';
     }
     if (actionTakenController.text.trim().isEmpty) {
-      errorMessage += '• Action taken is required.\n';
+      errorMessage += 'â€¢ Action taken is required.\n';
     }
     if (nextScheduledDateController.text.trim().isEmpty) {
-      errorMessage += '• Next scheduled date is required.\n';
+      errorMessage += 'â€¢ Next scheduled date is required.\n';
     }
     if (nextMeterReadingController.text.trim().isEmpty) {
-      errorMessage += '• Next meter reading is required.\n';
+      errorMessage += 'â€¢ Next meter reading is required.\n';
     }
     if (observationController.text.trim().isEmpty) {
-      errorMessage += '• Observation is required.\n';
+      errorMessage += 'â€¢ Observation is required.\n';
     }
     // if (satisfactionController.text.trim().isEmpty) {
-    //   errorMessage += '• Satisfaction comment is required.\n';
+    //   errorMessage += 'â€¢ Satisfaction comment is required.\n';
     // }
     if (remarkController.text.trim().isEmpty) {
-      errorMessage += '• Remark is required.\n';
+      errorMessage += 'â€¢ Remark is required.\n';
     }
     // if (techniController.text.trim().isEmpty) {
-    //   errorMessage += '• Technician name is required.\n';
+    //   errorMessage += 'â€¢ Technician name is required.\n';
     // }
     if (technicianSignatureDate.text.trim().isEmpty) {
-      errorMessage += '• Technician signature date is required.\n';
+      errorMessage += 'â€¢ Technician signature date is required.\n';
     }
     if (customerSignatureDate.text.trim().isEmpty) {
-      errorMessage += '• Customer signature date is required.\n';
+      errorMessage += 'â€¢ Customer signature date is required.\n';
     }
 
     if (_customerSignatureImage.isEmpty) {
-      errorMessage += '• Customer signature image is required.\n';
+      errorMessage += 'â€¢ Customer signature image is required.\n';
     }
     if (_technicianSignatureImage.isEmpty) {
-      errorMessage += '• Technician signature image is required.\n';
+      errorMessage += 'â€¢ Technician signature image is required.\n';
     }
 
     return errorMessage;

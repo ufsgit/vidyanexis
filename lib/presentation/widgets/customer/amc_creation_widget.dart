@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -125,11 +125,11 @@ class _AmcCreationWidgetState extends State<AmcCreationWidget> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final leadDetailsProvider =
-          Provider.of<LeadDetailsProvider>(context, listen: false);
+          context.read<LeadDetailsProvider>();
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       customerDetailsProvider.maintenanceDates.clear();
       leadDetailsProvider.fetchLeadDetails(widget.customerId, context);
       if (leadDetailsProvider.leadDetails != null &&
@@ -218,10 +218,10 @@ class _AmcCreationWidgetState extends State<AmcCreationWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final dropDownProvider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return AlertDialog(
       backgroundColor: Colors.white,
@@ -873,8 +873,7 @@ class _AmcCreationWidgetState extends State<AmcCreationWidget> {
                                     onChanged: (bool? value) async {
                                       final isChecking = value ?? false;
                                       final settingsProvider =
-                                          Provider.of<SettingsProvider>(context,
-                                              listen: false);
+                                          context.read<SettingsProvider>();
 
                                       if (isChecking &&
                                           settingsProvider
@@ -1217,7 +1216,7 @@ class _CompleteIntervalDialogState extends State<_CompleteIntervalDialog> {
 // import 'package:flutter/services.dart';
 // import 'package:google_fonts/google_fonts.dart';
 // import 'package:intl/intl.dart';
-// import 'package:provider/provider.dart';
+// import 'package:flutter_bloc/flutter_bloc.dart';
 // import 'package:vidyanexis/constants/app_colors.dart';
 // import 'package:vidyanexis/constants/app_styles.dart';
 // import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -1334,7 +1333,7 @@ class _CompleteIntervalDialogState extends State<_CompleteIntervalDialog> {
 //   void initState() {
 //     if (widget.isEdit) {
 //       final customerDetailsProvider =
-//           Provider.of<CustomerDetailsProvider>(context, listen: false);
+//           context.read<CustomerDetailsProvider>();
 //       customerDetailsProvider.amcProductNameController.text =
 //           widget.amcProductNameController!;
 //       customerDetailsProvider.amcServiceController.text =
@@ -1352,9 +1351,9 @@ class _CompleteIntervalDialogState extends State<_CompleteIntervalDialog> {
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final dropDownProvider = Provider.of<DropDownProvider>(context);
+//     final dropDownProvider = context.watch<DropDownProvider>();
 //     final customerDetailsProvider =
-//         Provider.of<CustomerDetailsProvider>(context);
+//         context.watch<CustomerDetailsProvider>();
 
 //     return AlertDialog(
 //       backgroundColor: Colors.white,

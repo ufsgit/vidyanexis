@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/lead_creation_report_provider.dart';
 import 'package:vidyanexis/presentation/widgets/reports/common_report_widgets.dart';
@@ -18,8 +18,9 @@ class LeadCreationReportMobile extends StatelessWidget {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<LeadCreationReportProvider>(
-        builder: (context, reportProvider, child) {
+      builder: (context) => BlocBuilder<LeadCreationReportProvider, int>(
+        builder: (context, _) {
+final reportProvider = context.read<LeadCreationReportProvider>();
           return AlertDialog(
             backgroundColor: Colors.white,
             surfaceTintColor: Colors.white,
@@ -188,8 +189,9 @@ class LeadCreationReportMobile extends StatelessWidget {
         showSearch: false,
         onSearch: (query) {},
       ),
-      body: Consumer<LeadCreationReportProvider>(
-        builder: (context, reportProvider, child) {
+      body: BlocBuilder<LeadCreationReportProvider, int>(
+        builder: (context, _) {
+final reportProvider = context.read<LeadCreationReportProvider>();
           return Column(
             children: [
               _buildFilterSection(context, reportProvider),

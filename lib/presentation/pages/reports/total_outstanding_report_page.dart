@@ -1,7 +1,7 @@
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_provider.dart';
@@ -42,9 +42,9 @@ class _TotalOutstandingReportPageState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<PaymentReportProvider>(context, listen: false);
+          context.read<PaymentReportProvider>();
       final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
+          context.read<CustomerProvider>();
 
       // Initialize filters
       provider.selectedCustomerId = null;
@@ -64,8 +64,8 @@ class _TotalOutstandingReportPageState
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<PaymentReportProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final provider = context.watch<PaymentReportProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
     bool isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -108,7 +108,7 @@ class _TotalOutstandingReportPageState
                   onPressed: () {
                     provider.getTotalOutstandingReport(context);
                     provider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -272,8 +272,9 @@ class _TotalOutstandingReportPageState
                       ? AppColors.primaryBlue
                       : Colors.grey[300]!),
             ),
-            child: Consumer<CustomerProvider>(
-              builder: (context, customerProvider, child) {
+            child: BlocBuilder<CustomerProvider, int>(
+              builder: (context, _) {
+final customerProvider = context.read<CustomerProvider>();
                 return Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -587,8 +588,9 @@ class _TotalOutstandingReportPageState
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<PaymentReportProvider>(
-        builder: (context, provider, child) {
+      builder: (context) => BlocBuilder<PaymentReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<PaymentReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

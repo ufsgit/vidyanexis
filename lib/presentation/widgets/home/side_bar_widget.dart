@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -127,8 +127,9 @@ class _CustomSidebarState extends State<CustomSidebar> {
           ),
           // Main Menu Items
           Expanded(
-            child: Consumer<SidebarProvider>(
-              builder: (context, provider, child) {
+            child: BlocBuilder<SidebarProvider, int>(
+              builder: (context, _) {
+final provider = context.read<SidebarProvider>();
                 return ListView(
                   padding: EdgeInsets.zero,
                   children: [
@@ -380,8 +381,7 @@ class _CustomSidebarState extends State<CustomSidebar> {
                           TextButton(
                             onPressed: () async {
                               final loginController =
-                                  Provider.of<LoginController>(context,
-                                      listen: false);
+                                  context.read<LoginController>();
                               final router = GoRouter.of(context);
 
                               Navigator.of(context).pop();
@@ -463,7 +463,7 @@ class _CustomSidebarState extends State<CustomSidebar> {
 
                               if (context.mounted) {
                                 final sideBarProvider =
-                                    Provider.of<SidebarProvider>(context, listen: false);
+                                    context.read<SidebarProvider>();
                                 sideBarProvider.initLandingPage(
                                   jbDefault: cachedJbDefault ?? 0,
                                   force: true,

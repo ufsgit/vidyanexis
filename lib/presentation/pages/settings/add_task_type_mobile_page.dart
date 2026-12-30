@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/models/department_model.dart';
 import 'package:vidyanexis/controller/models/search_lead_status_model.dart';
@@ -109,9 +109,9 @@ class _AddTaskTypeMobilePageState extends State<AddTaskTypeMobilePage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       dropDownProvider.getEnquiryFor(context);
 
       _selectedEnquiryFor.clear();
@@ -254,7 +254,7 @@ class _AddTaskTypeMobilePageState extends State<AddTaskTypeMobilePage> {
   }
 
   void _updateSelectAllState() {
-    final sp = Provider.of<SettingsProvider>(context, listen: false);
+    final sp = context.read<SettingsProvider>();
     if (sp.searchType.isEmpty) {
       setState(() => _selectAll = false);
       return;
@@ -283,7 +283,7 @@ class _AddTaskTypeMobilePageState extends State<AddTaskTypeMobilePage> {
   }
 
   void _updateSelectAllEnquiryForState() {
-    final dp = Provider.of<DropDownProvider>(context, listen: false);
+    final dp = context.read<DropDownProvider>();
     if (dp.enquiryForList.isEmpty) {
       setState(() => _selectAllEnquiryFor = false);
       return;
@@ -348,8 +348,8 @@ class _AddTaskTypeMobilePageState extends State<AddTaskTypeMobilePage> {
   // ── Build ─────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FB),

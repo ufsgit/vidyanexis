@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart' hide StatusUtils;
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -37,12 +37,12 @@ class _tasksPageReportState extends State<TaskPageReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<TaskReportProvider>(context, listen: false);
+          context.read<TaskReportProvider>();
       reportsProvider.setDateFilter('Today');
       reportsProvider.selectDateFilterOption(1);
       reportsProvider.getSearchTaskReport(context);
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getTaskType(context);
@@ -54,10 +54,10 @@ class _tasksPageReportState extends State<TaskPageReport> {
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<TaskReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<TaskReportProvider>();
+    final provider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     if (!AppStyles.isWebScreen(context)) {
       return const TaskPageReportMobile();
@@ -982,8 +982,9 @@ class _tasksPageReportState extends State<TaskPageReport> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<TaskReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<TaskReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<TaskReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1330,8 +1331,9 @@ class _tasksPageReportState extends State<TaskPageReport> {
   // Pagination Bar
   // ---------------------------------------------------------------------------
   Widget _buildPaginationControls(BuildContext context) {
-    return Consumer<TaskReportProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<TaskReportProvider, int>(
+      builder: (context, _) {
+final provider = context.read<TaskReportProvider>();
         if (provider.totalPages <= 0 || provider.taskReport.isEmpty) {
           return const SizedBox.shrink();
         }

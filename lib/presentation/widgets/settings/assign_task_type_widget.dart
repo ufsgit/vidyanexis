@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/models/get_user_model.dart';
 import 'package:vidyanexis/controller/models/user_task_type_model.dart';
@@ -26,7 +26,7 @@ class _AssignTaskTypeWidgetState extends State<AssignTaskTypeWidget> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final loadedList = await settingsProvider.getUserTaskType(
           widget.userModel.userDetailsId.toString(), context);
       setState(() {
@@ -50,7 +50,7 @@ class _AssignTaskTypeWidgetState extends State<AssignTaskTypeWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isMobile = screenWidth <= 600;
 

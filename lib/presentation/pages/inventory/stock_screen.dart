@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_provider.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
@@ -28,7 +28,7 @@ class _StockScreenState extends State<StockScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
+          context.read<CustomerProvider>();
       customerProvider.setSearchCriteria(
         '',
         '',
@@ -36,7 +36,7 @@ class _StockScreenState extends State<StockScreen> {
       );
       customerProvider.getSearchCustomers(context);
       final expenseProvider =
-          Provider.of<ExpenseProvider>(context, listen: false);
+          context.read<ExpenseProvider>();
       expenseProvider.searchStockList(context);
     });
     super.initState();
@@ -44,7 +44,7 @@ class _StockScreenState extends State<StockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
+    final expenseProvider = context.watch<ExpenseProvider>();
     const double minContentWidth = 800.0;
     return LayoutBuilder(builder: (context, constraints) {
       return Padding(
@@ -218,7 +218,7 @@ class _StockScreenState extends State<StockScreen> {
 
   void showAddStockSheet(BuildContext context) {
     final customerProvider =
-        Provider.of<CustomerProvider>(context, listen: false);
+        context.read<CustomerProvider>();
     final screenWidth = MediaQuery.of(context).size.width;
     final horizontalPadding = screenWidth > 1200
         ? 300.0
@@ -230,8 +230,9 @@ class _StockScreenState extends State<StockScreen> {
       context: context,
       barrierDismissible: false,
       builder: (c) {
-        return Consumer<ExpenseProvider>(
-          builder: (context, expenseProvider, child) {
+        return BlocBuilder<ExpenseProvider, int>(
+          builder: (context, _) {
+final expenseProvider = context.read<ExpenseProvider>();
             return Dialog(
               insetPadding: EdgeInsets.symmetric(horizontal: horizontalPadding),
               child: SingleChildScrollView(

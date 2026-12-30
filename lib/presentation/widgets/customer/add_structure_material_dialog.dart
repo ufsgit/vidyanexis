@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
@@ -34,7 +34,7 @@ class _AddStructureMaterialDialogState
         if (event is KeyDownEvent &&
             (event.logicalKey == LogicalKeyboardKey.enter ||
              event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
-          final controller = Provider.of<CustomerDetailsProvider>(context, listen: false).structureSpecificationController;
+          final controller = context.read<CustomerDetailsProvider>().structureSpecificationController;
           final text = controller.text;
           final selection = controller.selection;
           final start = selection.start >= 0 ? selection.start : text.length;
@@ -59,7 +59,7 @@ class _AddStructureMaterialDialogState
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerDetailsProvider>(context);
+    final provider = context.watch<CustomerDetailsProvider>();
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

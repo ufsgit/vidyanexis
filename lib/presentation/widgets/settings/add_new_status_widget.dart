@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -123,7 +123,7 @@ class _AddNewStatusWidgetState extends State<AddNewStatusWidget> {
 
   void _showCustomFieldDialog() {
     SettingsProvider settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     showDialog(
       context: context,
       builder: (context) {
@@ -312,7 +312,7 @@ class _AddNewStatusWidgetState extends State<AddNewStatusWidget> {
 
   void _showTaskTypeDialog() {
     SettingsProvider settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     showDialog(
       context: context,
       builder: (context) {
@@ -447,9 +447,9 @@ class _AddNewStatusWidgetState extends State<AddNewStatusWidget> {
 
   void _showFormChoosingDialog() {
     FormProvider formProvider =
-        Provider.of<FormProvider>(context, listen: false);
+        context.read<FormProvider>();
     SettingsProvider settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     String formSearchQuery = "";
 
     showDialog(
@@ -572,11 +572,11 @@ class _AddNewStatusWidgetState extends State<AddNewStatusWidget> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
-      final formProvider = Provider.of<FormProvider>(context, listen: false);
+          context.read<DropDownProvider>();
+      final leadProvider = context.read<LeadsProvider>();
+      final formProvider = context.read<FormProvider>();
       await formProvider.fetchForms(context);
       dropDownProvider.getUserDetails(context);
       settingsProvider.searchDepartment('', context);
@@ -714,10 +714,10 @@ class _AddNewStatusWidgetState extends State<AddNewStatusWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+        context.read<DropDownProvider>();
+    final leadProvider = context.read<LeadsProvider>();
 
     final List<Color> colorOptions = [
       const Color(0xffA8A8A8),

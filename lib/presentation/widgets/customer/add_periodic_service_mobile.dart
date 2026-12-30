@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/lead_details_provider.dart';
 import 'package:vidyanexis/controller/models/amc_report_model.dart';
@@ -147,11 +147,11 @@ class _AddPeriodicServiceMobileState extends State<AddPeriodicServiceMobile> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final leadDetailsProvider =
-          Provider.of<LeadDetailsProvider>(context, listen: false);
+          context.read<LeadDetailsProvider>();
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       customerDetailsProvider.maintenanceDates.clear();
       leadDetailsProvider.fetchLeadDetails(widget.customerId, context);
       if (leadDetailsProvider.leadDetails != null &&
@@ -207,10 +207,10 @@ class _AddPeriodicServiceMobileState extends State<AddPeriodicServiceMobile> {
 
   @override
   Widget build(BuildContext context) {
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final dropDownProvider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       backgroundColor: Colors.white,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -35,14 +35,14 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
     _scrollController.addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       if (!settingsProvider.hasTravelAllowancePermission) {
         if (!widget.isEmbeddedInDashboard && mounted) {
           context.go(HomePage.route);
         }
         return;
       }
-      Provider.of<TravelAllowanceProvider>(context, listen: false)
+      context.read<TravelAllowanceProvider>()
           .fetchTAList(context: context);
     });
   }
@@ -118,8 +118,8 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
 
   @override
   Widget build(BuildContext context) {
-    final taProvider = Provider.of<TravelAllowanceProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final taProvider = context.watch<TravelAllowanceProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     if (!settingsProvider.hasTravelAllowancePermission) {
@@ -290,7 +290,7 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
   // Full-width purple web header matching reference image
   Widget _buildWebAppBar(
       BuildContext context, TravelAllowanceProvider taProvider) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -436,7 +436,7 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
 
   Widget _buildEmbeddedWebHeader(
       BuildContext context, TravelAllowanceProvider taProvider) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Row(
@@ -505,7 +505,7 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
 
   Widget _buildMobileHeader(
       BuildContext context, TravelAllowanceProvider taProvider) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -850,7 +850,7 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
   // Web Data Table View stretched across full width
   Widget _buildWebDataTable(BuildContext context,
       TravelAllowanceProvider provider, bool hasReportPermission) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     return LayoutBuilder(
       builder: (context, constraints) {
         final double containerWidth = constraints.maxWidth;
@@ -1174,7 +1174,7 @@ class _TravelAllowancePageState extends State<TravelAllowancePage> {
   // Mobile Card List View
   Widget _buildMobileCardList(BuildContext context,
       TravelAllowanceProvider provider, bool hasReportPermission) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     return ListView.separated(
       controller: _scrollController,
       itemCount: provider.filteredTaList.length,

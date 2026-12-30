@@ -8,7 +8,7 @@ import 'package:vidyanexis/presentation/widgets/home/confirmation_dialog_widget.
 import 'package:vidyanexis/presentation/widgets/home/custom_outlined_icon_button_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CalendarTabPage extends StatefulWidget {
   final String customerId;
@@ -25,7 +25,7 @@ class _CalendarTabPageState extends State<CalendarTabPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final calendarProvider =
-          Provider.of<CalendarTabProvider>(context, listen: false);
+          context.read<CalendarTabProvider>();
       calendarProvider.getCalendarByCustomer(widget.customerId, context);
     });
   }
@@ -41,8 +41,8 @@ class _CalendarTabPageState extends State<CalendarTabPage> {
 
   @override
   Widget build(BuildContext context) {
-    final calendarProvider = Provider.of<CalendarTabProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final calendarProvider = context.watch<CalendarTabProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(

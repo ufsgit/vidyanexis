@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/agency_payment_provider.dart';
@@ -23,7 +23,7 @@ class _AgencyPaymentPageState extends State<AgencyPaymentPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<AgencyPaymentProvider>(context, listen: false);
+          context.read<AgencyPaymentProvider>();
       provider.getAgencyPayments(context);
     });
   }
@@ -31,7 +31,7 @@ class _AgencyPaymentPageState extends State<AgencyPaymentPage> {
   @override
   Widget build(BuildContext context) {
     final agencyPaymentProvider =
-        Provider.of<AgencyPaymentProvider>(context);
+        context.watch<AgencyPaymentProvider>();
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isMobile = screenWidth < 600;
     final payments = agencyPaymentProvider.filteredAgencyPaymentList;
@@ -165,7 +165,7 @@ class _AgencyPaymentPageState extends State<AgencyPaymentPage> {
     }
 
     if (result == true && mounted) {
-      Provider.of<AgencyPaymentProvider>(context, listen: false)
+      context.read<AgencyPaymentProvider>()
           .getAgencyPayments(context);
     }
   }
@@ -197,7 +197,7 @@ class _AgencyPaymentPageState extends State<AgencyPaymentPage> {
       },
       onConfirm: () async {
         final provider =
-            Provider.of<AgencyPaymentProvider>(context, listen: false);
+            context.read<AgencyPaymentProvider>();
         await provider.deleteAgencyPayment(context, payment.agencyPaymentId);
         if (context.mounted) {
           Navigator.of(context).pop();

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/overdue_task_status_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class OverdueTaskStatusProvider extends ChangeNotifier {
+class OverdueTaskStatusProvider extends BaseControllerCubit {
   int _overdueCount = 0;
   int get overdueCount => _overdueCount;
 

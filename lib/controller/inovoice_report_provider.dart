@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,7 +8,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class InvoiceReportProvider extends ChangeNotifier {
+class InvoiceReportProvider extends BaseControllerCubit {
   List<InvoiceReportModel> _taskReport = [];
   List<InvoiceReportModel> get taskReport => _taskReport;
   List<InvoiceReportModel> _tempData = [];

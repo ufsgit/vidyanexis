@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
@@ -290,9 +290,9 @@ class _AddMultipleItemsDialogState extends State<AddMultipleItemsDialog> {
       return;
     }
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     final expenseProvider =
-        Provider.of<ExpenseProvider>(context, listen: false);
+        context.read<ExpenseProvider>();
     await expenseProvider.getItemMultipleMaterialList(
         _selectedItemId!, context);
 
@@ -356,14 +356,14 @@ class _AddMultipleItemsDialogState extends State<AddMultipleItemsDialog> {
     }
 
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     final List<Map<String, dynamic>> itemsForApi =
         _addedItems.map((item) => item.toJson()).toList();
     customerDetailsProvider.addMultiItems(itemsForApi);
     customerDetailsProvider.mutipleItemsTotalAmount = grandTotal;
 
     final expenseProvider =
-        Provider.of<ExpenseProvider>(context, listen: false);
+        context.read<ExpenseProvider>();
 
     await customerDetailsProvider.fetchAndSetMaterialsForMultipleItems(
         itemsForApi, expenseProvider, context);
@@ -386,7 +386,7 @@ class _AddMultipleItemsDialogState extends State<AddMultipleItemsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
+    final expenseProvider = context.watch<ExpenseProvider>();
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

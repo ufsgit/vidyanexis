@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,10 +12,10 @@ import 'package:vidyanexis/controller/models/attendance_details_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
 
-class AttendanceReportProvider extends ChangeNotifier {
+class AttendanceReportProvider extends BaseControllerCubit {
   List<AttendanceDetails> _taskReport = [];
   List<AttendanceDetails> get taskReport => _taskReport;
 
@@ -525,7 +526,7 @@ class AttendanceReportProvider extends ChangeNotifier {
         assignToFollowUpController.clear();
         
         try {
-          final dashboardProvider = Provider.of<DashboardProvider>(context, listen: false);
+          final dashboardProvider = context.read<DashboardProvider>();
           dashboardProvider.getAttendanceDashboardCount(shouldNotify: true);
         } catch (e) {
           log('Error updating dashboard counts: $e');

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -143,7 +143,7 @@ class _AddEnquirySourceState extends State<AddEnquirySource> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       if (settingsProvider.searchEnquiryStatus.isEmpty) {
         settingsProvider.searchEnquiryStatusData('', context);
       }
@@ -201,7 +201,7 @@ class _AddEnquirySourceState extends State<AddEnquirySource> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final int currentEditId = int.tryParse(widget.editId) ?? 0;
     final availableSources = settingsProvider.searchEnquiryStatus.where((source) {
       if (widget.isEdit && currentEditId != 0 && source.enquirySourceId == currentEditId) {
@@ -615,7 +615,7 @@ class _AddEnquirySourceState extends State<AddEnquirySource> {
             try {
               if (context.mounted) {
                 final dropDownProvider =
-                    Provider.of<DropDownProvider>(context, listen: false);
+                    context.read<DropDownProvider>();
                 dropDownProvider.getEnquirySource(context, forceRefresh: true);
               }
             } catch (_) {}
@@ -631,7 +631,7 @@ class _AddEnquirySourceState extends State<AddEnquirySource> {
 
   void _showCustomFieldDialog() {
     SettingsProvider settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     showDialog(
       context: context,
       builder: (context) {

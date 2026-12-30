@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/models/travel_allowance_model.dart';
@@ -35,8 +35,8 @@ class _AddTADialogState extends State<AddTADialog> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final taProvider = Provider.of<TravelAllowanceProvider>(context, listen: false);
-      final dropDownProvider = Provider.of<DropDownProvider>(context, listen: false);
+      final taProvider = context.read<TravelAllowanceProvider>();
+      final dropDownProvider = context.read<DropDownProvider>();
       
       dropDownProvider.getUserDetails(context);
 
@@ -50,8 +50,8 @@ class _AddTADialogState extends State<AddTADialog> {
 
   @override
   Widget build(BuildContext context) {
-    final taProvider = Provider.of<TravelAllowanceProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final taProvider = context.watch<TravelAllowanceProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
     final bool isAdmin = taProvider.currentUserType == '1';
 
     return Dialog(

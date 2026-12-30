@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_field_section_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -95,8 +95,9 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Consumer<LeadsProvider>(
-                  builder: (context, provider, child) {
+                BlocBuilder<LeadsProvider, int>(
+                  builder: (context, _) {
+final provider = context.read<LeadsProvider>();
                     return CustomFieldSectionWidget(
                       crossAxisCount: 3,
                       spacing: 10,
@@ -169,10 +170,10 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
       print('gknefroi f $filledOnly');
       print('gknefroi 3 $de');
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+          context.read<DropDownProvider>();
+      final leadProvider = context.read<LeadsProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       // Format customer name to Title Case while saving
       if (leadProvider.leadNameController.text.trim().isNotEmpty) {
@@ -297,7 +298,7 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
   bool _validateForm(
       LeadsProvider leadProvider, DropDownProvider dropDownProvider) {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final Map<String, String> errors = {};
     final validation = customFieldLeadStatusKey.currentState?.validateForm();
     final validation2 =
@@ -403,9 +404,9 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
   }
 
   void _onDrawerClosed(BuildContext context) {
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     leadProvider.clearAllLeadControllers(context);
     dropDownProvider.resetFields();
     dropDownProvider.resetLeadFormState();
@@ -435,7 +436,7 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
     _leadNameFocusNode = FocusNode();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _leadNameFocusNode.requestFocus();
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+      final leadProvider = context.read<LeadsProvider>();
       if (widget.isEdit) {
         if (leadProvider.followUpDateController.text.isNotEmpty) {
           try {
@@ -453,9 +454,9 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
       }
 
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       // Reset selection state for new lead (moved from button onPressed)
       if (!widget.isEdit) {
@@ -707,13 +708,14 @@ class _NewLeadDrawerWidgetState extends State<NewLeadDrawerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final leadProvider = Provider.of<LeadsProvider>(context);
+    final leadProvider = context.watch<LeadsProvider>();
 
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     print(leadProvider.enquirySourceController.text);
 
-    return Consumer<DropDownProvider>(
-      builder: (context, dropDownProvider, child) {
+    return BlocBuilder<DropDownProvider, int>(
+      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
         return Actions(
           actions: <Type, Action<Intent>>{
             DismissIntent: DoNothingAction(),

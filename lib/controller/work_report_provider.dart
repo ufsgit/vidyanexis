@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/work_report_model.dart';
@@ -6,7 +7,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class WorkReportProvider extends ChangeNotifier {
+class WorkReportProvider extends BaseControllerCubit {
   List<WorkReportModel> _taskReport = [];
   List<WorkReportModel> get taskReport => _taskReport;
   DateTime? _fromDate;

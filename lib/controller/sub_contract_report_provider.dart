@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/sub_contract_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/loader.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class SubContractReportProvider extends ChangeNotifier {
+class SubContractReportProvider extends BaseControllerCubit {
   List<SubContractReportModel> _subContractReport = [];
   List<SubContractReportModel> get subContractReport => _subContractReport;
 

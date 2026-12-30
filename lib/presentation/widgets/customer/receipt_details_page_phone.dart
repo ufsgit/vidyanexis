@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/reciept_list_model.dart';
@@ -34,9 +34,9 @@ class _ReceiptDetailsPagePhoneState extends State<ReceiptDetailsPagePhone> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+    final settingsprovider = context.watch<SettingsProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       appBar: AppBar(

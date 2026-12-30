@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/advance_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -23,9 +23,9 @@ class _AddAdvanceDialogState extends State<AddAdvanceDialog> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<AdvanceProvider>(context, listen: false);
+      final provider = context.read<AdvanceProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       if (widget.editModel != null) {
         provider.populateForEdit(widget.editModel!);
@@ -59,8 +59,8 @@ class _AddAdvanceDialogState extends State<AddAdvanceDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<AdvanceProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final provider = context.watch<AdvanceProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
     final isEdit = widget.editModel != null;
     final users = dropDownProvider.staffData
         .where((u) => u.workingStatus == '1')

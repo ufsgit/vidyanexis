@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/leads_provider.dart';
 import 'package:vidyanexis/controller/side_bar_provider.dart';
@@ -34,10 +34,10 @@ class NotificationNavigationHelper {
     print("taskId: $taskId");
     print("redirectId: $redirectId");
 
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
-    final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
+    final sideProvider = context.read<SidebarProvider>();
 
     // Check if Overdue Task Reminder
     final titleLower = (title ?? '').toLowerCase();
@@ -48,7 +48,7 @@ class NotificationNavigationHelper {
         MicrotecSocket.readNotification(id: intId);
       } else {
         final notifProvider =
-            Provider.of<NotificationProvider>(context, listen: false);
+            context.read<NotificationProvider>();
         notifProvider.markNotificationAsRead(notificationId ?? '999999');
       }
       sideProvider.updateSelectedName('Overdue Task');

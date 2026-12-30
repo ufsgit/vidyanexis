@@ -4,7 +4,7 @@ import 'package:vidyanexis/controller/models/enquiry_for_model.dart';
 import 'package:vidyanexis/controller/models/search_lead_status_model.dart';
 import 'package:vidyanexis/controller/models/sub_status_model.dart';
 import 'package:vidyanexis/utils/util_functions.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/branch_model.dart';
@@ -85,7 +85,7 @@ class _ProcessFlowAddWidgetState extends State<ProcessFlowAddWidget> {
     super.initState();
 
     processFlowProvider =
-        Provider.of<ProcessFlowProvider>(context, listen: false);
+        context.read<ProcessFlowProvider>();
     if (widget.processFlowModel.flowId.isGreaterThanZero()) {
       processFlowProvider.processFlowModel = widget.processFlowModel;
     }
@@ -112,7 +112,7 @@ class _ProcessFlowAddWidgetState extends State<ProcessFlowAddWidget> {
 
   Future<void> _loadAllInitialData() async {
     final settingsProv =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final int? flowId = widget.processFlowModel.flowId;
     final int? taskTypeId = widget.processFlowModel.taskTypeId;
 
@@ -213,7 +213,8 @@ class _ProcessFlowAddWidgetState extends State<ProcessFlowAddWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ProcessFlowProvider>(builder: (context, provider, child) {
+    return BlocBuilder<ProcessFlowProvider, int>(builder: (context, _) {
+final provider = context.read<ProcessFlowProvider>();
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppStyles.isWebScreen(context)
@@ -327,9 +328,9 @@ class _ProcessFlowAddWidgetState extends State<ProcessFlowAddWidget> {
 
                   final isWeb = AppStyles.isWebScreen(context);
                   final settingsProvider =
-                      Provider.of<SettingsProvider>(context);
+                      context.watch<SettingsProvider>();
                   final dropDownProvider =
-                      Provider.of<DropDownProvider>(context);
+                      context.watch<DropDownProvider>();
 
                   final enquiryForDropdown = CommonDropdown<EnquiryForModel>(
                     hintText: 'Enquiry For *',
@@ -1045,8 +1046,7 @@ class _ProcessFlowAddWidgetState extends State<ProcessFlowAddWidget> {
                                 selectedTaskFlowIndex = null;
                                 processFlowProvider.taskFlowModel =
                                     TaskFlowModel();
-                                Provider.of<DropDownProvider>(context,
-                                        listen: false)
+                                context.read<DropDownProvider>()
                                     .filterStaffByBranchAndDepartment(
                                   branchId: null,
                                   departmentId: null,
@@ -1163,8 +1163,9 @@ class _ProcessFlowAddWidgetState extends State<ProcessFlowAddWidget> {
                       const SizedBox(
                         height: 5,
                       ),
-                      Consumer<ProcessFlowProvider>(
-                        builder: (context, provider, child) {
+                      BlocBuilder<ProcessFlowProvider, int>(
+                        builder: (context, _) {
+final provider = context.read<ProcessFlowProvider>();
                           return ListView.separated(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -2153,7 +2154,7 @@ class _ProcessFlowAddWidgetState extends State<ProcessFlowAddWidget> {
     processFlowProvider.setTaskFlowModel(emptyModel);
 
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     dropDownProvider.filterStaffByBranchAndDepartment(
       branchId: null,
       departmentId: null,
@@ -2175,7 +2176,7 @@ class _ProcessFlowAddWidgetState extends State<ProcessFlowAddWidget> {
     processFlowProvider.setTaskFlowModel(task);
 
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     if (task.departmentId != null && task.departmentId! > 0) {
       await dropDownProvider.fetchStaffByDepartment(
         context: context,
@@ -2270,7 +2271,7 @@ class _ProcessFlowAddWidgetState extends State<ProcessFlowAddWidget> {
             final task = processFlowProvider.taskFlowList[index];
 
             final dropDownProvider =
-                Provider.of<DropDownProvider>(context, listen: false);
+                context.read<DropDownProvider>();
             final branchName = branches
                     .where((element) => element.branchId == task.branchId)
                     .firstOrNull

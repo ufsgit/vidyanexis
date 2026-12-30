@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +10,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class CalendarTabProvider extends ChangeNotifier {
+class CalendarTabProvider extends BaseControllerCubit {
   // Controllers for form
   final TextEditingController nameController = TextEditingController();
   final TextEditingController itemDateController = TextEditingController();
@@ -33,7 +34,7 @@ class CalendarTabProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  // ─── List ────────────────────────────────────────────────────────────────
+  // â”€â”€â”€ List â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> getCalendarByCustomer(
       String customerId, BuildContext context) async {
     _isLoading = true;
@@ -87,7 +88,7 @@ class CalendarTabProvider extends ChangeNotifier {
     }
   }
 
-  // ─── Details ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Details â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<CalendarTabModel?> getCalendarDetails(
       String calendarId, String customerId, BuildContext context) async {
     try {
@@ -107,7 +108,7 @@ class CalendarTabProvider extends ChangeNotifier {
     }
   }
 
-  // ─── Save (create / update) ──────────────────────────────────────────────
+  // â”€â”€â”€ Save (create / update) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<bool> saveCalendar({
     required String customerId,
     required bool isEdit,
@@ -170,7 +171,7 @@ class CalendarTabProvider extends ChangeNotifier {
     }
   }
 
-  // ─── Delete ──────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> deleteCalendar(
       String calendarId, String customerId, BuildContext context) async {
     _isLoading = true;
@@ -208,7 +209,7 @@ class CalendarTabProvider extends ChangeNotifier {
     }
   }
 
-  // ─── Load for edit ───────────────────────────────────────────────────────
+  // â”€â”€â”€ Load for edit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> loadForEdit(
       String calendarId, String customerId, BuildContext context) async {
     final model = await getCalendarDetails(calendarId, customerId, context);
@@ -219,7 +220,7 @@ class CalendarTabProvider extends ChangeNotifier {
     }
   }
 
-  // ─── Item management (date + description) ────────────────────────────────
+  // â”€â”€â”€ Item management (date + description) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   void addOrUpdateCalendarItem(CalendarItemModel item) {
     if (_editingItemIndex != null) {
       _calendarItems[_editingItemIndex!] = item;
@@ -274,13 +275,13 @@ class CalendarTabProvider extends ChangeNotifier {
   }
 
   @override
-  void dispose() {
+  Future<void> close() {
     nameController.dispose();
     itemDateController.dispose();
     itemDescriptionController.dispose();
     departmentController.dispose();
     searchUserController.dispose();
-    super.dispose();
+    return super.close();
   }
 
   Future<Uint8List?> getCalendarItemPdfBytes(

@@ -1,7 +1,7 @@
 import 'package:vidyanexis/controller/models/followup_amount_report_model.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/followup_amount_report_provider.dart';
@@ -36,19 +36,19 @@ class _FollowupAmountReportPageState extends State<FollowupAmountReportPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<FollowupAmountReportProvider>(context, listen: false);
+          context.read<FollowupAmountReportProvider>();
       provider.resetFilters();
       provider.getReport(context);
-      Provider.of<DropDownProvider>(context, listen: false)
+      context.read<DropDownProvider>()
           .getUserDetails(context);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<FollowupAmountReportProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final provider = context.watch<FollowupAmountReportProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
     bool isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -697,8 +697,9 @@ class _FollowupAmountReportPageState extends State<FollowupAmountReportPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<FollowupAmountReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<FollowupAmountReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<FollowupAmountReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -24,7 +24,7 @@ class WeeklyReportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     DashboardProvider dashBoardProvider =
-        Provider.of<DashboardProvider>(context);
+        context.watch<DashboardProvider>();
     return Container(
       decoration: BoxDecoration(
           boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5)],
@@ -85,8 +85,7 @@ class WeeklyReportCard extends StatelessWidget {
                               final statusId =
                                   data![details.pointIndex!].statusId;
                               final leadReportProvider =
-                                  Provider.of<LeadReportProvider>(context,
-                                      listen: false);
+                                  context.read<LeadReportProvider>();
                               SharedPreferences preferences =
                                   await SharedPreferences.getInstance();
                               int userId = int.tryParse(

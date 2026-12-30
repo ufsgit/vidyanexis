@@ -11,7 +11,7 @@ import 'package:vidyanexis/presentation/widgets/home/confirmation_dialog_widget.
 import 'package:vidyanexis/presentation/widgets/home/custom_button_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_widget.dart';
 import 'package:vidyanexis/utils/extensions.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class RecieptPhone extends StatefulWidget {
   String customerId;
@@ -24,14 +24,14 @@ class RecieptPhone extends StatefulWidget {
 
 class _RecieptPhoneState extends State<RecieptPhone> {
   CustomerDetailsProvider customerDetailsProvider =
-      Provider.of<CustomerDetailsProvider>(navigatorKey.currentState!.context);
+      navigatorKey.currentState!.context.read<CustomerDetailsProvider>();
   SettingsProvider settingsProvider =
-      Provider.of<SettingsProvider>(navigatorKey.currentState!.context);
+      navigatorKey.currentState!.context.read<SettingsProvider>();
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cdProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       cdProvider.getRecieptListApi(widget.customerId.toString(), context);
       if (cdProvider.leadDetails == null || cdProvider.leadDetails!.isEmpty) {
         cdProvider.fetchLeadDetails(widget.customerId.toString(), context);
@@ -260,11 +260,11 @@ class _RecieptPhoneState extends State<RecieptPhone> {
 
   Widget _buildPaymentsContent(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final leadDetailsProvider =
-        Provider.of<LeadDetailsProvider>(context, listen: false);
+        context.read<LeadDetailsProvider>();
 
     final projectCost =
         _getProjectCost(customerDetailsProvider, leadDetailsProvider);

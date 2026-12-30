@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -26,7 +26,7 @@ class _LeadUsersContentState extends State<LeadUsersContent> {
 
   @override
   void initState() {
-    settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    settingsProvider = context.read<SettingsProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       settingsProvider.setViewInId(0);
       settingsProvider.getSearchLeadStatus('', '0', context);
@@ -64,7 +64,7 @@ class _LeadUsersContentState extends State<LeadUsersContent> {
   @override
   Widget build(BuildContext context) {
     const double minContentWidth = 800.0;
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     return LayoutBuilder(
       builder: (context, constraints) {
         return SingleChildScrollView(

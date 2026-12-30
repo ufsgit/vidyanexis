@@ -6,7 +6,7 @@ import 'package:vidyanexis/controller/sub_contract_report_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/presentation/pages/reports/sub_contract_report_mobile.dart';
 import 'package:vidyanexis/utils/csv_function.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/presentation/pages/home/customer_details_page.dart';
 import 'package:vidyanexis/presentation/widgets/reports/common_report_widgets.dart';
@@ -29,9 +29,9 @@ class _SubContractReportPageState extends State<SubContractReportPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<SubContractReportProvider>(context, listen: false);
+          context.read<SubContractReportProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       dropDownProvider.getUserDetails(context);
       dropDownProvider.getEnquiryFor(context);
       provider.getSubContractReport(context);
@@ -44,7 +44,7 @@ class _SubContractReportPageState extends State<SubContractReportPage> {
       return const SubContractReportMobile();
     }
 
-    final provider = Provider.of<SubContractReportProvider>(context);
+    final provider = context.watch<SubContractReportProvider>();
 
     return Scaffold(
       backgroundColor:
@@ -699,8 +699,9 @@ class _SubContractReportPageState extends State<SubContractReportPage> {
   void _onClickDateRange(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<SubContractReportProvider>(
-        builder: (context, provider, child) {
+      builder: (context) => BlocBuilder<SubContractReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<SubContractReportProvider>();
           return AlertDialog(
             title: const Text('Select Date Range'),
             content: Column(

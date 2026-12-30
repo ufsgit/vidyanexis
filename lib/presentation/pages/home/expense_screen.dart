@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -26,7 +26,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cdProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       if (cdProvider.expenseList.isEmpty && !cdProvider.isLoading) {
         cdProvider.getExpenseListApi(widget.customerId.toString(), context);
       }
@@ -124,8 +124,8 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
   @override
   Widget build(BuildContext context) {
     CustomerDetailsProvider customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    SettingsProvider settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    SettingsProvider settingsProvider = context.watch<SettingsProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     const borderColor = Color(0xFFE9EDF1);

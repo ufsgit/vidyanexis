@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/presentation/widgets/settings/add_category_widget.dart';
 import 'package:vidyanexis/presentation/widgets/common/common_empty_state.dart';
@@ -17,7 +17,7 @@ class _CategoryPageState extends State<CategoryPage> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       settingsProvider.searchCategoryApi('', context);
       settingsProvider.searchCategoryController.clear();
     });
@@ -26,7 +26,7 @@ class _CategoryPageState extends State<CategoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),

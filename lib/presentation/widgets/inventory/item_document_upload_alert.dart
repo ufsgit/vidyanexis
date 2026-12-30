@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:http/http.dart' as http;
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:universal_html/universal_html.dart' as html;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -47,9 +47,9 @@ class _ItemDocumentUploadAlertState extends State<ItemDocumentUploadAlert> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final expenseProvider =
-          Provider.of<ExpenseProvider>(context, listen: false);
+          context.read<ExpenseProvider>();
 
       dropDownProvider.getDocumentType(context);
       expenseProvider.clearPendingItemFiles();
@@ -384,8 +384,8 @@ class _ItemDocumentUploadAlertState extends State<ItemDocumentUploadAlert> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ExpenseProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final provider = context.watch<ExpenseProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
 
     final filteredDocTypes = dropDownProvider.documentType.where((docType) {
       if (_searchQuery.isEmpty) return true;

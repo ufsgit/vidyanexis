@@ -2,7 +2,7 @@ import 'package:vidyanexis/presentation/widgets/common/common_empty_state.dart';
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -23,15 +23,13 @@ class ExpenseManagement extends StatefulWidget {
 class _ExpenseManagementState extends State<ExpenseManagement> {
   late ExpenseProvider expenseProvider;
   late SettingsProvider settingsProvider;
-  final customerDetailsProvider = Provider.of<CustomerDetailsProvider>(
-      navigatorKey.currentState!.context,
-      listen: false);
+  final customerDetailsProvider = navigatorKey.currentState!.context.read<CustomerDetailsProvider>();
 
   @override
   void initState() {
     super.initState();
-    expenseProvider = Provider.of<ExpenseProvider>(context, listen: false);
-    settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    expenseProvider = context.read<ExpenseProvider>();
+    settingsProvider = context.read<SettingsProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       expenseProvider.searchExpenseController.clear();
       expenseProvider.searchExpense('', context);
@@ -52,8 +50,9 @@ class _ExpenseManagementState extends State<ExpenseManagement> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldColor,
       drawer: isSmallScreen ? const SidebarDrawer() : null,
-      body: Consumer<ExpenseProvider>(
-        builder: (context, provider, child) {
+      body: BlocBuilder<ExpenseProvider, int>(
+        builder: (context, _) {
+final provider = context.read<ExpenseProvider>();
           return SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),

@@ -11,7 +11,7 @@ import 'package:vidyanexis/presentation/widgets/customer/pdf/print_invoice_pdf.d
 import 'package:vidyanexis/presentation/widgets/customer/pdf/print_invoice_single_pdf.dart';
 import 'package:vidyanexis/presentation/widgets/home/confirmation_dialog_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_outlined_icon_button_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class InvoiceTabPage extends StatefulWidget {
   final String customerId;
@@ -28,9 +28,9 @@ class _StockReturnPageState extends State<InvoiceTabPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final invoiceProvider =
-          Provider.of<InvoiceTabProvider>(context, listen: false);
+          context.read<InvoiceTabProvider>();
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       if (invoiceProvider.invoiceList.isEmpty) {
         invoiceProvider.getInvoiceByCustomer(widget.customerId, context);
       }
@@ -46,10 +46,10 @@ class _StockReturnPageState extends State<InvoiceTabPage> {
 
   @override
   Widget build(BuildContext context) {
-    final invoiceProvider = Provider.of<InvoiceTabProvider>(context);
+    final invoiceProvider = context.watch<InvoiceTabProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(8.0),

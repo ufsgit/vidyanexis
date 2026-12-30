@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -43,8 +43,9 @@ class _LeadCheckInReportScreenState extends State<LeadCheckInReportScreen> {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<LeadCheckInReportProvider>(
-        builder: (context, reportProvider, child) {
+      builder: (context) => BlocBuilder<LeadCheckInReportProvider, int>(
+        builder: (context, _) {
+final reportProvider = context.read<LeadCheckInReportProvider>();
           return AlertDialog(
             backgroundColor: Colors.white,
             surfaceTintColor: Colors.white,
@@ -196,9 +197,9 @@ class _LeadCheckInReportScreenState extends State<LeadCheckInReportScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportProvider =
-          Provider.of<LeadCheckInReportProvider>(context, listen: false);
+          context.read<LeadCheckInReportProvider>();
       final dropdownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       // Initialize dates for Today
       reportProvider.setDateFilter('Today');
@@ -220,8 +221,8 @@ class _LeadCheckInReportScreenState extends State<LeadCheckInReportScreen> {
       return const LeadCheckInReportMobile();
     }
 
-    final reportProvider = Provider.of<LeadCheckInReportProvider>(context);
-    final dropdownProvider = Provider.of<DropDownProvider>(context);
+    final reportProvider = context.watch<LeadCheckInReportProvider>();
+    final dropdownProvider = context.watch<DropDownProvider>();
 
     return Scaffold(
       appBar: !AppStyles.isWebScreen(context)

@@ -2,7 +2,7 @@ import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/stock_return_report_provider.dart';
@@ -33,7 +33,7 @@ class _StockReturnReportState extends State<StockReturnReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<StockReturnReportProvider>(context, listen: false);
+          context.read<StockReturnReportProvider>();
       provider.clearFilters();
       provider.fetchStockDetails(context);
       provider.fetchCustomers(context);
@@ -50,7 +50,7 @@ class _StockReturnReportState extends State<StockReturnReport> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<StockReturnReportProvider>(context);
+    final provider = context.watch<StockReturnReportProvider>();
     final isSmallScreen = !AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -503,8 +503,9 @@ class _StockReturnReportState extends State<StockReturnReport> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => Consumer<StockReturnReportProvider>(
-        builder: (context, reportsProvider, child) {
+      builder: (context) => BlocBuilder<StockReturnReportProvider, int>(
+        builder: (context, _) {
+final reportsProvider = context.read<StockReturnReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

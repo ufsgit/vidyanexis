@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
@@ -16,7 +17,7 @@ import 'package:universal_html/html.dart' as html;
 import 'package:vidyanexis/helpers/media_stream_helper_stub.dart'
     if (dart.library.html) 'package:vidyanexis/helpers/media_stream_helper_web.dart';
 
-class AudioFileProvider extends ChangeNotifier {
+class AudioFileProvider extends BaseControllerCubit {
   final List<AudioFile> _audios = [];
   List<AudioFile> get audios => _audios;
 
@@ -81,7 +82,7 @@ class AudioFileProvider extends ChangeNotifier {
   //       final stream = await mediaDevices.getUserMedia({'audio': true});
 
   //       if (stream != null) {
-  //         print('✓ Microphone permission granted');
+  //         print('âœ“ Microphone permission granted');
   //         stream.getTracks().forEach((track) => track.stop());
   //         return true;
   //       } else {
@@ -122,7 +123,7 @@ class AudioFileProvider extends ChangeNotifier {
 
         final stream = await mediaDevices.getUserMedia({'audio': true});
 
-        print('✓ Microphone permission granted');
+        print('âœ“ Microphone permission granted');
         // FIXED: Use helper function instead of direct call
         stopMediaStreamHelper(stream);
         return true;
@@ -306,7 +307,7 @@ class AudioFileProvider extends ChangeNotifier {
       }
 
       await _audioRecorder.start(config, path: _currentRecordingPath ?? '');
-      print('✓ AudioRecorder.start() completed');
+      print('âœ“ AudioRecorder.start() completed');
 
       _isRecording = true;
       _isRecordingPaused = false;
@@ -314,7 +315,7 @@ class AudioFileProvider extends ChangeNotifier {
       _startRecordingTimer();
 
       notifyListeners();
-      print('✓ Recording started successfully');
+      print('âœ“ Recording started successfully');
     } catch (e) {
       print('ERROR: Failed to start recording: $e');
       _isRecording = false;
@@ -341,7 +342,7 @@ class AudioFileProvider extends ChangeNotifier {
   //       }
 
   //       notifyListeners();
-  //       print('✓ Recording stopped and UI updated');
+  //       print('âœ“ Recording stopped and UI updated');
   //     }
   //   } catch (e) {
   //     print('ERROR: Failed to stop recording: $e');
@@ -430,7 +431,7 @@ class AudioFileProvider extends ChangeNotifier {
           final file = File(path);
           if (await file.exists()) {
             audioData = await file.readAsBytes();
-            print('✓ Read ${audioData.length} bytes from web file');
+            print('âœ“ Read ${audioData.length} bytes from web file');
           } else {
             print('Web file not found - creating placeholder');
             audioData = Uint8List(0);
@@ -443,7 +444,7 @@ class AudioFileProvider extends ChangeNotifier {
         final file = File(path);
         if (await file.exists()) {
           audioData = await file.readAsBytes();
-          print('✓ Read ${audioData.length} bytes from mobile file');
+          print('âœ“ Read ${audioData.length} bytes from mobile file');
           await file.delete();
         } else {
           print('Mobile recording file not found');
@@ -463,11 +464,11 @@ class AudioFileProvider extends ChangeNotifier {
       );
 
       _audios.add(audioFile);
-      print('✓ Audio file added to list. Total files: ${_audios.length}');
+      print('âœ“ Audio file added to list. Total files: ${_audios.length}');
 
       // Force UI update
       notifyListeners();
-      print('✓ UI notified of changes');
+      print('âœ“ UI notified of changes');
     } catch (e) {
       print('ERROR: Failed to save recorded audio: $e');
     }
@@ -525,7 +526,7 @@ class AudioFileProvider extends ChangeNotifier {
       _recordingTimer?.cancel();
 
       // Don't call notifyListeners here - it will be called in _saveNativeRecording
-      print('✓ Native web recording stop initiated');
+      print('âœ“ Native web recording stop initiated');
     } catch (e) {
       print('ERROR: Failed to stop native web recording: $e');
       notifyListeners();
@@ -770,7 +771,7 @@ class AudioFileProvider extends ChangeNotifier {
       _mediaStream = await mediaDevices.getUserMedia({'audio': true});
 
       if (_mediaStream != null) {
-        print('✓ Media stream obtained');
+        print('âœ“ Media stream obtained');
 
         _nativeMediaRecorder = html.MediaRecorder(_mediaStream!);
         _recordedChunks.clear();
@@ -801,7 +802,7 @@ class AudioFileProvider extends ChangeNotifier {
         _startRecordingTimer();
 
         notifyListeners();
-        print('✓ Native web recording started');
+        print('âœ“ Native web recording started');
       }
     } catch (e) {
       print('ERROR: Native web recording failed: $e');
@@ -822,7 +823,7 @@ class AudioFileProvider extends ChangeNotifier {
 
       // Create blob from recorded chunks
       final blob = html.Blob(_recordedChunks, 'audio/webm');
-      print('✓ Created blob with ${blob.size} bytes');
+      print('âœ“ Created blob with ${blob.size} bytes');
 
       // Convert blob to Uint8List
       final reader = html.FileReader();
@@ -832,7 +833,7 @@ class AudioFileProvider extends ChangeNotifier {
         try {
           final arrayBuffer = reader.result as ByteBuffer;
           final audioData = arrayBuffer.asUint8List();
-          print('✓ Converted to Uint8List: ${audioData.length} bytes');
+          print('âœ“ Converted to Uint8List: ${audioData.length} bytes');
 
           // Create AudioFile object
           final fileName =
@@ -847,7 +848,7 @@ class AudioFileProvider extends ChangeNotifier {
 
           _audios.add(audioFile);
           print(
-              '✓ Native web recording added to list. Total files: ${_audios.length}');
+              'âœ“ Native web recording added to list. Total files: ${_audios.length}');
 
           // Clean up
           _nativeMediaRecorder = null;
@@ -855,7 +856,7 @@ class AudioFileProvider extends ChangeNotifier {
 
           // Force UI update
           notifyListeners();
-          print('✓ UI updated with new recording');
+          print('âœ“ UI updated with new recording');
         } catch (e) {
           print('ERROR: Failed to process recording data: $e');
         }
@@ -926,7 +927,7 @@ class AudioFileProvider extends ChangeNotifier {
         }
 
         notifyListeners();
-        print('✓ Recording stopped and UI updated');
+        print('âœ“ Recording stopped and UI updated');
       }
     } catch (e) {
       print('ERROR: Failed to stop recording: $e');
@@ -954,7 +955,7 @@ class AudioFileProvider extends ChangeNotifier {
           final response = await http.get(Uri.parse(path));
           if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
             audioData = response.bodyBytes;
-            print('✓ Read ${audioData.length} bytes from blob URL');
+            print('âœ“ Read ${audioData.length} bytes from blob URL');
             break;
           } else {
             print('Attempt ${attempt + 1}: blob status ${response.statusCode}, bytes=${response.bodyBytes.length}');
@@ -983,7 +984,7 @@ class AudioFileProvider extends ChangeNotifier {
       );
 
       _audios.add(audioFile);
-      print('✓ Web audio file added with path. Total files: ${_audios.length}');
+      print('âœ“ Web audio file added with path. Total files: ${_audios.length}');
     } catch (e) {
       print('ERROR: Failed to save web recorded audio: $e');
     }
@@ -1031,7 +1032,7 @@ class AudioFileProvider extends ChangeNotifier {
 
         // Play the audio
         await _audioPlayer.play(UrlSource(playbackUrl));
-        print('✓ Playing audio from: $playbackUrl');
+        print('âœ“ Playing audio from: $playbackUrl');
       }
       // ---------- MOBILE (new safe path) ----------
       else {
@@ -1039,7 +1040,7 @@ class AudioFileProvider extends ChangeNotifier {
             audioFile.existingPath!.startsWith('http')) {
           // Existing uploaded file (network URL)
           await _audioPlayer.play(UrlSource(audioFile.existingPath!));
-          print('✓ Playing from network URL: ${audioFile.existingPath}');
+          print('âœ“ Playing from network URL: ${audioFile.existingPath}');
         } else if (audioFile.data.isNotEmpty) {
           // Write bytes to temporary file and play
           final dir = await getTemporaryDirectory();
@@ -1051,7 +1052,7 @@ class AudioFileProvider extends ChangeNotifier {
           await tempFile.writeAsBytes(audioFile.data);
 
           await _audioPlayer.play(DeviceFileSource(tempFile.path));
-          print('✓ Playing from temp file: ${tempFile.path}');
+          print('âœ“ Playing from temp file: ${tempFile.path}');
         } else {
           print('ERROR: No audio data available for mobile playback');
           return;
@@ -1120,14 +1121,14 @@ class AudioFileProvider extends ChangeNotifier {
 // Don't forget to dispose of subscriptions in your dispose method:
 /*
 @override
-void dispose() {
+Future<void> close() {
   _playerCompleteSubscription?.cancel();
   _positionChangedSubscription?.cancel();
   _durationChangedSubscription?.cancel();
   _audioPlayer.dispose();
   _audioRecorder.dispose();
   _recordingTimer?.cancel();
-  super.dispose();
+  return super.close();
 }
 */
 
@@ -1154,14 +1155,14 @@ void dispose() {
   }
 
   @override
-  void dispose() {
+  Future<void> close() {
     _playerCompleteSubscription?.cancel();
     _positionChangedSubscription?.cancel();
     _durationChangedSubscription?.cancel();
     _audioPlayer.dispose();
     _audioRecorder.dispose();
     _recordingTimer?.cancel();
-    super.dispose();
+    return super.close();
   }
 }
 

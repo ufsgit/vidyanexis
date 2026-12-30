@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/stock_use_report_model.dart'; // Reusing the model if fields are same
 import 'package:vidyanexis/http/http_requests.dart';
@@ -6,7 +7,7 @@ import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/controller/models/item_list_model.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart';
 
-class StockReturnReportProvider extends ChangeNotifier {
+class StockReturnReportProvider extends BaseControllerCubit {
   List<StockUseReportModel> _reportList = [];
   List<StockUseReportModel> get reportList => _reportList;
   bool _isLoading = false;

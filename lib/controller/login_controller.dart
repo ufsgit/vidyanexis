@@ -1,8 +1,9 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/side_bar_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -17,7 +18,7 @@ import 'package:vidyanexis/helpers/location_tracking_service.dart';
 import 'package:vidyanexis/utils/util_functions.dart';
 import 'package:vidyanexis/main.dart';
 
-class LoginController extends ChangeNotifier {
+class LoginController extends BaseControllerCubit {
   String _userName = '';
   bool _loggedIn = false;
   bool _passwordVisible = false;
@@ -90,8 +91,8 @@ class LoginController extends ChangeNotifier {
         if (data['User_Details_Id'] != null) {
           _loggedIn = true;
           preferences.setBool('IsLoggedIn', loggedIn);
-          final provider = Provider.of<SidebarProvider>(safeContext, listen: false);
-          final settingsProvider = Provider.of<SettingsProvider>(safeContext, listen: false);
+          final provider = safeContext.read<SidebarProvider>();
+          final settingsProvider = safeContext.read<SettingsProvider>();
           settingsProvider.clearSessionCaches();
           provider.initLandingPage(
             jbDefault: settingsProvider.jbDefault,
@@ -102,7 +103,7 @@ class LoginController extends ChangeNotifier {
           if (!kIsWeb) {
             try {
               final locationProvider =
-                  Provider.of<LocationTrackingProvider>(safeContext, listen: false);
+                  safeContext.read<LocationTrackingProvider>();
               locationProvider.startTracking(safeContext);
             } catch (e) {
               if (kDebugMode) {
@@ -114,7 +115,7 @@ class LoginController extends ChangeNotifier {
           // Fetch overdue task count for notifications on login
           try {
             final notificationProvider =
-                Provider.of<NotificationProvider>(safeContext, listen: false);
+                safeContext.read<NotificationProvider>();
             notificationProvider.fetchOverdueTaskCount(context: safeContext);
           } catch (e) {
             if (kDebugMode) {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_outstanding_report_provider.dart';
@@ -19,15 +19,16 @@ class _CustomerOutstandingDashboardListState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<CustomerOutstandingReportProvider>(context, listen: false)
+      context.read<CustomerOutstandingReportProvider>()
           .getReport(context);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CustomerOutstandingReportProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<CustomerOutstandingReportProvider, int>(
+      builder: (context, _) {
+final provider = context.read<CustomerOutstandingReportProvider>();
         if (provider.reportData.isEmpty) {
           return const SizedBox.shrink();
         }

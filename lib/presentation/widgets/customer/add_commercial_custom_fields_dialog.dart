@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/custom_field_by_status.dart';
@@ -22,7 +22,7 @@ class _AddCommercialCustomFieldsDialogState
   void initState() {
     super.initState();
     final provider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     _addedFields = List.from(provider.selectedCommercialFields);
   }
 
@@ -38,7 +38,7 @@ class _AddCommercialCustomFieldsDialogState
     // The user can now add multiple instances of the same field.
 
     final provider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     final selectedField = provider.commercialCustomFields
         .firstWhere((f) => f.customFieldId == _selectedFieldId);
 
@@ -56,7 +56,7 @@ class _AddCommercialCustomFieldsDialogState
 
   void _saveAndClose() {
     final provider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     List<CustomFieldByStatusId> finalSelected = [];
     int minVirtualId = -1000;
@@ -92,7 +92,7 @@ class _AddCommercialCustomFieldsDialogState
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerDetailsProvider>(context);
+    final provider = context.watch<CustomerDetailsProvider>();
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

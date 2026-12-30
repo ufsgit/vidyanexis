@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_app_bar_mobile.dart';
 import 'package:vidyanexis/presentation/widgets/home/side_drawer_mobile.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/enquiry_source_provider.dart';
@@ -30,7 +30,7 @@ class _EnquirySourceSummaryReportScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<EnquirySourceProvider>(context, listen: false);
+          context.read<EnquirySourceProvider>();
       reportsProvider.resetExpandedStates();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '',
           conversionFromDate: '', conversionToDate: '');
@@ -40,7 +40,7 @@ class _EnquirySourceSummaryReportScreenState
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<EnquirySourceProvider>(context);
+    final reportsProvider = context.watch<EnquirySourceProvider>();
 
     // Calculate status totals
     Map<String, int> statusTotals = {};
@@ -197,7 +197,7 @@ class _EnquirySourceSummaryReportScreenState
                     );
                     reportsProvider.getEnquirySummary(context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -260,7 +260,7 @@ class _EnquirySourceSummaryReportScreenState
                   conversionToDate: reportsProvider.formattedConversionToDate,
                 );
                 reportsProvider.getEnquirySummary(context);
-                Provider.of<SidebarProvider>(context, listen: false).stopSearch();
+                context.read<SidebarProvider>().stopSearch();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryBlue,
@@ -782,8 +782,9 @@ class _EnquirySourceSummaryReportScreenState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<EnquirySourceProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<EnquirySourceProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<EnquirySourceProvider>();
           final isSelectedOption = isConversion
               ? reportsProvider.selectedConversionDateFilterIndex
               : reportsProvider.selectedDateFilterIndex;

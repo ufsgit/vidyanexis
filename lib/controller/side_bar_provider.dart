@@ -17,9 +17,11 @@ import 'package:vidyanexis/presentation/pages/settings/lead_users_content.dart';
 import 'package:vidyanexis/presentation/pages/settings/task_type.dart';
 import 'package:vidyanexis/presentation/pages/settings/user_content_page.dart';
 import 'package:vidyanexis/presentation/pages/settings/version_page.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
+import 'package:vidyanexis/core/network/app_session_context.dart';
 
-class SidebarProvider extends ChangeNotifier {
+class SidebarProvider extends BaseControllerCubit {
   SettingsProvider? _settingsProvider;
   bool _hasUserNavigated = false;
   bool get hasUserNavigated => _hasUserNavigated;
@@ -61,6 +63,7 @@ class SidebarProvider extends ChangeNotifier {
       _selectedIndexMobile = 0;
       _menuId = 3;
     }
+    AppSessionContext.setActiveMenuId(_menuId);
     _reportPage = null;
     _replaceLead = true;
     _replaceCustomer = true;
@@ -137,9 +140,8 @@ class SidebarProvider extends ChangeNotifier {
   SettingsProvider? get settingsProvider {
     if (_settingsProvider == null &&
         navigatorKey.currentState?.context != null) {
-      _settingsProvider = Provider.of<SettingsProvider>(
-          navigatorKey.currentState!.context,
-          listen: false);
+      _settingsProvider =
+          navigatorKey.currentState!.context.read<SettingsProvider>();
     }
     return _settingsProvider;
   }
@@ -184,7 +186,7 @@ class SidebarProvider extends ChangeNotifier {
   // Get current page based on context
   // Widget getCurrentPage(BuildContext context) {
   //   final settingsProvider =
-  //       Provider.of<SettingsProvider>(context, listen: false);
+  //       context.read<SettingsProvider>();
   //   final hasDashboardAccess =
   //       settingsProvider.menuIsViewMap[12].toString() == '1';
 
@@ -210,12 +212,12 @@ class SidebarProvider extends ChangeNotifier {
 
   // void onBottomItemTapped(int index, BuildContext context) {
   //   final settingsProvider =
-  //       Provider.of<SettingsProvider>(context, listen: false);
+  //       context.read<SettingsProvider>();
   //   final customerProvider =
-  //       Provider.of<CustomerProvider>(context, listen: false);
+  //       context.read<CustomerProvider>();
   //   final hasDashboardAccess =
   //       settingsProvider.menuIsViewMap[12].toString() == '1';
-  //   final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+  //   final leadsProvider = context.read<LeadsProvider>();
 
   //   // Adjust index based on dashboard access
   //   if (_currentTitle == 'Leads') {
@@ -252,6 +254,7 @@ class SidebarProvider extends ChangeNotifier {
 
   void setMenuId(int index, int menuId) {
     _menuId = menuId;
+    AppSessionContext.setActiveMenuId(menuId);
     if (menuId == 2) {
       _subMenuId = menuList[0].menuId;
     }
@@ -310,10 +313,10 @@ class SidebarProvider extends ChangeNotifier {
 
   // void onDrawerItemTapped(int index, BuildContext context) {
   //   final settingsProvider =
-  //       Provider.of<SettingsProvider>(context, listen: false);
-  //   final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+  //       context.read<SettingsProvider>();
+  //   final leadsProvider = context.read<LeadsProvider>();
   //   final customerProvider =
-  //       Provider.of<CustomerProvider>(context, listen: false);
+  //       context.read<CustomerProvider>();
 
   //   final hasDashboardAccess =
   //       settingsProvider.menuIsViewMap[12].toString() == '1';

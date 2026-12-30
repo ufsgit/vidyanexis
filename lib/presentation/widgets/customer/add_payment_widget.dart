@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/payment_model.dart';
@@ -31,7 +31,7 @@ class _AddPaymentWidgetState extends State<AddPaymentWidget> {
     super.initState();
     // Initialize date with current date if empty
     final provider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     if (provider.paymentDateController.text.isEmpty) {
       provider.paymentDateController.text =
           DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
@@ -55,7 +55,7 @@ class _AddPaymentWidgetState extends State<AddPaymentWidget> {
       final DateTime fullDateTime = DateTime(picked.year, picked.month,
           picked.day, now.hour, now.minute, now.second);
 
-      Provider.of<CustomerDetailsProvider>(context, listen: false)
+      context.read<CustomerDetailsProvider>()
           .paymentDateController
           .text = DateFormat('yyyy-MM-dd HH:mm:ss').format(fullDateTime);
       setState(() {});
@@ -65,7 +65,7 @@ class _AddPaymentWidgetState extends State<AddPaymentWidget> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     return AlertDialog(
       title: Row(

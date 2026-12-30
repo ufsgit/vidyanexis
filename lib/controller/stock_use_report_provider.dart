@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/stock_use_report_model.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -7,7 +8,7 @@ import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/controller/models/item_list_model.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart';
 
-class StockUseReportProvider extends ChangeNotifier {
+class StockUseReportProvider extends BaseControllerCubit {
   List<StockUseReportModel> _reportList = [];
   List<StockUseReportModel> get reportList => _reportList;
   bool _isLoading = false;

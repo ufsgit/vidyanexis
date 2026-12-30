@@ -8,7 +8,7 @@ import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/notification_provider.dart';
 import 'package:vidyanexis/presentation/pages/home/notifications_page.dart';
 import 'package:vidyanexis/presentation/pages/home/task_summary_page.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/presentation/widgets/home/side_drawer_mobile.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -69,13 +69,13 @@ class _DashBoardPageState extends State<DashBoardPage> {
 
       // Safe to call notifyListeners here â€” first frame is already committed
       final dashBoardProvider =
-          Provider.of<DashboardProvider>(context, listen: false);
+          context.read<DashboardProvider>();
       dashBoardProvider.changeTab(0);
 
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       SharedPreferences preferences = await SharedPreferences.getInstance();
       if (!mounted) return;
@@ -132,7 +132,7 @@ class _DashBoardPageState extends State<DashBoardPage> {
 
       if (userId != 0 && mounted) {
         final attendanceProvider =
-            Provider.of<AttendanceReportProvider>(context, listen: false);
+            context.read<AttendanceReportProvider>();
         print('[PERF-RELOAD] Attendance check started in background');
         attendanceProvider.checkIsCheckedIn(userId).then((_) {
           print('[PERF-RELOAD] Attendance check completed in background');
@@ -148,8 +148,8 @@ class _DashBoardPageState extends State<DashBoardPage> {
       _isFirstBuild = false;
     }
     DashboardProvider dashBoardProvider =
-        Provider.of<DashboardProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<DashboardProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     final allowedTabs = <int>[
       if ((settingsProvider.menuIsViewMap[84]).toString() == '1') 6,
@@ -240,8 +240,9 @@ class _DashBoardPageState extends State<DashBoardPage> {
 
     Widget attendanceBtn = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 140),
-      child: Consumer<AttendanceReportProvider>(
-        builder: (context, attendanceProvider, child) {
+      child: BlocBuilder<AttendanceReportProvider, int>(
+        builder: (context, _) {
+final attendanceProvider = context.read<AttendanceReportProvider>();
           if (settingsProvider.menuIsViewMap[26].toString() != '1') {
             return const SizedBox.shrink();
           }
@@ -357,8 +358,9 @@ class _DashBoardPageState extends State<DashBoardPage> {
       ),
     );
 
-    Widget trackingStatusBtn = Consumer<LocationTrackingProvider>(
-      builder: (context, trackingProvider, _) {
+    Widget trackingStatusBtn = BlocBuilder<LocationTrackingProvider, int>(
+      builder: (context, _) {
+final trackingProvider = context.read<LocationTrackingProvider>();
         final isWeb = AppStyles.isWebScreen(context);
         final btnHeight = isWeb ? 38.0 : 74.0;
         final isTracking = trackingProvider.isTracking;
@@ -654,8 +656,9 @@ class _DashBoardPageState extends State<DashBoardPage> {
     showDialog(
       barrierDismissible: false,
       context: context,
-      builder: (contextx) => Consumer<DashboardProvider>(
-        builder: (contextx, dashBoardProvider, child) {
+      builder: (contextx) => BlocBuilder<DashboardProvider, int>(
+        builder: (contextx, _) {
+final dashBoardProvider = contextx.read<DashboardProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
@@ -845,8 +848,9 @@ class _DashBoardPageState extends State<DashBoardPage> {
   // Filters (no date): User, Client, Project Type, Expense Type
   Widget _buildAssignedStaffFilter(
       DashboardProvider dashBoardProvider, int activeTab) {
-    return Consumer<DropDownProvider>(
-      builder: (context, dropDownProvider, child) {
+    return BlocBuilder<DropDownProvider, int>(
+      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
         bool isAdmin = userType == "1" || userType == "0";
         int dropdownValue;
         List<DropdownMenuItem<int>> dropdownItems;
@@ -1040,7 +1044,7 @@ class _DashBoardPageState extends State<DashBoardPage> {
   Widget _buildTaskReports(
       BuildContext context, DashboardProvider dashBoardProvider) {
     // Access DropDownProvider to map names to IDs for navigation
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final dropDownProvider = context.watch<DropDownProvider>();
 
     // Calculate Counts
     int pendingCount = 0;

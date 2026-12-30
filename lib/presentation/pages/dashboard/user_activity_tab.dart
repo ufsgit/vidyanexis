@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
 import 'package:vidyanexis/presentation/widgets/reports/common_report_widgets.dart';
@@ -25,7 +25,7 @@ class _UserActivityTabState extends State<UserActivityTab> {
 
   @override
   Widget build(BuildContext context) {
-    final dashBoardProvider = Provider.of<DashboardProvider>(context);
+    final dashBoardProvider = context.watch<DashboardProvider>();
 
     if (dashBoardProvider.userActivityReport == null &&
         (dashBoardProvider.isLoading || !dashBoardProvider.isUserActivityLoaded)) {
@@ -163,7 +163,7 @@ class _UserActivityTabState extends State<UserActivityTab> {
   }
 
   Widget _buildFilterSwitchButton(BuildContext context) {
-    final dashBoardProvider = Provider.of<DashboardProvider>(context);
+    final dashBoardProvider = context.watch<DashboardProvider>();
     final activeFilter = dashBoardProvider.userActivityDateType;
 
     Widget buildOption(String title, String value) {
@@ -212,7 +212,7 @@ class _UserActivityTabState extends State<UserActivityTab> {
       child: InkWell(
         onTap: filterType != null 
             ? () {
-                Provider.of<DashboardProvider>(context, listen: false)
+                context.read<DashboardProvider>()
                     .fetchAdminDashboardTaskList(filterType);
                 setState(() {
                   _taskPanelCurrentPage = 0;
@@ -502,7 +502,7 @@ class _UserActivityTabState extends State<UserActivityTab> {
                     ),
                   ),
                   onTap: () {
-                    Provider.of<DashboardProvider>(context, listen: false)
+                    context.read<DashboardProvider>()
                         .fetchAdminDashboardTaskList('Assigned', userId: data.userDetailsId);
                     setState(() {
                       _taskPanelCurrentPage = 0;
@@ -518,7 +518,7 @@ class _UserActivityTabState extends State<UserActivityTab> {
                     ),
                   ),
                   onTap: () {
-                    Provider.of<DashboardProvider>(context, listen: false)
+                    context.read<DashboardProvider>()
                         .fetchAdminDashboardTaskList('Completed', userId: data.userDetailsId);
                     setState(() {
                       _taskPanelCurrentPage = 0;
@@ -534,7 +534,7 @@ class _UserActivityTabState extends State<UserActivityTab> {
                     ),
                   ),
                   onTap: () {
-                    Provider.of<DashboardProvider>(context, listen: false)
+                    context.read<DashboardProvider>()
                         .fetchAdminDashboardTaskList('Pending', userId: data.userDetailsId);
                     setState(() {
                       _taskPanelCurrentPage = 0;
@@ -550,7 +550,7 @@ class _UserActivityTabState extends State<UserActivityTab> {
                     ),
                   ),
                   onTap: () {
-                    Provider.of<DashboardProvider>(context, listen: false)
+                    context.read<DashboardProvider>()
                         .fetchAdminDashboardTaskList('Overdue', userId: data.userDetailsId);
                     setState(() {
                       _taskPanelCurrentPage = 0;

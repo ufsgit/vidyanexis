@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/dashboard_count_model.dart';
 import 'package:vidyanexis/controller/models/dashboard_info_model.dart';
@@ -21,7 +22,7 @@ import 'package:vidyanexis/http/loader.dart';
 import 'package:vidyanexis/controller/warrenty_report_provider.dart';
 import 'package:vidyanexis/controller/travel_allowance_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
 
 // Top-level parsing functions for compute()
@@ -101,7 +102,7 @@ List<WorkSummaryReportModel> _parseWorkSummary(List<dynamic> data) {
   return data.map((item) => WorkSummaryReportModel.fromJson(item)).toList();
 }
 
-class DashboardProvider extends ChangeNotifier {
+class DashboardProvider extends BaseControllerCubit {
   int _tabIndex = 0;
   int get tabIndex => _tabIndex;
   final Map<int, bool> _hoverStates = {};
@@ -802,7 +803,7 @@ class DashboardProvider extends ChangeNotifier {
 
     // Sync filters with other providers if needed
     final warrantyProvider =
-        Provider.of<WarrentyReportProvider>(context, listen: false);
+        context.read<WarrentyReportProvider>();
 
     // Sync common filters to Warranty Provider
     warrantyProvider.syncCommonFilters(
@@ -861,7 +862,7 @@ class DashboardProvider extends ChangeNotifier {
       case 10: // Travel Allowance
         try {
           if (SettingsProvider().hasTravelAllowancePermission) {
-            Provider.of<TravelAllowanceProvider>(context, listen: false)
+            context.read<TravelAllowanceProvider>()
                 .fetchTAList(context: context);
           }
         } catch (_) {}
@@ -922,7 +923,7 @@ class DashboardProvider extends ChangeNotifier {
     bool forceRefresh = false,
   }) async {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
 
     final cacheKey =
         '$_formattedFromDate|$_formattedToDate|$_selectedUser|'

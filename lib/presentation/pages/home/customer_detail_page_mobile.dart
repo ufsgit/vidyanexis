@@ -8,7 +8,7 @@ import 'package:vidyanexis/presentation/pages/home/reciept_phone.dart';
 import 'package:vidyanexis/presentation/widgets/customer/forms_tab_widget.dart';
 import 'package:vidyanexis/presentation/widgets/customer/payment_schedule_tab_widget.dart';
 import 'package:vidyanexis/presentation/widgets/customer/payment_tab_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/presentation/widgets/customer/expense_tab_widget.dart';
@@ -64,7 +64,7 @@ class _CustomerDetailPageMobileState extends State<CustomerDetailPageMobile> {
     super.initState();
 
     final settingsprovider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
 
     _buildTabs(settingsprovider);
 
@@ -83,18 +83,18 @@ class _CustomerDetailPageMobileState extends State<CustomerDetailPageMobile> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final leadDetailsProvider =
-          Provider.of<LeadDetailsProvider>(context, listen: false);
+          context.read<LeadDetailsProvider>();
 
       leadDetailsProvider
           .fetchLeadDetails(widget.customerId.toString(), context)
           .then((_) {
+        if (!mounted) return;
         if (leadDetailsProvider.leadDetails != null &&
             leadDetailsProvider.leadDetails!.isNotEmpty) {
           final lead = leadDetailsProvider.leadDetails!.first;
-          final leadsProvider =
-              Provider.of<LeadsProvider>(context, listen: false);
+          final leadsProvider = context.read<LeadsProvider>();
           leadsProvider.getCustomFieldsByEnquiryForId(
             context,
             enquiryForId: lead.enquiryForId,
@@ -207,10 +207,10 @@ class _CustomerDetailPageMobileState extends State<CustomerDetailPageMobile> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsprovider = Provider.of<SettingsProvider>(context);
-    final leadDetailsProvider = Provider.of<LeadDetailsProvider>(context);
+    final settingsprovider = context.watch<SettingsProvider>();
+    final leadDetailsProvider = context.watch<LeadDetailsProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     _buildTabs(settingsprovider);
     if (_selectedIndex >= tabLabels.length) {
@@ -305,10 +305,10 @@ class _CustomerDetailPageMobileState extends State<CustomerDetailPageMobile> {
                     tooltip: 'Edit',
                     onPressed: () async {
                       final leadsProvider =
-                          Provider.of<LeadsProvider>(context, listen: false);
+                          context.read<LeadsProvider>();
                       // await leadsProvider.getLeadDropdowns(context);
                       final dropDownProvider =
-                          Provider.of<DropDownProvider>(context, listen: false);
+                          context.read<DropDownProvider>();
                       if (leadDetailsProvider.leadDetails != null &&
                           leadDetailsProvider.leadDetails!.isNotEmpty) {
                         leadsProvider.enquirySourceController.text =
@@ -343,13 +343,11 @@ class _CustomerDetailPageMobileState extends State<CustomerDetailPageMobile> {
                         content: 'Are you sure you want to delete this Lead?',
                         onCancel: () => Navigator.of(context).pop(),
                         onConfirm: () async {
-                          final leadsProvider = Provider.of<LeadsProvider>(
-                              context,
-                              listen: false);
+                          final leadsProvider = context.read<LeadsProvider>();
                           final customerId = widget.customerId.toString();
 
                           leadsProvider.removeLeadFromList(customerId);
-                          Provider.of<CustomerProvider>(context, listen: false)
+                          context.read<CustomerProvider>()
                               .removeCustomerFromList(customerId);
 
                           await leadsProvider.deleteLead(context, customerId);
@@ -357,8 +355,7 @@ class _CustomerDetailPageMobileState extends State<CustomerDetailPageMobile> {
                           if (context.mounted) {
                             Navigator.pop(context);
                             Navigator.pop(context);
-                            Provider.of<CustomerProvider>(context,
-                                    listen: false)
+                            context.read<CustomerProvider>()
                                 .getSearchCustomersNoContext();
                           }
                         },

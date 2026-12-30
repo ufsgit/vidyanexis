@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -29,8 +29,8 @@ class _TAReportScreenState extends State<TAReportScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final taProvider = Provider.of<TravelAllowanceProvider>(context, listen: false);
-      final dropDownProvider = Provider.of<DropDownProvider>(context, listen: false);
+      final taProvider = context.read<TravelAllowanceProvider>();
+      final dropDownProvider = context.read<DropDownProvider>();
 
       dropDownProvider.getUserDetails(context);
       if (!taProvider.hasFetched) {
@@ -41,9 +41,9 @@ class _TAReportScreenState extends State<TAReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final taProvider = Provider.of<TravelAllowanceProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
+    final taProvider = context.watch<TravelAllowanceProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     // Permission enforcement: using menuIsViewMap (Attendance / Expense report level or fallback)

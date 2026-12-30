@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/custom_field_by_status.dart';
@@ -20,15 +20,16 @@ class _CommercialCustomFieldsTableWidgetState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<CustomerDetailsProvider>(context, listen: false)
+      context.read<CustomerDetailsProvider>()
           .initCommercialTableRow();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CustomerDetailsProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<CustomerDetailsProvider, int>(
+      builder: (context, _) {
+final provider = context.read<CustomerDetailsProvider>();
         final columns = provider.commercialCustomFields;
         if (columns.isEmpty) return const SizedBox.shrink();
 

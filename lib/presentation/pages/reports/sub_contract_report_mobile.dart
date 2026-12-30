@@ -2,7 +2,7 @@ import 'package:vidyanexis/controller/side_bar_provider.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/sub_contract_report_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_widget.dart';
@@ -41,7 +41,7 @@ class _SubContractReportMobileState extends State<SubContractReportMobile> {
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final provider =
-          Provider.of<SubContractReportProvider>(context, listen: false);
+          context.read<SubContractReportProvider>();
       provider.setSearch(query);
       provider.getSubContractReport(context);
     });
@@ -52,9 +52,9 @@ class _SubContractReportMobileState extends State<SubContractReportMobile> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<SubContractReportProvider>(context, listen: false);
+          context.read<SubContractReportProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       dropDownProvider.getUserDetails(context);
       dropDownProvider.getEnquiryFor(context);
       provider.getSubContractReport(context);
@@ -70,7 +70,7 @@ class _SubContractReportMobileState extends State<SubContractReportMobile> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SubContractReportProvider>(context);
+    final provider = context.watch<SubContractReportProvider>();
 
     return Scaffold(
       drawer: const SidebarDrawer(),
@@ -183,8 +183,9 @@ class _SubContractReportMobileState extends State<SubContractReportMobile> {
                         fontWeight: FontWeight.bold,
                         color: Colors.black),
                     const SizedBox(height: 8),
-                    Consumer<DropDownProvider>(
-                      builder: (context, dropDownProvider, child) {
+                    BlocBuilder<DropDownProvider, int>(
+                      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                         return Wrap(
                           spacing: 8.0,
                           runSpacing: 8.0,
@@ -215,8 +216,9 @@ class _SubContractReportMobileState extends State<SubContractReportMobile> {
                         fontWeight: FontWeight.bold,
                         color: Colors.black),
                     const SizedBox(height: 8),
-                    Consumer<DropDownProvider>(
-                      builder: (context, dropDownProvider, child) {
+                    BlocBuilder<DropDownProvider, int>(
+                      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                         return Wrap(
                           spacing: 8.0,
                           runSpacing: 8.0,
@@ -350,7 +352,7 @@ class _SubContractReportMobileState extends State<SubContractReportMobile> {
                   onPressed: () {
                     provider.getSubContractReport(context);
                     provider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -371,8 +373,9 @@ class _SubContractReportMobileState extends State<SubContractReportMobile> {
   void _showDateFilterDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<SubContractReportProvider>(
-        builder: (context, provider, child) {
+      builder: (context) => BlocBuilder<SubContractReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<SubContractReportProvider>();
           return AlertDialog(
             title: const Text('Choose Date'),
             content: Column(

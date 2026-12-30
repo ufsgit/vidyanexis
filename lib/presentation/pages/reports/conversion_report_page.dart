@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:vidyanexis/presentation/widgets/reports/report_list_item.dart';
 import 'package:vidyanexis/utils/extensions.dart';
 import 'package:vidyanexis/presentation/widgets/customer/conversion_details_page.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/side_bar_provider.dart';
@@ -48,11 +48,11 @@ class _ConversionReportPage extends State<ConversionReportPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<ConversionReportProvider>(context, listen: false);
+          context.read<ConversionReportProvider>();
       reportsProvider.setDateFilter('Today');
       reportsProvider.selectDateFilterOption(1); // 1 is 'Today' index
       reportsProvider.getSearchConversionReport(context);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getEnquiryFor(context);
       provider.getEnquirySource(context);
       provider.getAllFollowUpStatus(context, "0");
@@ -63,10 +63,10 @@ class _ConversionReportPage extends State<ConversionReportPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<ConversionReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<ConversionReportProvider>();
+    final provider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Scaffold(
       key: _scaffoldKey,
       drawer: AppStyles.isWebScreen(context) ? null : const SidebarDrawer(),
@@ -74,7 +74,7 @@ class _ConversionReportPage extends State<ConversionReportPage> {
           ? CustomAppBar(
               title: 'Conversion Report',
               onSearchTap: () {
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .startSearch();
                 reportsProvider.toggleFilter();
               },
@@ -83,7 +83,7 @@ class _ConversionReportPage extends State<ConversionReportPage> {
               },
               onClearTap: () {
                 searchController.clear();
-                Provider.of<SidebarProvider>(context, listen: false)
+                context.read<SidebarProvider>()
                     .stopSearch();
                 if (reportsProvider.isFilter) reportsProvider.toggleFilter();
                 reportsProvider.setTaskSearchCriteria(
@@ -1511,8 +1511,9 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 16.0, vertical: 8.0),
-                              child: Consumer<ConversionReportProvider>(
-                                builder: (context, reportsProvider, child) {
+                              child: BlocBuilder<ConversionReportProvider, int>(
+                                builder: (context, _) {
+final reportsProvider = context.read<ConversionReportProvider>();
                                   if (reportsProvider
                                       .conversionReport.isEmpty) {
                                     return Center(
@@ -1614,7 +1615,7 @@ class _ConversionReportPage extends State<ConversionReportPage> {
                     );
                     reportsProvider.getSearchConversionReport(context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -1637,8 +1638,9 @@ void onClickTopButton(BuildContext context) {
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (contextx) => Consumer<ConversionReportProvider>(
-      builder: (contextx, reportsProvider, child) {
+    builder: (contextx) => BlocBuilder<ConversionReportProvider, int>(
+      builder: (contextx, _) {
+final reportsProvider = contextx.read<ConversionReportProvider>();
         return AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),

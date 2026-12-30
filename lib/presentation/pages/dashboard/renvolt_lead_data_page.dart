@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/enums.dart';
 import 'package:vidyanexis/controller/audio_file_provider.dart';
@@ -94,7 +94,7 @@ class _RenvoltLeadDataPageState extends State<RenvoltLeadDataPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       if (dropDownProvider.searchUserDetails.isEmpty) {
         dropDownProvider.getUserDetails(context);
       }
@@ -626,12 +626,12 @@ class _RenvoltLeadDataPageState extends State<RenvoltLeadDataPage> {
   Future<void> _onStatusClick(
       BuildContext context, SearchLeadModel lead) async {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
-    final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
+    final leadsProvider = context.read<LeadsProvider>();
     final audioProvider =
-        Provider.of<AudioFileProvider>(context, listen: false);
+        context.read<AudioFileProvider>();
 
     dropDownProvider.selectedStatusId = int.tryParse(lead.statusId.toString());
     leadsProvider.statusController.text = lead.statusName;
@@ -672,7 +672,7 @@ class _RenvoltLeadDataPageState extends State<RenvoltLeadDataPage> {
   }
 
   Future<void> _fetchLeads({bool isPagination = false}) async {
-    final settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    final settingsProvider = context.read<SettingsProvider>();
     if (!isPagination) {
       setState(() {
         _isLoading = true;
@@ -745,7 +745,7 @@ class _RenvoltLeadDataPageState extends State<RenvoltLeadDataPage> {
           } else {
             // Fallback to DashboardProvider count matching this source
             final dashBoardProvider =
-                Provider.of<DashboardProvider>(context, listen: false);
+                context.read<DashboardProvider>();
             String normalizedSource = widget.source
                 .toLowerCase()
                 .replaceAll('_', '')
@@ -951,8 +951,8 @@ class _RenvoltLeadDataPageState extends State<RenvoltLeadDataPage> {
         .map((w) => w.isNotEmpty ? w[0].toUpperCase() + w.substring(1) : w)
         .join(' ');
 
-    final sideProvider = Provider.of<SidebarProvider>(context);
-    final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final sideProvider = context.watch<SidebarProvider>();
+    final leadsProvider = context.read<LeadsProvider>();
     final isMobile = !AppStyles.isWebScreen(context);
     final double tableHeaderHeight = 50.0;
     final double rowHeight = 35.0;
@@ -1053,10 +1053,12 @@ class _RenvoltLeadDataPageState extends State<RenvoltLeadDataPage> {
                     const Spacer(),
                     _buildDateFilterButton(),
                     const SizedBox(width: 10),
-                    Consumer<DropDownProvider>(
-                      builder: (context, dropDownProvider, _) =>
-                          _buildUserFilterDropdown(dropDownProvider),
-                    ),
+                    BlocBuilder<DropDownProvider, int>(
+                      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
+return 
+                          _buildUserFilterDropdown(dropDownProvider);
+},),
                     const SizedBox(width: 10),
                     SizedBox(
                       width: 240,
@@ -1137,11 +1139,13 @@ class _RenvoltLeadDataPageState extends State<RenvoltLeadDataPage> {
                         children: [
                           _buildDateFilterButton(compact: true),
                           const SizedBox(width: 8),
-                          Consumer<DropDownProvider>(
-                            builder: (context, dropDownProvider, _) =>
+                          BlocBuilder<DropDownProvider, int>(
+                            builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
+return 
                                 _buildUserFilterDropdown(dropDownProvider,
-                                    width: 165),
-                          ),
+                                    width: 165);
+},),
                         ],
                       ),
                     ),

@@ -2,7 +2,7 @@ import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/attendance_report_provider.dart';
@@ -34,7 +34,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<AttendanceReportProvider>(context, listen: false);
+          context.read<AttendanceReportProvider>();
 
       // Default to today
       reportsProvider.setDateFilter('Today');
@@ -50,7 +50,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       );
       reportsProvider.getSearchTaskReport(context);
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getUserDetails(context);
     });
   }
@@ -58,8 +58,8 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<AttendanceReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<AttendanceReportProvider>();
+    final provider = context.watch<DropDownProvider>();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -1155,8 +1155,9 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<AttendanceReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<AttendanceReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<AttendanceReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/lead_details_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -57,8 +57,8 @@ class _TaskCardState extends State<TaskCard> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
     final mappedEnquiryForName = dropDownProvider.getEnquiryForNameById(
         widget.task.enquiryForId, widget.task.enquiryForName);
 
@@ -329,7 +329,7 @@ class _TaskCardState extends State<TaskCard> {
 
           try {
             final leadDetailsProvider =
-                Provider.of<LeadDetailsProvider>(context, listen: false);
+                context.read<LeadDetailsProvider>();
             await leadDetailsProvider
                 .fetchLeadDetailsNoContext(widget.task.customerId.toString());
 
@@ -365,7 +365,7 @@ class _TaskCardState extends State<TaskCard> {
   Widget _buildViewButton(BuildContext context) {
     return CustomActionButton(
       onTap: () {
-        final sideprovider = Provider.of<SidebarProvider>(context, listen: false);
+        final sideprovider = context.read<SidebarProvider>();
         sideprovider.name = 'Customer /';
         Navigator.push(
           context,
@@ -404,7 +404,7 @@ class _TaskCardState extends State<TaskCard> {
       imageColor: AppColors.btnRed,
       onTap: () async {
         final customerDetailsProvider =
-            Provider.of<CustomerDetailsProvider>(context, listen: false);
+            context.read<CustomerDetailsProvider>();
         customerDetailsProvider.customerId = widget.task.customerId.toString();
         customerDetailsProvider.clearTaskDetails();
         Navigator.push(context, MaterialPageRoute(
@@ -427,7 +427,7 @@ class _TaskCardState extends State<TaskCard> {
       imageColor: AppColors.appViolet,
       onTap: () {
         final customerDetailsProvider =
-            Provider.of<CustomerDetailsProvider>(context, listen: false);
+            context.read<CustomerDetailsProvider>();
         customerDetailsProvider.customerId = widget.task.customerId.toString();
         Navigator.push(context, MaterialPageRoute(
           builder: (context) {
@@ -447,7 +447,7 @@ class _TaskCardState extends State<TaskCard> {
       imageColor: AppColors.secondaryBlue,
       onTap: () async {
         final customerDetailsProvider =
-            Provider.of<CustomerDetailsProvider>(context, listen: false);
+            context.read<CustomerDetailsProvider>();
         customerDetailsProvider.customerId = widget.task.customerId.toString();
 
         await customerDetailsProvider.getTaskUsers(widget.task.taskMasterId);
@@ -497,7 +497,7 @@ class _TaskCardState extends State<TaskCard> {
       imageColor: AppColors.bluebutton,
       onTap: () async {
         final customerDetailsProvider =
-            Provider.of<CustomerDetailsProvider>(context, listen: false);
+            context.read<CustomerDetailsProvider>();
         final hasPending = await customerDetailsProvider
             .checkAndWarnPendingApprovalQuotation(
                 widget.task.customerId.toString(), context);

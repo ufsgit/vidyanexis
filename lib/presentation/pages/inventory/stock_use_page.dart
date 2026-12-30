@@ -2,7 +2,7 @@ import 'package:vidyanexis/presentation/widgets/common/common_empty_state.dart';
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -25,7 +25,7 @@ class _StockUsePageState extends State<StockUsePage> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final stockuseprovider =
-          Provider.of<StockUseProvider>(context, listen: false);
+          context.read<StockUseProvider>();
       stockuseprovider.searchItemListStock(context);
       stockuseprovider.searchStockUseList(
           context: context, customerId: widget.customerId.toString());
@@ -35,8 +35,8 @@ class _StockUsePageState extends State<StockUsePage> {
 
   @override
   Widget build(BuildContext context) {
-    final stockuseprovider = Provider.of<StockUseProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final stockuseprovider = context.watch<StockUseProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final isMobile = !AppStyles.isWebScreen(context);
 
     final content = Padding(
@@ -283,8 +283,9 @@ class _StockUsePageState extends State<StockUsePage> {
   void _showDateDialog(BuildContext context, StockUseProvider provider) {
     showDialog(
       context: context,
-      builder: (contextx) => Consumer<StockUseProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<StockUseProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<StockUseProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

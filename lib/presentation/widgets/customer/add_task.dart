@@ -11,7 +11,7 @@ import 'package:mime/mime.dart';
 import 'package:pdf/pdf.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:printing/printing.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -67,9 +67,9 @@ class _TaskCreationWidgetState extends State<TaskCreationWidget> {
 
   void _updateFilteredUsers() {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     if (customerDetailsProvider.selectedTaskType != null) {
       try {
@@ -140,11 +140,11 @@ class _TaskCreationWidgetState extends State<TaskCreationWidget> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       provider.getTaskType(context, fetchUserSpecific: true);
       // Fetch document types for document upload section
       provider.getDocumentType(context);
@@ -444,7 +444,7 @@ class _TaskCreationWidgetState extends State<TaskCreationWidget> {
 
   Future<void> _handleSave() async {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     if (customerDetailsProvider.selectedTaskType != null &&
         customerDetailsProvider.addTaskModel.taskUser != null &&
@@ -531,10 +531,10 @@ class _TaskCreationWidgetState extends State<TaskCreationWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final dropDownProvider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     final double dialogWidth = AppStyles.isWebScreen(context)
         ? MediaQuery.of(context).size.width / 2

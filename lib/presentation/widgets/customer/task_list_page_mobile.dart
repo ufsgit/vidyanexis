@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart' hide StatusUtils;
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_task_mobile.dart';
@@ -31,7 +31,7 @@ class _TaskListPageMobileState extends State<TaskListPageMobile> {
     // _scrollController.addListener(_scrollListener); // uncomment for pagination
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.taskListPageIndex = 1;
       hasMoreData = true;
       customerDetailsProvider.getTaskList(widget.customerId, context);
@@ -49,7 +49,7 @@ class _TaskListPageMobileState extends State<TaskListPageMobile> {
 
   Future<void> loadMoreTasks() async {
     final provider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     setState(() {
       isLoadingMore = true;
     });
@@ -76,7 +76,7 @@ class _TaskListPageMobileState extends State<TaskListPageMobile> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     return Scaffold(
         backgroundColor: AppColors.whiteColor,
@@ -99,15 +99,13 @@ class _TaskListPageMobileState extends State<TaskListPageMobile> {
                             color: const Color(0xFF1E293B),
                           ),
                         ),
-                        if (Provider.of<SettingsProvider>(context,
-                                    listen: false)
+                        if (context.read<SettingsProvider>()
                                 .menuIsSaveMap[13] ==
                             1)
                           GestureDetector(
                             onTap: () {
                               final customerDetailsProvider =
-                                  Provider.of<CustomerDetailsProvider>(context,
-                                      listen: false);
+                                  context.read<CustomerDetailsProvider>();
                               customerDetailsProvider.customerId =
                                   widget.customerId;
                               customerDetailsProvider.clearTaskDetails();

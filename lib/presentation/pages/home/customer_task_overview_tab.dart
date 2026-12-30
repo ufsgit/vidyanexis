@@ -2,7 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -26,7 +26,7 @@ class _CustomerTaskOverviewTabState extends State<CustomerTaskOverviewTab> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       if (provider.customerTaskOverviewTasks.isEmpty &&
           !provider.isTaskOverviewLoading) {
         provider.getCustomerTaskOverview(widget.customerId);
@@ -36,8 +36,9 @@ class _CustomerTaskOverviewTabState extends State<CustomerTaskOverviewTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CustomerDetailsProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<CustomerDetailsProvider, int>(
+      builder: (context, _) {
+final provider = context.read<CustomerDetailsProvider>();
         if (provider.isTaskOverviewLoading) {
           return const Center(
             child: CircularProgressIndicator(),
@@ -131,7 +132,7 @@ class _TaskSummaryCardWidgetState extends State<TaskSummaryCardWidget> {
 
   Future<void> _fetchStatus() async {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final statuses = await dropDownProvider.getStatusByTaskTypeId(
         context, widget.task.taskTypeId.toString(), '3');
 
@@ -248,7 +249,7 @@ class _TaskSummaryCardWidgetState extends State<TaskSummaryCardWidget> {
     return InkWell(
       onTap: () {
         final provider =
-            Provider.of<CustomerDetailsProvider>(context, listen: false);
+            context.read<CustomerDetailsProvider>();
         provider.fetchTaskHistory(task.taskId.toString());
         showDialog(
           context: context,

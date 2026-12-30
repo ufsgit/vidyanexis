@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -29,8 +29,7 @@ class TaskDetailsWidget extends StatefulWidget {
 class _TaskDetailsWidgetState extends State<TaskDetailsWidget> {
   @override
   void initState() {
-    final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(listen: false, context);
+    final customerDetailsProvider = context.read<CustomerDetailsProvider>();
     customerDetailsProvider.taskDetails.clear();
     super.initState();
   }
@@ -38,8 +37,8 @@ class _TaskDetailsWidgetState extends State<TaskDetailsWidget> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     final isWeb = AppStyles.isWebScreen(context);
     final dialogWidth = isWeb

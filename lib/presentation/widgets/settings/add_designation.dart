@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/designation_model.dart';
@@ -34,7 +34,7 @@ class _AddDesignationState extends State<AddDesignation> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final sp = Provider.of<SettingsProvider>(context, listen: false);
+      final sp = context.read<SettingsProvider>();
       sp.designationNameController.clear();
       sp.searchTaskType('', context); // load all task types
 
@@ -54,7 +54,7 @@ class _AddDesignationState extends State<AddDesignation> {
   }
 
   void _toggleSelectAll() {
-    final sp = Provider.of<SettingsProvider>(context, listen: false);
+    final sp = context.read<SettingsProvider>();
     setState(() {
       _selectAll = !_selectAll;
       for (var task in sp.taskType) {
@@ -70,7 +70,7 @@ class _AddDesignationState extends State<AddDesignation> {
   }
 
   void _updateSelectAll() {
-    final sp = Provider.of<SettingsProvider>(context, listen: false);
+    final sp = context.read<SettingsProvider>();
     if (sp.taskType.isEmpty) {
       _selectAll = false;
       return;
@@ -97,7 +97,7 @@ class _AddDesignationState extends State<AddDesignation> {
 
   @override
   Widget build(BuildContext context) {
-    final sp = Provider.of<SettingsProvider>(context);
+    final sp = context.watch<SettingsProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Dialog(

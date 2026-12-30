@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/amc_report_model.dart';
@@ -10,7 +11,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class ReportsProvider extends ChangeNotifier {
+class ReportsProvider extends BaseControllerCubit {
   List<TaskReportModel> _taskReport = [];
   List<TaskReportModel> get taskReport => _taskReport;
   List<ServiceReportModel> _serviceReport = [];

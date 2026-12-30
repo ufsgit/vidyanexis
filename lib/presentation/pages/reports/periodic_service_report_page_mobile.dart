@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/amc_report_provider.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -40,15 +40,15 @@ class _PeriodicServiceReportPageMobileState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<AMCReportProvider>(context, listen: false);
+          context.read<AMCReportProvider>();
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '');
       reportsProvider.getSearchAmcReport(context);
       searchProvider.stopSearch();
       reportsProvider.setFilter(false);
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
     });
@@ -67,7 +67,7 @@ class _PeriodicServiceReportPageMobileState
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final reportsProvider =
-          Provider.of<AMCReportProvider>(context, listen: false);
+          context.read<AMCReportProvider>();
       reportsProvider.setTaskSearchCriteria(
         query,
         reportsProvider.fromDateS,
@@ -83,13 +83,13 @@ class _PeriodicServiceReportPageMobileState
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<AMCReportProvider>(context);
-    // final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<AMCReportProvider>();
+    // final provider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
-    final customerProvider = Provider.of<CustomerProvider>(context);
-    final leadProvider = Provider.of<LeadsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
+    final customerProvider = context.watch<CustomerProvider>();
+    final leadProvider = context.watch<LeadsProvider>();
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       drawer: const SidebarDrawer(),
@@ -152,8 +152,9 @@ class _PeriodicServiceReportPageMobileState
                         fontWeight: FontWeight.bold,
                         color: AppColors.textBlack),
                     const SizedBox(height: 8),
-                    Consumer<DropDownProvider>(
-                      builder: (context, dropDownProvider, child) {
+                    BlocBuilder<DropDownProvider, int>(
+                      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                         return Wrap(
                           spacing: 8.0,
                           runSpacing: 8.0,
@@ -240,8 +241,9 @@ class _PeriodicServiceReportPageMobileState
                         fontWeight: FontWeight.bold,
                         color: AppColors.textBlack),
                     const SizedBox(height: 8),
-                    Consumer<DropDownProvider>(
-                      builder: (context, dropDownProvider, child) {
+                    BlocBuilder<DropDownProvider, int>(
+                      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                         return Wrap(
                           spacing: 8.0,
                           runSpacing: 8.0,
@@ -393,7 +395,7 @@ class _PeriodicServiceReportPageMobileState
                   onPressed: () {
                     reportsProvider.getSearchAmcReport(context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -415,8 +417,9 @@ class _PeriodicServiceReportPageMobileState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<AMCReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<AMCReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<AMCReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

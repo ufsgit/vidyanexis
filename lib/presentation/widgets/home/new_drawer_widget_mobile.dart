@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/field_value_model.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_field_section_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/constants/enums.dart';
@@ -93,8 +93,8 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   List<SearchLeadStatusModel> _filteredTransferStatuses = [];
   // void _validateAndSubmit() {
   //   final dropDownProvider =
-  //       Provider.of<DropDownProvider>(context, listen: false);
-  //   final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+  //       context.read<DropDownProvider>();
+  //   final leadProvider = context.read<LeadsProvider>();
   //   dropDownProvider.setShowValidation(true);
 
   //   if (dropDownProvider.isFormValid(
@@ -116,10 +116,10 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
     setState(() => _isProcessingClick = true);
     try {
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+          context.read<DropDownProvider>();
+      final leadProvider = context.read<LeadsProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       // Validation checks
       if (!_validateForm(leadProvider, dropDownProvider)) {
@@ -236,7 +236,7 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   bool _validateForm(
       LeadsProvider leadProvider, DropDownProvider dropDownProvider) {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     String? errorMessage;
     int? errorTab;
     final validation = customFieldLeadStatusKey.currentState?.validateForm();
@@ -371,9 +371,9 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   }
 
   void _onDrawerClosed(BuildContext context) {
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     leadProvider.clearAllLeadControllers(context);
     dropDownProvider.resetFields();
     dropDownProvider.resetLeadFormState();
@@ -417,7 +417,7 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _leadNameFocusNode.requestFocus();
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+      final leadProvider = context.read<LeadsProvider>();
       if (widget.isEdit) {
         if (leadProvider.followUpDateController.text.isNotEmpty) {
           try {
@@ -435,9 +435,9 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
       }
 
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       // Reset selection state for new lead (moved from button onPressed)
       if (!widget.isEdit) {
@@ -817,7 +817,7 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
     if (_isScrollingProgrammatically) return;
 
     final settingsProviderScroll =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final List<Map<String, dynamic>> sections = [
       {'key': _basicDetailsKey},
       if (settingsProviderScroll.menuIsViewMap[205] == 1)
@@ -1023,7 +1023,7 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final List<Map<String, dynamic>> tabs = [
       {
         'title': 'Basic details',
@@ -1069,8 +1069,9 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
 
     final displayLogo = settingsProvider.displayLogo;
 
-    return Consumer<DropDownProvider>(
-      builder: (context, dropDownProvider, child) {
+    return BlocBuilder<DropDownProvider, int>(
+      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: AppBar(
@@ -1182,13 +1183,13 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   }
 
   Widget buildFollowupDetails() {
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final leadDetailsProvider =
-        Provider.of<LeadDetailsProvider>(context, listen: false);
+        context.read<LeadDetailsProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     return Column(
       children: [
         Column(
@@ -1611,8 +1612,9 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
             if (dropDownProvider.selectedFollowUpId != null &&
                 dropDownProvider.selectedFollowUpId != 0)
               // customFieldSection(),
-              Consumer<LeadsProvider>(
-                builder: (context, leadProvider, child) {
+              BlocBuilder<LeadsProvider, int>(
+                builder: (context, _) {
+final leadProvider = context.read<LeadsProvider>();
                   if (leadProvider.isLoadingCustomFields) {
                     return const Center(child: CircularProgressIndicator());
                   } else if (leadProvider.customFieldList.isNotEmpty) {
@@ -1696,11 +1698,11 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   }
 
   Widget buildAdditionalDetails() {
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final leadDetailsProvider =
-        Provider.of<LeadDetailsProvider>(context, listen: false);
+        context.read<LeadDetailsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     return Column(
       children: [
         CustomTextfieldWidgetMobile(
@@ -1853,11 +1855,12 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
 
   Widget buildMoreInfo() {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     if (dropDownProvider.selectedEnquiryForId != null &&
         dropDownProvider.selectedEnquiryForId != 0) {
-      return Consumer<LeadsProvider>(
-        builder: (context, leadProvider, child) {
+      return BlocBuilder<LeadsProvider, int>(
+        builder: (context, _) {
+final leadProvider = context.read<LeadsProvider>();
           if (leadProvider.isLoadingEnquiryCustomFields) {
             return const Center(child: CircularProgressIndicator());
           } else {
@@ -1912,13 +1915,13 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   }
 
   Widget buildDocumentsDetails() {
-    final imageUploadProvider = Provider.of<ImageUploadProvider>(context);
+    final imageUploadProvider = context.watch<ImageUploadProvider>();
 
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final leadDetailsProvider =
-        Provider.of<LeadDetailsProvider>(context, listen: false);
+        context.read<LeadDetailsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     return Column(
       children: [
         //aadhar
@@ -2325,15 +2328,15 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   }
 
   Widget buildAddressDetails() {
-    final imageUploadProvider = Provider.of<ImageUploadProvider>(context);
+    final imageUploadProvider = context.watch<ImageUploadProvider>();
 
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final leadDetailsProvider =
-        Provider.of<LeadDetailsProvider>(context, listen: false);
+        context.read<LeadDetailsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     return Column(
       children: [
         CustomTextfieldWidgetMobile(
@@ -2486,9 +2489,9 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   }
 
   Widget buildProjectDetails() {
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final leadProvider = context.read<LeadsProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2532,13 +2535,13 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   }
 
   Widget buildCostDetails() {
-    final imageUploadProvider = Provider.of<ImageUploadProvider>(context);
+    final imageUploadProvider = context.watch<ImageUploadProvider>();
 
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final leadDetailsProvider =
-        Provider.of<LeadDetailsProvider>(context, listen: false);
+        context.read<LeadDetailsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     return Column(
       children: [
         Row(
@@ -2748,11 +2751,11 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   }
 
   Widget buildInverterAndPanelDetails() {
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadProvider = context.read<LeadsProvider>();
     final leadDetailsProvider =
-        Provider.of<LeadDetailsProvider>(context, listen: false);
+        context.read<LeadDetailsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     return Column(
       children: [
         // Row(
@@ -3018,13 +3021,13 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
   }
 
   Widget buildBasicDetails() {
-    final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final leadProvider = context.read<LeadsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     final leadDetailsProvider =
-        Provider.of<LeadDetailsProvider>(context, listen: false);
+        context.read<LeadDetailsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     return Column(
       children: [
         CustomTextfieldWidgetMobile(
@@ -3524,8 +3527,9 @@ class _NewLeadDrawerMobileWidgetState extends State<NewLeadDrawerMobileWidget> {
         if (!settingsProvider.isJbMoreInfoEnabled)
           if (dropDownProvider.selectedEnquiryForId != null &&
               dropDownProvider.selectedEnquiryForId != 0)
-            Consumer<LeadsProvider>(
-            builder: (context, leadProvider, child) {
+            BlocBuilder<LeadsProvider, int>(
+            builder: (context, _) {
+final leadProvider = context.read<LeadsProvider>();
               if (leadProvider.isLoadingEnquiryCustomFields) {
                 return const Center(child: CircularProgressIndicator());
               } else {

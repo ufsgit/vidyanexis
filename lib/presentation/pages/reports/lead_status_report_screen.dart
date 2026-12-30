@@ -6,7 +6,7 @@ import 'package:vidyanexis/presentation/widgets/home/custom_text_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -36,7 +36,7 @@ class _LeadStatusReportScreenState extends State<LeadStatusReportScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<LeadStatusReportProvider>(context, listen: false);
+          context.read<LeadStatusReportProvider>();
 
       provider.fetchReportData(context);
     });
@@ -59,7 +59,7 @@ class _LeadStatusReportScreenState extends State<LeadStatusReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<LeadStatusReportProvider>(context);
+    final provider = context.watch<LeadStatusReportProvider>();
     return Scaffold(
       backgroundColor: AppColors.scaffoldColor,
       drawer: AppStyles.isWebScreen(context) ? null : const SidebarDrawer(),
@@ -75,8 +75,9 @@ class _LeadStatusReportScreenState extends State<LeadStatusReportScreen> {
               onSearch: (query) {},
               showSearch: false,
             ),
-      body: Consumer<LeadStatusReportProvider>(
-        builder: (context, provider, child) {
+      body: BlocBuilder<LeadStatusReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<LeadStatusReportProvider>();
           if (AppStyles.isWebScreen(context)) {
             return SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
@@ -420,8 +421,9 @@ class _LeadStatusReportScreenState extends State<LeadStatusReportScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<LeadStatusReportProvider>(
-        builder: (contextx, provider, child) {
+      builder: (contextx) => BlocBuilder<LeadStatusReportProvider, int>(
+        builder: (contextx, _) {
+final provider = contextx.read<LeadStatusReportProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -22,7 +22,7 @@ class _PaymentTabWidgetState extends State<PaymentTabWidget> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       if (provider.paymentList.isEmpty && !provider.isPaymentListLoading) {
         provider.getPaymentListApi(widget.customerId, context);
       }
@@ -32,7 +32,7 @@ class _PaymentTabWidgetState extends State<PaymentTabWidget> {
   @override
   Widget build(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     // Filter logic if needed, but for now we show all "receipts" as payments
     // If we wanted to distinguish between "Receipt" and "Payment" strictly, we might need a dedicated flag in the backend or unique description prefix.
@@ -57,7 +57,7 @@ class _PaymentTabWidgetState extends State<PaymentTabWidget> {
                           color: const Color(0xFF1E293B),
                         ),
                       ),
-                      if (Provider.of<SettingsProvider>(context, listen: false)
+                      if (context.read<SettingsProvider>()
                               .menuIsSaveMap[81] ==
                           1)
                         if (AppStyles.isWebScreen(context) == false)

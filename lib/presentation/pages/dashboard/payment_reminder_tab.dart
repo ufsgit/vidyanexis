@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/bloc_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -29,9 +30,9 @@ class _PaymentReminderTabState extends State<PaymentReminderTab> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider =
-          Provider.of<WarrentyReportProvider>(context, listen: false);
+          context.read<WarrentyReportProvider>();
       final dropdownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       dropdownProvider.getUserDetails(context);
       provider.getPaymentReminders(context);
@@ -46,9 +47,9 @@ class _PaymentReminderTabState extends State<PaymentReminderTab> {
 
   void _navigateToCustomerDetails(BuildContext context, int customerId) {
     if (AppStyles.isWebScreen(context)) {
-      final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+      final sideProvider = context.read<SidebarProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       int index = 0;
       if (settingsProvider.menuIsViewMap[12].toString() == '1') {
@@ -222,8 +223,8 @@ class _PaymentReminderTabState extends State<PaymentReminderTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<WarrentyReportProvider, DropDownProvider>(
-      builder: (context, provider, dropdownProvider, child) {
+    return BlocBuilder2<WarrentyReportProvider, int, DropDownProvider, int>(
+      builder: (context, provider, dropdownProvider) {
         final totalOutstanding =
             _calculateTotalOutstanding(provider.paymentReminderList);
 

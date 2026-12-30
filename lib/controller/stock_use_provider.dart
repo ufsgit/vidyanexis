@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -6,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:mime/mime.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -27,7 +28,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/main.dart';
 import 'package:vidyanexis/utils/extensions.dart';
 
-class StockUseProvider extends ChangeNotifier {
+class StockUseProvider extends BaseControllerCubit {
   String _selectedMenu = 'Item';
   String get selectedMenu => _selectedMenu;
   final TextEditingController customerController = TextEditingController();
@@ -129,9 +130,7 @@ class StockUseProvider extends ChangeNotifier {
   final TextEditingController searchPaymentController = TextEditingController();
   int? _selectedItemStockUseId;
   int? get selectedItemStockUseId => _selectedItemStockUseId;
-  final customerDetailsProvider = Provider.of<CustomerDetailsProvider>(
-      navigatorKey.currentState!.context,
-      listen: false);
+  final customerDetailsProvider = navigatorKey.currentState!.context.read<CustomerDetailsProvider>();
   int? _selectedItemReturnId;
   int? get selectedItemReturnId => _selectedItemReturnId;
   List<StockUseModel> _stockUseList = [];
@@ -1029,7 +1028,7 @@ class StockUseProvider extends ChangeNotifier {
   void updateItemSerialNo(int index, String value) {
     if (index >= 0 && index < stockUseItems.length) {
       stockUseItems[index].serialNo = value;
-      // NO notifyListeners() – prevents focus jump
+      // NO notifyListeners() â€“ prevents focus jump
     }
   }
 
@@ -1317,7 +1316,7 @@ class StockUseProvider extends ChangeNotifier {
           Navigator.pop(context);
         }
 
-        // Refresh list in background (don’t block closing)
+        // Refresh list in background (donâ€™t block closing)
         searchStockUseList(
           context: context,
           customerId: customerId.toString(),
@@ -1690,8 +1689,8 @@ class StockUseProvider extends ChangeNotifier {
       if (response!.statusCode == 200) {
         final data = response.data;
         searchExpense('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1735,8 +1734,8 @@ class StockUseProvider extends ChangeNotifier {
         final data = response.data;
         searchStockList(context);
         clearStockFormFields();
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2244,8 +2243,8 @@ class StockUseProvider extends ChangeNotifier {
       if (response!.statusCode == 200) {
         final data = response.data;
         customerDetailsProvider.getPaymentListApi('', context);
-        Navigator.pop(context);
         Loader.stopLoader(context);
+        if (context.mounted) Navigator.pop(context);
         print(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(

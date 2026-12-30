@@ -9,7 +9,8 @@ import 'package:vidyanexis/presentation/pages/reports/lead_report_mobile.dart';
 import 'package:vidyanexis/presentation/widgets/customer/add_follow_up_dialog.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_button_widget.dart';
 import 'package:vidyanexis/utils/csv_function.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/bloc_widgets.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/leads_provider.dart';
@@ -52,12 +53,12 @@ class _LeadsPageReportState extends State<LeadPageReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final leadReportProvider =
-          Provider.of<LeadReportProvider>(context, listen: false);
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+          context.read<LeadReportProvider>();
+      final provider = context.read<DropDownProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final reportsProvider =
-          Provider.of<TaskReportProvider>(context, listen: false);
+          context.read<TaskReportProvider>();
       reportsProvider.setTaskSearchCriteria('', '', '', '', '', '');
       if (!widget.fromDashBoard) {
         leadReportProvider.setStatus(0);
@@ -91,8 +92,8 @@ class _LeadsPageReportState extends State<LeadPageReport> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final leadReportProvider = Provider.of<LeadReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final leadReportProvider = context.watch<LeadReportProvider>();
+    final provider = context.watch<DropDownProvider>();
 
     final screenHeight = MediaQuery.of(context).size.height;
     const headerHeight = 60;
@@ -1379,11 +1380,7 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                                                             Loader.showLoader(
                                                                 context);
                                                             try {
-                                                              await Provider.of<
-                                                                          LeadDetailsProvider>(
-                                                                      context,
-                                                                      listen:
-                                                                          false)
+                                                              await context.read<LeadDetailsProvider>()
                                                                   .fetchLeadDetails(
                                                                       lead.customerId
                                                                           .toString(),
@@ -1411,23 +1408,11 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                                                                   : '';
 
                                                               final leadsProvider =
-                                                                  Provider.of<
-                                                                          LeadsProvider>(
-                                                                      context,
-                                                                      listen:
-                                                                          false);
+                                                                  context.read<LeadsProvider>();
                                                               final dropDownProvider =
-                                                                  Provider.of<
-                                                                          DropDownProvider>(
-                                                                      context,
-                                                                      listen:
-                                                                          false);
+                                                                  context.read<DropDownProvider>();
                                                               final settingsProvider =
-                                                                  Provider.of<
-                                                                          SettingsProvider>(
-                                                                      context,
-                                                                      listen:
-                                                                          false);
+                                                                  context.read<SettingsProvider>();
 
                                                               leadsProvider
                                                                   .setCutomerId(
@@ -1548,7 +1533,7 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                           viewFollowUp = false;
                         });
 
-                        Provider.of<LeadsProvider>(context, listen: false)
+                        context.read<LeadsProvider>()
                             .setCutomerId(int.parse(
                                 leadReportProvider.customerId.toString()));
 
@@ -1583,8 +1568,9 @@ class _LeadsPageReportState extends State<LeadPageReport> {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<LeadReportProvider>(
-        builder: (context, leadReportProvider, child) {
+      builder: (context) => BlocBuilder<LeadReportProvider, int>(
+        builder: (context, _) {
+final leadReportProvider = context.read<LeadReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
@@ -1806,8 +1792,9 @@ class _LeadsPageReportState extends State<LeadPageReport> {
   }
 
   Widget _buildPaginationControls(BuildContext context) {
-    return Consumer<LeadReportProvider>(
-      builder: (context, provider, child) {
+    return BlocBuilder<LeadReportProvider, int>(
+      builder: (context, _) {
+final provider = context.read<LeadReportProvider>();
         if (provider.totalPages <= 0) return const SizedBox.shrink();
 
         return Container(
@@ -1893,11 +1880,11 @@ class _LeadsPageReportState extends State<LeadPageReport> {
 
   void _showTransferDialog(BuildContext parentContext) {
     final leadReportProvider =
-        Provider.of<LeadReportProvider>(parentContext, listen: false);
+        parentContext.read<LeadReportProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(parentContext, listen: false);
+        parentContext.read<SettingsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(parentContext, listen: false);
+        parentContext.read<DropDownProvider>();
 
     if (leadReportProvider.selectedLeadIds.isEmpty) {
       ScaffoldMessenger.of(parentContext).showSnackBar(
@@ -1944,9 +1931,8 @@ class _LeadsPageReportState extends State<LeadPageReport> {
                   ? 800
                   : MediaQuery.of(context).size.width * 0.9,
               child: SingleChildScrollView(
-                child: Consumer2<DropDownProvider, SettingsProvider>(
-                  builder:
-                      (context, dropDownProvider, settingsProvider, child) {
+                child: BlocBuilder2<DropDownProvider, int, SettingsProvider, int>(
+                  builder: (context, dropDownProvider, settingsProvider) {
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.start,

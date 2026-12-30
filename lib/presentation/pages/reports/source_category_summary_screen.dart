@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -46,9 +46,9 @@ class _SourceCategorySummaryReportScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<SourceCategorySummaryProvider>(context, listen: false);
+          context.read<SourceCategorySummaryProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       dropDownProvider.getEnquirySource(context);
       provider.fetchEnquirySources(context);
       provider.clearAllFilters();
@@ -91,7 +91,7 @@ class _SourceCategorySummaryReportScreenState
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SourceCategorySummaryProvider>(context);
+    final provider = context.watch<SourceCategorySummaryProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -461,8 +461,9 @@ class _SourceCategorySummaryReportScreenState
               //   ),
 
               // Enquiry Source Dropdown
-              Consumer<DropDownProvider>(
-                builder: (context, dropDownProvider, child) {
+              BlocBuilder<DropDownProvider, int>(
+                builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                   final rawSources = provider.enquirySources.isNotEmpty
                       ? provider.enquirySources
                       : dropDownProvider.enquiryData;

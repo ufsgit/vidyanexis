@@ -1,7 +1,7 @@
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/balance_report_provider.dart';
@@ -33,15 +33,15 @@ class _BalanceReportPageState extends State<BalanceReportPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final balanceProvider =
-          Provider.of<BalanceReportProvider>(context, listen: false);
+          context.read<BalanceReportProvider>();
       balanceProvider.getBalanceReport(context);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final balanceProvider = Provider.of<BalanceReportProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final balanceProvider = context.watch<BalanceReportProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
     bool isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(

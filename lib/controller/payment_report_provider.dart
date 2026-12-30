@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
@@ -10,7 +11,7 @@ import 'package:vidyanexis/controller/models/outstanding_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class PaymentReportProvider with ChangeNotifier {
+class PaymentReportProvider extends BaseControllerCubit {
   List<PaymentReportModel> paymentReportList = [];
   List<UpcomingPaymentReportModel> upcomingPaymentReportList = [];
   List<TotalOutstandingReportModel> totalOutstandingReportList = [];

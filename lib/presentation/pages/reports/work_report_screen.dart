@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -39,9 +39,9 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<WorkReportProvider>(context, listen: false);
+          context.read<WorkReportProvider>();
       final workSummaryProvider =
-          Provider.of<WorkSummaryProvider>(context, listen: false);
+          context.read<WorkSummaryProvider>();
       //pass date from work summary to work report
       reportsProvider.selectDateFilterOption(null);
 
@@ -63,7 +63,7 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
       //
       reportsProvider.getSearchTaskReport(widget.userId, context);
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
       provider.getFollowUpStatus(context, '0');
@@ -82,10 +82,10 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<WorkReportProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final reportsProvider = context.watch<WorkReportProvider>();
+    final provider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     return Scaffold(
       key: _scaffoldKey,
       appBar: AppStyles.isWebScreen(context)
@@ -932,8 +932,9 @@ class _WorkReportScreenState extends State<WorkReportScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<WorkReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<WorkReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<WorkReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

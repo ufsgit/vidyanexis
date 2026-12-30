@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -20,7 +20,7 @@ class _TaskTypeContentState extends State<TaskTypeContent> {
 
   @override
   void initState() {
-    settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    settingsProvider = context.read<SettingsProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       settingsProvider.searchEnquiryForData('', context);
       settingsProvider.searchTaskType('', context,
@@ -72,7 +72,7 @@ class _TaskTypeContentState extends State<TaskTypeContent> {
   Widget build(BuildContext context) {
     final isWeb = AppStyles.isWebScreen(context);
     const double minContentWidth = 800.0;
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return LayoutBuilder(
       builder: (context, constraints) {

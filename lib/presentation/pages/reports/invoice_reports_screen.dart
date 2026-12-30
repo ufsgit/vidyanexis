@@ -2,7 +2,7 @@ import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -37,9 +37,9 @@ class _InvoiceReportsScreen extends State<InvoiceReportsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<InvoiceReportProvider>(context, listen: false);
+          context.read<InvoiceReportProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       reportsProvider.setDateFilter('Today');
       reportsProvider.selectDateFilterOption(1); // 1 is 'Today' index
@@ -47,7 +47,7 @@ class _InvoiceReportsScreen extends State<InvoiceReportsScreen> {
       dropDownProvider.getEnquirySource(context);
       dropDownProvider.getEnquiryFor(context);
 
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getAMCStatus(context);
       provider.getUserDetails(context);
     });
@@ -56,10 +56,10 @@ class _InvoiceReportsScreen extends State<InvoiceReportsScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<InvoiceReportProvider>(context);
+    final reportsProvider = context.watch<InvoiceReportProvider>();
 
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
-    final leadProvider = Provider.of<LeadsProvider>(context);
+    final dropDownProvider = context.watch<DropDownProvider>();
+    final leadProvider = context.watch<LeadsProvider>();
     return Scaffold(
       key: _scaffoldKey,
       drawer: AppStyles.isWebScreen(context) ? null : const SidebarDrawer(),
@@ -1714,8 +1714,9 @@ class _InvoiceReportsScreen extends State<InvoiceReportsScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<InvoiceReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<InvoiceReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<InvoiceReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

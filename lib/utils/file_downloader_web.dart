@@ -46,12 +46,20 @@ class FileDownloader {
   }
 
   static Future<String> saveFile(dynamic bytes, String fileName) async {
-    final blob = html.Blob([bytes]);
+    final mimeType = fileName.toLowerCase().endsWith('.pdf')
+        ? 'application/pdf'
+        : 'application/octet-stream';
+    final blob = html.Blob([bytes], mimeType);
     final url = html.Url.createObjectUrlFromBlob(blob);
     final anchor = html.AnchorElement(href: url)
       ..setAttribute('download', fileName)
-      ..click();
-    html.Url.revokeObjectUrl(url);
+      ..style.display = 'none';
+    html.document.body?.append(anchor);
+    anchor.click();
+    anchor.remove();
+    Future.delayed(const Duration(seconds: 2), () {
+      html.Url.revokeObjectUrl(url);
+    });
     return fileName;
   }
 }

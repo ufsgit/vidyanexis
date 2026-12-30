@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -6,7 +7,7 @@ import 'package:vidyanexis/controller/models/duplicate_entry_attempts_model.dart
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 
-class DuplicateEntryAttemptsProvider extends ChangeNotifier {
+class DuplicateEntryAttemptsProvider extends BaseControllerCubit {
   List<DuplicateEntryAttemptsModel> _reports = [];
 
   List<DuplicateEntryAttemptsModel> get reports => _reports;
@@ -44,7 +45,7 @@ class DuplicateEntryAttemptsProvider extends ChangeNotifier {
   String _searchQuery = '';
   String get searchQuery => _searchQuery;
 
-  // ─── Pagination ───────────────────────────────────────────────────────────
+  // â”€â”€â”€ Pagination â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   static const int pageSize = 10;
 
   int _startLimit = 1;
@@ -102,7 +103,7 @@ class DuplicateEntryAttemptsProvider extends ChangeNotifier {
     'Aadhaar',
   ];
 
-  // ─── Filter Toggles ───────────────────────────────────────────────────────
+  // â”€â”€â”€ Filter Toggles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   void toggleFilter() {
     _isFilter = !_isFilter;
@@ -127,7 +128,7 @@ class DuplicateEntryAttemptsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ─── Date Filters ─────────────────────────────────────────────────────────
+  // â”€â”€â”€ Date Filters â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   void selectDateFilterOption(int? index) {
     _selectedDateFilterIndex = index;
@@ -179,7 +180,7 @@ class DuplicateEntryAttemptsProvider extends ChangeNotifier {
     }
   }
 
-  // ─── API Fetch ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€ API Fetch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   Future<void> fetchReports(BuildContext context,
       {bool isWebPagination = false}) async {
@@ -249,7 +250,7 @@ class DuplicateEntryAttemptsProvider extends ChangeNotifier {
     }
   }
 
-  // ─── Reset ─────────────────────────────────────────────────────────────────
+  // â”€â”€â”€ Reset â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   void clearFilters(BuildContext context) {
     _fromDate = null;

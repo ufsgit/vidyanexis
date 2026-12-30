@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_app_bar_mobile.dart';
 import 'package:vidyanexis/presentation/widgets/home/side_drawer_mobile.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/employee_sales_report_provider.dart';
@@ -40,7 +40,7 @@ class _EmployeeSalesCustomerReportScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reportsProvider =
-          Provider.of<EmployeeSalesReportProvider>(context, listen: false);
+          context.read<EmployeeSalesReportProvider>();
       reportsProvider.clearAllFilters();
       reportsProvider.getEmployeeSalesReport(context);
     });
@@ -48,7 +48,7 @@ class _EmployeeSalesCustomerReportScreenState
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<EmployeeSalesReportProvider>(context);
+    final reportsProvider = context.watch<EmployeeSalesReportProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
 
@@ -156,7 +156,7 @@ class _EmployeeSalesCustomerReportScreenState
                         .setTaskSearchCriteria(searchController.text);
                     reportsProvider.getEmployeeSalesReport(context);
                     reportsProvider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -478,8 +478,9 @@ class _EmployeeSalesCustomerReportScreenState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<EmployeeSalesReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<EmployeeSalesReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<EmployeeSalesReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vidyanexis/controller/notification_provider.dart';
 import 'package:vidyanexis/presentation/widgets/notification_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class NotificationOverlay extends StatelessWidget {
   const NotificationOverlay({super.key});
@@ -11,8 +11,9 @@ class NotificationOverlay extends StatelessWidget {
     return Positioned(
       top: 16,
       right: 16,
-      child: Consumer<NotificationProvider>(
-        builder: (context, provider, child) {
+      child: BlocBuilder<NotificationProvider, int>(
+        builder: (context, _) {
+final provider = context.read<NotificationProvider>();
           if (provider.notifications.isEmpty) {
             return const SizedBox.shrink();
           }

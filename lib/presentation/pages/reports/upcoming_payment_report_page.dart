@@ -1,7 +1,7 @@
 import 'package:vidyanexis/presentation/widgets/common/custom_filter_button.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/payment_report_provider.dart';
@@ -38,7 +38,7 @@ class _UpcomingPaymentReportPageState extends State<UpcomingPaymentReportPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<PaymentReportProvider>(context, listen: false);
+          context.read<PaymentReportProvider>();
 
       // Initialize filters
       provider.selectedCustomerId = null;
@@ -54,7 +54,7 @@ class _UpcomingPaymentReportPageState extends State<UpcomingPaymentReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<PaymentReportProvider>(context);
+    final provider = context.watch<PaymentReportProvider>();
     bool isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -366,8 +366,9 @@ class _UpcomingPaymentReportPageState extends State<UpcomingPaymentReportPage> {
   void onClickTopButton(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<PaymentReportProvider>(
-        builder: (context, provider, child) {
+      builder: (context) => BlocBuilder<PaymentReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<PaymentReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

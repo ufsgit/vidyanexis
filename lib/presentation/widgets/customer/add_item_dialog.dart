@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
@@ -30,10 +30,10 @@ class _AddItemDialogState extends State<AddItemDialog> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       if (provider.isQuotationFieldVisible(103)) {
         final expenseProvider =
-            Provider.of<ExpenseProvider>(context, listen: false);
+            context.read<ExpenseProvider>();
         if (expenseProvider.itemList.isEmpty) {
           expenseProvider.searchItemList(context: context, isFilter: false);
         }
@@ -43,9 +43,9 @@ class _AddItemDialogState extends State<AddItemDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerDetailsProvider>(context);
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final provider = context.watch<CustomerDetailsProvider>();
+    final expenseProvider = context.watch<ExpenseProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final bool isAmountEditable = settingsProvider.quotationItemAdhyaglobal == 1;
 
     return Dialog(

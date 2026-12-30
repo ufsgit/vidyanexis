@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/work_completion_report_model.dart';
@@ -6,7 +7,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class WorkCompletionReportProvider extends ChangeNotifier {
+class WorkCompletionReportProvider extends BaseControllerCubit {
   List<WorkCompletionReportModel> _reports = [];
   List<WorkCompletionReportModel> _filteredReports = [];
 

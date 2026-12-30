@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer' as dev;
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -41,7 +41,7 @@ class _AddAttendanceWidgetState extends State<AddAttendanceWidget> {
     }
 
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     if (dropDownProvider.selectedUserId == null ||
         dropDownProvider.selectedUserId == 0) {
       dev.log('Validation failed: selectedUserId is null or 0',
@@ -189,9 +189,9 @@ class _AddAttendanceWidgetState extends State<AddAttendanceWidget> {
   Future<void> _initUserData() async {
     try {
       final attendanceProvider =
-          Provider.of<AttendanceReportProvider>(context, listen: false);
+          context.read<AttendanceReportProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       // Log initial state
       dev.log('Initializing user data...', name: 'AddAttendance');
@@ -273,11 +273,11 @@ class _AddAttendanceWidgetState extends State<AddAttendanceWidget> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final attendanceProvider =
-          Provider.of<AttendanceReportProvider>(context, listen: false);
+          context.read<AttendanceReportProvider>();
 
       // attendanceProvider.assignToFollowUpController.clear();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       attendanceProvider.assignToFollowUpController.clear();
 
@@ -298,8 +298,8 @@ class _AddAttendanceWidgetState extends State<AddAttendanceWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final attendanceProvider = Provider.of<AttendanceReportProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final attendanceProvider = context.watch<AttendanceReportProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
 
     return AlertDialog(
       shape: RoundedRectangleBorder(

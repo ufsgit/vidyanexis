@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/expense_provider.dart';
@@ -53,9 +53,9 @@ class _InventoryPageState extends State<InventoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final isMobile = !AppStyles.isWebScreen(context);
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
+    final expenseProvider = context.watch<ExpenseProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldColor,
@@ -114,8 +114,9 @@ class _InventoryPageState extends State<InventoryPage> {
           decoration: const BoxDecoration(
             color: Colors.white,
           ),
-          child: Consumer<ExpenseProvider>(
-            builder: (context, expenseProvider, child) {
+          child: BlocBuilder<ExpenseProvider, int>(
+            builder: (context, _) {
+final expenseProvider = context.read<ExpenseProvider>();
               return Container(
                 height: 44, // Increased height for a better touch target
                 padding: const EdgeInsets.all(4),
@@ -307,8 +308,9 @@ class _InventoryPageState extends State<InventoryPage> {
   }
 
   Widget _buildMenuItem(String title) {
-    return Consumer<ExpenseProvider>(
-      builder: (context, settings, child) {
+    return BlocBuilder<ExpenseProvider, int>(
+      builder: (context, _) {
+final settings = context.read<ExpenseProvider>();
         final isSelected = settings.selectedMenu == title;
         return InkWell(
           onTap: () => settings.setSelectedMenu(title),
@@ -337,8 +339,9 @@ class _InventoryPageState extends State<InventoryPage> {
   }
 
   Widget _buildContent() {
-    return Consumer<ExpenseProvider>(
-      builder: (context, settings, child) {
+    return BlocBuilder<ExpenseProvider, int>(
+      builder: (context, _) {
+final settings = context.read<ExpenseProvider>();
         switch (settings.selectedMenu) {
           case 'Item':
             return const ItemPage();

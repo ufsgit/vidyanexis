@@ -4,7 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -74,11 +74,11 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       final imageProvider =
-          Provider.of<ImageUploadProvider>(context, listen: false);
+          context.read<ImageUploadProvider>();
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
 
       dropDownProvider.getDocumentType(context);
       imageProvider.clearFiles();
@@ -97,10 +97,10 @@ class _ImageUploadAlertState extends State<ImageUploadAlert> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ImageUploadProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final provider = context.watch<ImageUploadProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
 
     // Group saved (Cloudflare API) documents by documentTypeId
     final Map<int, List<ImageDetail>> savedByType = {};

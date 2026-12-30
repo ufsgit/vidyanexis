@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/department_model.dart';
@@ -147,9 +147,9 @@ class _AddTaskTypeState extends State<AddTaskType> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       dropDownProvider.getEnquiryFor(context);
 
       _selectedEnquiryFor.clear();
@@ -313,7 +313,7 @@ class _AddTaskTypeState extends State<AddTaskType> {
 
   void _toggleSelectAll() {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     setState(() {
       _selectAll = !_selectAll;
       for (var status in settingsProvider.searchType) {
@@ -326,7 +326,7 @@ class _AddTaskTypeState extends State<AddTaskType> {
 
   void _updateSelectAllState() {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
 
     if (settingsProvider.searchType.isEmpty) {
       setState(() {
@@ -358,7 +358,7 @@ class _AddTaskTypeState extends State<AddTaskType> {
 
   void _toggleSelectAllEnquiryFor() {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
     setState(() {
       _selectAllEnquiryFor = !_selectAllEnquiryFor;
       for (var item in dropDownProvider.enquiryForList) {
@@ -371,7 +371,7 @@ class _AddTaskTypeState extends State<AddTaskType> {
 
   void _updateSelectAllEnquiryForState() {
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
 
     if (dropDownProvider.enquiryForList.isEmpty) {
       setState(() {
@@ -397,7 +397,7 @@ class _AddTaskTypeState extends State<AddTaskType> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Dialog(
@@ -916,9 +916,9 @@ class _AddTaskTypeState extends State<AddTaskType> {
                                         ),
                                       ),
                                       Expanded(
-                                        child: Consumer<DropDownProvider>(
-                                          builder: (context, dropDownProvider,
-                                              child) {
+                                        child: BlocBuilder<DropDownProvider, int>(
+                                          builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                                             if (dropDownProvider
                                                 .enquiryForList.isEmpty) {
                                               return const Center(

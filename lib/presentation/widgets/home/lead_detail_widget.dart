@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:go_router/go_router.dart';
@@ -35,7 +35,7 @@ class LeadDetailsWidgetState extends State<LeadDetailsWidget> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final leadDetailsProvider =
-          Provider.of<LeadDetailsProvider>(context, listen: false);
+          context.read<LeadDetailsProvider>();
       leadDetailsProvider.fetchLeadDetails(widget.customerId, context);
       leadDetailsProvider.fetchFollowUpHistory(widget.customerId);
     });
@@ -43,10 +43,11 @@ class LeadDetailsWidgetState extends State<LeadDetailsWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final sideprovider = Provider.of<SidebarProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    return Consumer<LeadDetailsProvider>(
-      builder: (context, leadDetailsProvider, child) {
+    final sideprovider = context.watch<SidebarProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
+    return BlocBuilder<LeadDetailsProvider, int>(
+      builder: (context, _) {
+final leadDetailsProvider = context.read<LeadDetailsProvider>();
         if (leadDetailsProvider.isLoading) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -91,12 +92,9 @@ class LeadDetailsWidgetState extends State<LeadDetailsWidget> {
                         onPressed: () async {
                           await leadDetailsProvider.fetchLeadDetails(
                               widget.customerId, context);
-                          final leadsProvider = Provider.of<LeadsProvider>(
-                              context,
-                              listen: false);
+                          final leadsProvider = context.read<LeadsProvider>();
                           final dropDownProvider =
-                              Provider.of<DropDownProvider>(context,
-                                  listen: false);
+                              context.read<DropDownProvider>();
                           leadsProvider.enquirySourceController.text =
                               leadDetails.enquirySourceName.toString();
                           dropDownProvider.selectedEnquirySourceId =
@@ -135,8 +133,7 @@ class LeadDetailsWidgetState extends State<LeadDetailsWidget> {
                                     onPressed: () async {
                                       Navigator.pop(dialogContext);
                                       final leadsProvider =
-                                          Provider.of<LeadsProvider>(context,
-                                              listen: false);
+                                          context.read<LeadsProvider>();
                                       await leadsProvider.deleteLead(
                                           context, widget.customerId);
                                       
@@ -157,8 +154,7 @@ class LeadDetailsWidgetState extends State<LeadDetailsWidget> {
                     ElevatedButton(
                       onPressed: () {
                         final customerDetailsProvider =
-                            Provider.of<CustomerDetailsProvider>(context,
-                                listen: false);
+                            context.read<CustomerDetailsProvider>();
                         customerDetailsProvider.setCustomerId(
                             int.tryParse(widget.customerId.toString()) ?? 0);
                         sideprovider.replaceWidget(
@@ -497,7 +493,7 @@ class LeadDetailsWidgetState extends State<LeadDetailsWidget> {
               onPressed: () async {
                 Navigator.pop(context); // Close dialog
                 final leadsProvider =
-                    Provider.of<LeadsProvider>(context, listen: false);
+                    context.read<LeadsProvider>();
                 await leadsProvider.convertLead(context, widget.customerId);
               },
               child: const Text(

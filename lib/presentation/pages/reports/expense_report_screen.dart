@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
@@ -34,9 +34,9 @@ class _ExpenseReportScreenState extends State<ExpenseReportScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<ExpenseProvider>(context, listen: false);
+      final provider = context.read<ExpenseProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
 
       settingsProvider.getUserDetails('', context);
       provider.getExpenseType(context);
@@ -47,8 +47,8 @@ class _ExpenseReportScreenState extends State<ExpenseReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ExpenseProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final provider = context.watch<ExpenseProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final isWeb = AppStyles.isWebScreen(context);
 
     return Scaffold(
@@ -920,8 +920,9 @@ class _ExpenseReportScreenState extends State<ExpenseReportScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<ExpenseProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<ExpenseProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<ExpenseProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

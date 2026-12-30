@@ -2,7 +2,7 @@ import 'package:vidyanexis/controller/side_bar_provider.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/customer_outstanding_report_provider.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/filter_chip_widget.dart';
@@ -42,8 +42,7 @@ class _CustomerOutstandingReportMobileState
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
-      final provider = Provider.of<CustomerOutstandingReportProvider>(context,
-          listen: false);
+      final provider = context.read<CustomerOutstandingReportProvider>();
       provider.setSearch(query);
       provider.getReport(context);
     });
@@ -53,10 +52,9 @@ class _CustomerOutstandingReportMobileState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<CustomerOutstandingReportProvider>(context,
-          listen: false);
+      final provider = context.read<CustomerOutstandingReportProvider>();
       provider.getReport(context);
-      Provider.of<DropDownProvider>(context, listen: false)
+      context.read<DropDownProvider>()
           .getEnquirySource(context);
     });
   }
@@ -70,7 +68,7 @@ class _CustomerOutstandingReportMobileState
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerOutstandingReportProvider>(context);
+    final provider = context.watch<CustomerOutstandingReportProvider>();
 
     return Scaffold(
       drawer: const SidebarDrawer(),
@@ -183,8 +181,9 @@ class _CustomerOutstandingReportMobileState
                         fontWeight: FontWeight.bold,
                         color: AppColors.textBlack),
                     const SizedBox(height: 8),
-                    Consumer<DropDownProvider>(
-                      builder: (context, dropDownProvider, child) {
+                    BlocBuilder<DropDownProvider, int>(
+                      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                         return Wrap(
                           spacing: 8.0,
                           runSpacing: 8.0,
@@ -351,7 +350,7 @@ class _CustomerOutstandingReportMobileState
                   onPressed: () {
                     provider.getReport(context);
                     provider.toggleFilter();
-                    Provider.of<SidebarProvider>(context, listen: false)
+                    context.read<SidebarProvider>()
                         .stopSearch();
                   },
                   backgroundColor: AppColors.darkGreen,
@@ -372,8 +371,9 @@ class _CustomerOutstandingReportMobileState
   void _showDateFilterDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<CustomerOutstandingReportProvider>(
-        builder: (context, provider, child) {
+      builder: (context) => BlocBuilder<CustomerOutstandingReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<CustomerOutstandingReportProvider>();
           return AlertDialog(
             title: const Text('Choose Date'),
             content: Column(
@@ -461,8 +461,9 @@ class _CustomerOutstandingReportMobileState
 
   Widget _buildEnquirySourceDropdown(
       BuildContext context, CustomerOutstandingReportProvider provider) {
-    return Consumer<DropDownProvider>(
-      builder: (context, dropDownProvider, child) {
+    return BlocBuilder<DropDownProvider, int>(
+      builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
           height: 35,

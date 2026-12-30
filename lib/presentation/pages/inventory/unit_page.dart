@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
 import 'package:vidyanexis/presentation/pages/settings/add_unit_page.dart';
 import 'package:vidyanexis/presentation/widgets/common/common_empty_state.dart';
@@ -17,7 +17,7 @@ class _UnitPageState extends State<UnitPage> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       settingsProvider.searchUnitApi('', context);
       settingsProvider.searchUnitController.clear();
     });
@@ -26,7 +26,7 @@ class _UnitPageState extends State<UnitPage> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),

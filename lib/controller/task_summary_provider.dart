@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/task_summary_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
@@ -6,7 +7,7 @@ import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 import 'package:intl/intl.dart';
 
-class TaskSummaryProvider extends ChangeNotifier {
+class TaskSummaryProvider extends BaseControllerCubit {
   List<TaskSummaryModel> _taskSummaries = [];
   List<TaskSummaryModel> get taskSummaries => _taskSummaries;
 

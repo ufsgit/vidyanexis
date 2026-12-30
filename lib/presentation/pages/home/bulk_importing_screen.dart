@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/controller/leads_provider.dart';
@@ -30,8 +30,8 @@ class _BulkImportScreenState extends State<BulkImportScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+          context.read<DropDownProvider>();
+      final leadProvider = context.read<LeadsProvider>();
       dropDownProvider.searchUserDetails.clear();
       dropDownProvider.leadStatuses.clear();
       dropDownProvider.enquiryForList.clear();
@@ -69,9 +69,9 @@ class _BulkImportScreenState extends State<BulkImportScreen> {
   @override
   Widget build(BuildContext context) {
     const double minContentWidth = 800.0;
-    final leadProvider = Provider.of<LeadsProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final leadProvider = context.watch<LeadsProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     return LayoutBuilder(builder: (contextx, constraints) {
       return SizedBox(
         width: constraints.maxWidth < minContentWidth

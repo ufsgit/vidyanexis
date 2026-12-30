@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/amc_status_model.dart';
 import 'package:vidyanexis/controller/models/category_model.dart';
@@ -24,7 +25,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 
 import '../http/http_urls.dart';
 
-class DropDownProvider extends ChangeNotifier {
+class DropDownProvider extends BaseControllerCubit {
   List<Enquirysourcemodel> _enquiryData = [];
   List<EnquiryForModel> _enquiryForList = [];
   List<FollowUpStatusModel> _followUpStatusList = [];
@@ -627,7 +628,7 @@ class DropDownProvider extends ChangeNotifier {
   final double sgstRate = 5.0;
 
   @override
-  void dispose() {
+  Future<void> close() {
     unitController.dispose();
     quantityController.dispose();
     priceController.dispose();
@@ -638,7 +639,7 @@ class DropDownProvider extends ChangeNotifier {
     sgstController.dispose();
     gstController.dispose();
     totalAmountController.dispose();
-    super.dispose();
+    return super.close();
   }
 
   void resetValues() {

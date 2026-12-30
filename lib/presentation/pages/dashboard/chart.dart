@@ -5,7 +5,7 @@ import 'package:vidyanexis/controller/models/lead_conversion_model.dart';
 import 'package:vidyanexis/controller/models/task_allocation_model.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/dashboard_provider.dart';
 import 'package:vidyanexis/controller/leads_report_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -27,11 +27,11 @@ class LeadGraphBarChart extends StatelessWidget {
       if (details.pointIndex != null) {
         final item = leadData[details.pointIndex!];
         final leadReportProvider =
-            Provider.of<LeadReportProvider>(context, listen: false);
+            context.read<LeadReportProvider>();
         final dashBoardProvider =
-            Provider.of<DashboardProvider>(context, listen: false);
+            context.read<DashboardProvider>();
         final dropDownProvider =
-            Provider.of<DropDownProvider>(context, listen: false);
+            context.read<DropDownProvider>();
 
         int? resolvedSourceId = item.enquirySourceId;
         if ((resolvedSourceId == null || resolvedSourceId == 0) &&
@@ -182,11 +182,11 @@ class ConversionGraphBarChart extends StatelessWidget {
       if (details.pointIndex != null) {
         final item = leadData[details.pointIndex!];
         final leadReportProvider =
-            Provider.of<LeadReportProvider>(context, listen: false);
+            context.read<LeadReportProvider>();
         final dashBoardProvider =
-            Provider.of<DashboardProvider>(context, listen: false);
+            context.read<DashboardProvider>();
         final dropDownProvider =
-            Provider.of<DropDownProvider>(context, listen: false);
+            context.read<DropDownProvider>();
 
         int? resolvedSourceId = item.enquirySourceId;
         if ((resolvedSourceId == null || resolvedSourceId == 0) &&
@@ -379,11 +379,11 @@ class LeadDistributionPieChart extends StatelessWidget {
                   onPointTap: (ChartPointDetails details) async {
                     final item = leadData[details.pointIndex!];
                     final leadReportProvider =
-                        Provider.of<LeadReportProvider>(context, listen: false);
+                        context.read<LeadReportProvider>();
                     final dashBoardProvider =
-                        Provider.of<DashboardProvider>(context, listen: false);
+                        context.read<DashboardProvider>();
                     final dropDownProvider =
-                        Provider.of<DropDownProvider>(context, listen: false);
+                        context.read<DropDownProvider>();
 
                     int? resolvedSourceId = item.enquirySourceId;
                     if ((resolvedSourceId == null || resolvedSourceId == 0) &&
@@ -448,7 +448,7 @@ class TaskAllocationBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final dashboardProvider = Provider.of<DashboardProvider>(context);
+    // final dashboardProvider = context.watch<DashboardProvider>();
 
     return Container(
       padding: const EdgeInsets.all(10),

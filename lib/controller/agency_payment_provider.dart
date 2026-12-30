@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/controller/models/agency_payment_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class AgencyPaymentProvider extends ChangeNotifier {
+class AgencyPaymentProvider extends BaseControllerCubit {
   // Search controller for agency payment listing
   final TextEditingController searchController = TextEditingController();
 
@@ -248,11 +249,11 @@ class AgencyPaymentProvider extends ChangeNotifier {
   }
 
   @override
-  void dispose() {
+  Future<void> close() {
     searchController.dispose();
     amountController.dispose();
     paymentDateController.dispose();
     remarkController.dispose();
-    super.dispose();
+    return super.close();
   }
 }

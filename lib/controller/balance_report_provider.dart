@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/balance_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class BalanceReportProvider extends ChangeNotifier {
+class BalanceReportProvider extends BaseControllerCubit {
   List<BalanceReportModel> _balanceReportList = [];
   List<BalanceReportModel> get balanceReportList => _balanceReportList;
 

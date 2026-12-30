@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/sales_report_provider.dart';
@@ -51,11 +51,11 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<SalesReportProvider>(context, listen: false);
+      final provider = context.read<SalesReportProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final expenseProvider =
-          Provider.of<ExpenseProvider>(context, listen: false);
+          context.read<ExpenseProvider>();
       provider.getSalesReport(context);
       settingsProvider.searchEnquiryForData('', context);
       expenseProvider.searchItemList(context: context, isFilter: false);
@@ -68,8 +68,8 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
       return const SalesReportScreenPhone();
     }
 
-    final provider = Provider.of<SalesReportProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final provider = context.watch<SalesReportProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
@@ -226,7 +226,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
 
   Widget _buildFilterPanel(BuildContext context, SalesReportProvider provider,
       SettingsProvider settingsProvider) {
-    final expenseProvider = Provider.of<ExpenseProvider>(context);
+    final expenseProvider = context.watch<ExpenseProvider>();
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -520,8 +520,9 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<SalesReportProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<SalesReportProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<SalesReportProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

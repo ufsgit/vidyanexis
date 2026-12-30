@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
@@ -33,7 +33,7 @@ class _AmcTabWidgetState extends State<AmcTabWidget> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       if (provider.amcList.isEmpty && !provider.isAmcListLoading) {
         provider.getAmc(widget.customerId, '0', context);
       }
@@ -54,10 +54,10 @@ class _AmcTabWidgetState extends State<AmcTabWidget> {
 
   void _openAmcDetails(AmcReportModeld amc) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     try {
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+      final leadProvider = context.read<LeadsProvider>();
       leadProvider.setCutomerId(int.parse(widget.customerId));
     } catch (_) {}
 
@@ -234,8 +234,8 @@ class _AmcTabWidgetState extends State<AmcTabWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerDetailsProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+    final provider = context.watch<CustomerDetailsProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
 
     if (provider.isAmcListLoading) {
       return const Center(child: CircularProgressIndicator());

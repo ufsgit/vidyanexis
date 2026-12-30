@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -42,9 +42,9 @@ class _AddCampaignWidgetState extends State<AddCampaignWidget> {
   void initState() {
     super.initState();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
 
     // Fetch Enquiry Sources and Enquiry For
     dropDownProvider.getEnquirySource(context);
@@ -71,7 +71,7 @@ class _AddCampaignWidgetState extends State<AddCampaignWidget> {
 
   Future<void> _fetchCampaignDetails() async {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final campaign = await settingsProvider.getCampaignById(
         context, widget.campaignId.toString());
     if (campaign != null) {
@@ -97,7 +97,7 @@ class _AddCampaignWidgetState extends State<AddCampaignWidget> {
 
   void _showUserSelectionDialog() {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     showDialog(
       context: context,
       builder: (context) {
@@ -151,7 +151,7 @@ class _AddCampaignWidgetState extends State<AddCampaignWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     final isMobile = !AppStyles.isWebScreen(context);
 
     Widget buildFormContent(BuildContext context) {
@@ -184,8 +184,9 @@ class _AddCampaignWidgetState extends State<AddCampaignWidget> {
             readOnly: false,
           ),
           const SizedBox(height: 16),
-          Consumer<DropDownProvider>(
-            builder: (context, dropDownProvider, child) {
+          BlocBuilder<DropDownProvider, int>(
+            builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
               return CommonDropdown<int>(
                 hintText: 'Enquiry Source',
                 items: dropDownProvider.enquiryData
@@ -204,8 +205,9 @@ class _AddCampaignWidgetState extends State<AddCampaignWidget> {
             },
           ),
           const SizedBox(height: 16),
-          Consumer<DropDownProvider>(
-            builder: (context, dropDownProvider, child) {
+          BlocBuilder<DropDownProvider, int>(
+            builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
               return CommonDropdown<int>(
                 hintText: 'Enquiry For',
                 items: dropDownProvider.enquiryForList
@@ -331,7 +333,7 @@ class _AddCampaignWidgetState extends State<AddCampaignWidget> {
                   }
 
                   final dropDownProvider =
-                      Provider.of<DropDownProvider>(context, listen: false);
+                      context.read<DropDownProvider>();
                   final selectedSource = dropDownProvider.enquiryData
                       .firstWhere((element) =>
                           element.enquirySourceId == selectedEnquirySourceId);

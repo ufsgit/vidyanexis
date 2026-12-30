@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/search_leads_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
@@ -11,7 +12,7 @@ class ChartData {
   ChartData(this.date, this.value);
 }
 
-class SolarLeadReportProvider extends ChangeNotifier {
+class SolarLeadReportProvider extends BaseControllerCubit {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 

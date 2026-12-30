@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +15,7 @@ import 'package:vidyanexis/http/loader.dart';
 
 import '../http/http_urls.dart';
 
-class InvoiceTabProvider extends ChangeNotifier {
+class InvoiceTabProvider extends BaseControllerCubit {
   // invoice master
   final TextEditingController invoiceNoInvoiceController =
       TextEditingController();

@@ -9,7 +9,8 @@ import 'package:vidyanexis/presentation/widgets/home/custom_dropdown_widget.dart
 import 'package:vidyanexis/presentation/widgets/home/custom_text_field.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/bloc_widgets.dart';
 
 class AddCalendarTab extends StatefulWidget {
   final bool isEdit;
@@ -35,11 +36,11 @@ class _AddCalendarTabState extends State<AddCalendarTab> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider = Provider.of<CalendarTabProvider>(context, listen: false);
+      final provider = context.read<CalendarTabProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       provider.clearForm();
       if (settingsProvider.departmentModel.isEmpty) {
         settingsProvider.searchDepartment('', context);
@@ -176,7 +177,7 @@ class _AddCalendarTabState extends State<AddCalendarTab> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CalendarTabProvider>(context);
+    final provider = context.watch<CalendarTabProvider>();
     final isWeb = AppStyles.isWebScreen(context);
     // Wider dialog on web so 4 fields fit in one row
     final maxW = isWeb ? 920.0 : MediaQuery.of(context).size.width * 0.95;
@@ -302,10 +303,8 @@ class _AddCalendarTabState extends State<AddCalendarTab> {
                                   // 2. Department
                                   Expanded(
                                     flex: 3,
-                                    child: Consumer2<SettingsProvider,
-                                        DropDownProvider>(
-                                      builder: (context, settingsProvider,
-                                          dropDownProvider, child) {
+                                    child: BlocBuilder2<SettingsProvider, int, DropDownProvider, int>(
+                                      builder: (context, settingsProvider, dropDownProvider) {
                                         return CommonDropdown<int>(
                                           key: ValueKey(settingsProvider
                                               .selectedBranchId),
@@ -362,10 +361,8 @@ class _AddCalendarTabState extends State<AddCalendarTab> {
                                   // 3. Assigned Staff
                                   Expanded(
                                     flex: 3,
-                                    child: Consumer2<CalendarTabProvider,
-                                        DropDownProvider>(
-                                      builder: (context, calendarProvider,
-                                          dropDownProvider, child) {
+                                    child: BlocBuilder2<CalendarTabProvider, int, DropDownProvider, int>(
+                                      builder: (context, calendarProvider, dropDownProvider) {
                                         return CommonDropdown<int>(
                                           key: ValueKey(
                                               '${calendarProvider.selectedDepartmentId}_${dropDownProvider.filteredStaffData.length}'),
@@ -451,9 +448,8 @@ class _AddCalendarTabState extends State<AddCalendarTab> {
                                     ),
                                   ),
                                   const SizedBox(height: 10),
-                                  Consumer2<SettingsProvider, DropDownProvider>(
-                                    builder: (context, settingsProvider,
-                                        dropDownProvider, child) {
+                                  BlocBuilder2<SettingsProvider, int, DropDownProvider, int>(
+                                    builder: (context, settingsProvider, dropDownProvider) {
                                       return CommonDropdown<int>(
                                         key: ValueKey(
                                             settingsProvider.selectedBranchId),
@@ -501,10 +497,8 @@ class _AddCalendarTabState extends State<AddCalendarTab> {
                                     },
                                   ),
                                   const SizedBox(height: 12),
-                                  Consumer2<CalendarTabProvider,
-                                      DropDownProvider>(
-                                    builder: (context, calendarProvider,
-                                        dropDownProvider, child) {
+                                  BlocBuilder2<CalendarTabProvider, int, DropDownProvider, int>(
+                                    builder: (context, calendarProvider, dropDownProvider) {
                                       return CommonDropdown<int>(
                                         key: ValueKey(
                                             '${calendarProvider.selectedDepartmentId}_${dropDownProvider.filteredStaffData.length}'),

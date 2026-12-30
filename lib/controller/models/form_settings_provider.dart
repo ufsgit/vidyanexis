@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'form_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
@@ -8,7 +9,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:printing/printing.dart';
 
-class FormProvider extends ChangeNotifier {
+class FormProvider extends BaseControllerCubit {
   List<FormModel> _forms = [];
   List<FormModel> get forms => _forms;
 
@@ -80,7 +81,7 @@ class FormProvider extends ChangeNotifier {
         final data = response.data;
         if (data != null && data is List) {
           final list = List<dynamic>.from(data);
-          // Last item is the total count sentinel — remove it
+          // Last item is the total count sentinel â€” remove it
           if (list.isNotEmpty) list.removeLast();
           customers = list
               .map((item) => {

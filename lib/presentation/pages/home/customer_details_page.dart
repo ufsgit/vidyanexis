@@ -32,7 +32,7 @@ import 'package:vidyanexis/controller/payment_schedule_provider.dart';
 import 'package:vidyanexis/controller/invoice_tab_provider.dart';
 import 'package:vidyanexis/controller/stock_use_provider.dart';
 import 'package:vidyanexis/controller/stockreturn_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -319,10 +319,10 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // final sidebarProvider =
-      //     Provider.of<SidebarProvider>(context, listen: false);
+      //     context.read<SidebarProvider>();
       // sidebarProvider.setSelectedIndex(1);
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider
           .setCustomerId(int.tryParse(widget.customerId) ?? 0);
       customerDetailsProvider
@@ -332,7 +332,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
             customerDetailsProvider.leadDetails!.isNotEmpty) {
           final lead = customerDetailsProvider.leadDetails!.first;
           final leadsProvider =
-              Provider.of<LeadsProvider>(context, listen: false);
+              context.read<LeadsProvider>();
 
           leadsProvider.getCustomFieldsByEnquiryForId(context,
               enquiryForId: lead.enquiryForId,
@@ -343,7 +343,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
       // Eager loading removed for lazy tab initialization
       // APIs will be fetched when their respective tabs are opened.
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
       dropDownProvider.getUserDetails(context);
       dropDownProvider.getTaskType(context);
       dropDownProvider.getEnquirySource(context);
@@ -379,8 +379,8 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final settingsprovider = Provider.of<SettingsProvider>(context);
-    final sideprovider = Provider.of<SidebarProvider>(context);
+    final settingsprovider = context.watch<SettingsProvider>();
+    final sideprovider = context.watch<SidebarProvider>();
 
     final newTabs = [
       Tab(key: _firstTabKey, text: "Info"),
@@ -431,7 +431,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
 
       int initialIndex = 0;
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       if (customerDetailsProvider.initialTabName != null) {
         initialIndex = _tabs.indexWhere(
             (tab) => tab.text == customerDetailsProvider.initialTabName);
@@ -477,7 +477,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
 
     String currentTabName = _tabs[activeIndex].text ?? "";
     final provider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     switch (currentTabName) {
       case "Info":
@@ -492,7 +492,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
               final lead = provider.leadDetails!.first;
               try {
                 final leadsProvider =
-                    Provider.of<LeadsProvider>(context, listen: false);
+                    context.read<LeadsProvider>();
                 leadsProvider.getCustomFieldsByEnquiryForId(context,
                     enquiryForId: lead.enquiryForId,
                     leadId: lead.customerId,
@@ -520,7 +520,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
         break;
       case "Forms":
         try {
-          Provider.of<FormProvider>(context, listen: false)
+          context.read<FormProvider>()
               .getFormDataByCustomer(widget.customerId,
                   forceRefresh: forceRefresh);
         } catch (_) {}
@@ -553,13 +553,13 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           _checklistKey = UniqueKey();
         });
         try {
-          Provider.of<SettingsProvider>(context, listen: false)
+          context.read<SettingsProvider>()
               .getDocumentCheckList(context);
         } catch (_) {}
         break;
       case "Payment Schedule":
         try {
-          Provider.of<PaymentScheduleProvider>(context, listen: false)
+          context.read<PaymentScheduleProvider>()
               .getPaymentScheduleList(widget.customerId, context);
         } catch (_) {}
         break;
@@ -572,7 +572,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
       case "Invoice":
         try {
           final invoiceProvider =
-              Provider.of<InvoiceTabProvider>(context, listen: false);
+              context.read<InvoiceTabProvider>();
           if (forceRefresh || invoiceProvider.invoiceList.isEmpty) {
             invoiceProvider.getInvoiceByCustomer(widget.customerId, context);
           }
@@ -584,14 +584,14 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
         break;
       case "Calendar":
         try {
-          Provider.of<CalendarTabProvider>(context, listen: false)
+          context.read<CalendarTabProvider>()
               .getCalendarByCustomer(widget.customerId, context);
         } catch (_) {}
         break;
       case "Check list ":
         try {
           final stockuseprovider =
-              Provider.of<StockUseProvider>(context, listen: false);
+              context.read<StockUseProvider>();
           stockuseprovider.searchItemListStock(context);
           stockuseprovider.searchStockUseList(
               context: context, customerId: widget.customerId);
@@ -600,7 +600,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
       case "Stock Return":
         try {
           final stockReturnProvider =
-              Provider.of<StockreturnProvider>(context, listen: false);
+              context.read<StockreturnProvider>();
           stockReturnProvider.searchItemListStock(context);
           stockReturnProvider.searchStockReturnList(
               context: context, customerId: widget.customerId);
@@ -703,7 +703,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
           customerDetailsProvider.leadDetails!.isNotEmpty) {
         final lead = customerDetailsProvider.leadDetails!.first;
         final leadsProvider =
-            Provider.of<LeadsProvider>(context, listen: false);
+            context.read<LeadsProvider>();
         leadsProvider.getCustomFieldsByEnquiryForId(context,
             enquiryForId: lead.enquiryForId,
             leadId: lead.customerId,
@@ -785,7 +785,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
       }
 
       final latestProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       String customerName = '';
       if (latestProvider.leadDetails != null &&
           latestProvider.leadDetails!.isNotEmpty) {
@@ -793,14 +793,14 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
       }
       if (customerName.isEmpty) {
         final leadDetailsProv =
-            Provider.of<LeadDetailsProvider>(context, listen: false);
+            context.read<LeadDetailsProvider>();
         if (leadDetailsProv.leadDetails != null &&
             leadDetailsProv.leadDetails!.isNotEmpty) {
           customerName = leadDetailsProv.leadDetails![0].customerName ?? '';
         }
       }
       if (customerName.isEmpty) {
-        final leadProv = Provider.of<LeadsProvider>(context, listen: false);
+        final leadProv = context.read<LeadsProvider>();
         customerName = leadProv.leadNameController.text;
       }
 
@@ -1483,20 +1483,20 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final leadProvider = Provider.of<LeadsProvider>(context);
+    final leadProvider = context.watch<LeadsProvider>();
 
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
-    final sideprovider = Provider.of<SidebarProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+        context.read<DropDownProvider>();
+    final sideprovider = context.watch<SidebarProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
     // final screenWidth = MediaQuery.of(context).size.width;
 
     final leadDetailsProvider =
-        Provider.of<LeadDetailsProvider>(context, listen: false);
+        context.read<LeadDetailsProvider>();
     final customerProvider =
-        Provider.of<CustomerProvider>(context, listen: false);
+        context.read<CustomerProvider>();
 
     // final List<SidebarOption> sidebarOptions = [
     //   SidebarOption(
@@ -1747,11 +1747,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                           widget
                                                                               .customerId));
                                                               final leadsProvider =
-                                                                  Provider.of<
-                                                                          LeadsProvider>(
-                                                                      context,
-                                                                      listen:
-                                                                          false);
+                                                                  context.read<LeadsProvider>();
                                                               leadsProvider
                                                                       .enquirySourceController
                                                                       .text =
@@ -1761,11 +1757,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                                                       .enquirySourceName
                                                                       .toString();
                                                               final dropDownProvider =
-                                                                  Provider.of<
-                                                                          DropDownProvider>(
-                                                                      context,
-                                                                      listen:
-                                                                          false);
+                                                                  context.read<DropDownProvider>();
                                                               dropDownProvider
                                                                       .selectedEnquirySourceId =
                                                                   leadDetailsProvider
@@ -5833,7 +5825,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
   Widget _buildFilteredServiceList(
       {int? serviceId, void Function(int)? onTap}) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
     var filteredService = serviceId == null
         ? customerDetailsProvider.serviceList
         : customerDetailsProvider.serviceList
@@ -5940,8 +5932,8 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
         AmcReportModeld amc,
       )? onTap}) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
     var filteredAmcList = amcId == null
         ? customerDetailsProvider.amcList
         : customerDetailsProvider.amcList
@@ -6145,8 +6137,8 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
 // Method to build filtered task list based on task type ID
   Widget _buildFilteredTaskList({int? taskTypeId, void Function(int)? onTap}) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
     var filteredTasks = taskTypeId == null
         ? customerDetailsProvider.taskList
         : customerDetailsProvider.taskList
@@ -6254,9 +6246,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
                                             assignedTo == 'null') {
                                           // First try to look up by ID from DropDownProvider
                                           final dropDownProvider =
-                                              Provider.of<DropDownProvider>(
-                                                  context,
-                                                  listen: false);
+                                              context.read<DropDownProvider>();
                                           if (task.toUserId > 0 &&
                                               dropDownProvider.searchUserDetails
                                                   .isNotEmpty) {
@@ -6569,8 +6559,8 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
   Widget _buildFilteredQuatationList(
       {int? quatationId, void Function(int)? onTap}) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context);
-    final settingsprovider = Provider.of<SettingsProvider>(context);
+        context.watch<CustomerDetailsProvider>();
+    final settingsprovider = context.watch<SettingsProvider>();
 
     var filteredQuotations = quatationId == null
         ? customerDetailsProvider.quotationList
@@ -6879,7 +6869,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
 
   void editProfile(BuildContext context) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
 
     showDialog(
       context: context,

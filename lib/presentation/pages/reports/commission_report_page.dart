@@ -5,7 +5,7 @@ import 'package:vidyanexis/controller/commission_report_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
 import 'package:vidyanexis/presentation/pages/reports/commission_report_mobile.dart';
 import 'package:vidyanexis/utils/csv_function.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/pages/home/customer_details_page.dart';
@@ -29,9 +29,9 @@ class _CommissionReportPageState extends State<CommissionReportPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<CommissionReportProvider>(context, listen: false);
+          context.read<CommissionReportProvider>();
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       dropDownProvider.getEnquirySource(context);
       dropDownProvider.getEnquiryFor(context);
@@ -45,8 +45,8 @@ class _CommissionReportPageState extends State<CommissionReportPage> {
       return const CommissionReportMobile();
     }
 
-    final provider = Provider.of<CommissionReportProvider>(context);
-    final dropDownProvider = Provider.of<DropDownProvider>(context);
+    final provider = context.watch<CommissionReportProvider>();
+    final dropDownProvider = context.watch<DropDownProvider>();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -571,8 +571,9 @@ class _CommissionReportPageState extends State<CommissionReportPage> {
   void _onClickDateRange(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<CommissionReportProvider>(
-        builder: (context, provider, child) {
+      builder: (context) => BlocBuilder<CommissionReportProvider, int>(
+        builder: (context, _) {
+final provider = context.read<CommissionReportProvider>();
           return AlertDialog(
             title: const Text('Select Date Range'),
             content: Column(

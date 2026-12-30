@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/presentation/widgets/home/side_drawer_mobile.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/settings_provider.dart';
@@ -46,7 +46,7 @@ class _HomePageMobileState extends State<HomePageMobile> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await MicrotecSocket.initSocket();
       if (mounted) {
-        Provider.of<NotificationProvider>(context, listen: false)
+        context.read<NotificationProvider>()
             .fetchOverdueTaskCount(context: context);
       }
 
@@ -67,14 +67,14 @@ class _HomePageMobileState extends State<HomePageMobile> {
         }
       }
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       await Future.wait([
         settingsProvider.getMenuPermissionData(userId, context),
         settingsProvider.getCompanyDetails(),
       ]);
       if (mounted) {
         final sideProvider =
-            Provider.of<SidebarProvider>(context, listen: false);
+            context.read<SidebarProvider>();
         if (!sideProvider.hasUserNavigated) {
           sideProvider.initLandingPage(
             jbDefault: settingsProvider.jbDefault,
@@ -91,7 +91,7 @@ class _HomePageMobileState extends State<HomePageMobile> {
       if (mounted &&
           (settingsProvider.menuIsViewMap[251] ?? 0).toString() == '1') {
         final overdueStatusProvider =
-            Provider.of<OverdueTaskStatusProvider>(context, listen: false);
+            context.read<OverdueTaskStatusProvider>();
         final count = await overdueStatusProvider.fetchOverdueTaskStatusCount();
         if (mounted && count > 0) {
           OverdueTaskStatusReminderDialog.show(
@@ -100,7 +100,7 @@ class _HomePageMobileState extends State<HomePageMobile> {
             message: overdueStatusProvider.reminderMessage,
             onViewReport: () {
               final sideProvider =
-                  Provider.of<SidebarProvider>(context, listen: false);
+                  context.read<SidebarProvider>();
               sideProvider.updateSelectedName('Overdue Task Status Report');
               sideProvider.setReportPage(const OverdueTaskStatusReportScreen());
             },
@@ -120,8 +120,8 @@ class _HomePageMobileState extends State<HomePageMobile> {
   @override
   Widget build(BuildContext context) {
     print('[PERF-BOOT] HomePage first build (Mobile)');
-    final sideProvider = Provider.of<SidebarProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final sideProvider = context.watch<SidebarProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     List<Widget> pages = [];
     List<BottomNavigationBarItem> bottomNavItems = [];

@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/customer_provider.dart';
 import 'package:vidyanexis/controller/lead_check_in_provider.dart';
 import 'package:vidyanexis/controller/drop_down_provider.dart';
@@ -38,7 +38,7 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
     _debounce = Timer(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
+          context.read<CustomerProvider>();
       customerProvider.setSearchCriteria(
         query,
         customerProvider.fromDateS,
@@ -52,12 +52,12 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
   CustomerProvider? _customerProvider;
 
   Future<void> _refreshData() async {
-    final searchProvider = Provider.of<SidebarProvider>(context, listen: false);
+    final searchProvider = context.read<SidebarProvider>();
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     final customerProvider =
-        Provider.of<CustomerProvider>(context, listen: false);
-    final provider = Provider.of<DropDownProvider>(context, listen: false);
+        context.read<CustomerProvider>();
+    final provider = context.read<DropDownProvider>();
     customerProvider.setFilter(false);
     settingsProvider.searchBranch(context);
     settingsProvider.searchDepartment('', context);
@@ -82,11 +82,11 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
       searchProvider.stopSearch();
-      _customerProvider = Provider.of<CustomerProvider>(context, listen: false);
+      _customerProvider = context.read<CustomerProvider>();
       final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
+          context.read<SettingsProvider>();
       final customerProvider = _customerProvider!;
       if (!settingsProvider.canViewCustomerMeAndAll) {
         customerProvider.setEntryType('myown', notify: false);
@@ -114,7 +114,7 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
       if (!mounted) return;
 
       // Priority 2: Load dropdowns after rows are fetched
-      final provider = Provider.of<DropDownProvider>(context, listen: false);
+      final provider = context.read<DropDownProvider>();
       provider.getFollowUpStatusCustomer(context);
       provider.getUserDetails(context);
       settingsProvider.searchBranch(context);
@@ -137,11 +137,11 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
 
   @override
   Widget build(BuildContext context) {
-    final customerProvider = Provider.of<CustomerProvider>(context);
-    final provider = Provider.of<DropDownProvider>(context);
+    final customerProvider = context.watch<CustomerProvider>();
+    final provider = context.watch<DropDownProvider>();
     final searchProvider =
-        Provider.of<SidebarProvider>(context, listen: false);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+        context.read<SidebarProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -695,8 +695,9 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
     showDialog(
       barrierDismissible: false,
       context: context,
-      builder: (contextx) => Consumer<CustomerProvider>(
-        builder: (contextx, customerProvider, child) {
+      builder: (contextx) => BlocBuilder<CustomerProvider, int>(
+        builder: (contextx, _) {
+final customerProvider = contextx.read<CustomerProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
@@ -851,8 +852,9 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
     showDialog(
       barrierDismissible: false,
       context: context,
-      builder: (contextx) => Consumer<CustomerProvider>(
-        builder: (contextx, customerProvider, child) {
+      builder: (contextx) => BlocBuilder<CustomerProvider, int>(
+        builder: (contextx, _) {
+final customerProvider = contextx.read<CustomerProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
@@ -1007,8 +1009,9 @@ class _CustomerPagePhoneState extends State<CustomerPagePhone> {
     showDialog(
       barrierDismissible: false,
       context: context,
-      builder: (contextx) => Consumer<CustomerProvider>(
-        builder: (contextx, customerProvider, child) {
+      builder: (contextx) => BlocBuilder<CustomerProvider, int>(
+        builder: (contextx, _) {
+final customerProvider = contextx.read<CustomerProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),

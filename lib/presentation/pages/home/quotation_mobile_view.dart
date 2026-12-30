@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:printing/printing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vidyanexis/constants/app_colors.dart' hide StatusUtils;
@@ -41,7 +41,7 @@ class _QuotationMobileViewState extends State<QuotationMobileView>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<CustomerDetailsProvider>(context, listen: false)
+      context.read<CustomerDetailsProvider>()
           .fetchQuotationListIfNeeded(widget.customerId, context,
               forceRefresh: false);
     });
@@ -69,8 +69,7 @@ class _QuotationMobileViewState extends State<QuotationMobileView>
                 GestureDetector(
                   onTap: () {
                     final customerDetailsProvider =
-                        Provider.of<CustomerDetailsProvider>(context,
-                            listen: false);
+                        context.read<CustomerDetailsProvider>();
                     if (customerDetailsProvider.hasPendingApprovalQuotation()) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -117,8 +116,9 @@ class _QuotationMobileViewState extends State<QuotationMobileView>
             ),
           ),
           Expanded(
-            child: Consumer<CustomerDetailsProvider>(
-              builder: (context, customerDetailsProvider, child) {
+            child: BlocBuilder<CustomerDetailsProvider, int>(
+              builder: (context, _) {
+final customerDetailsProvider = context.read<CustomerDetailsProvider>();
                 final state = customerDetailsProvider.quotationListState;
 
                 if (state.status == TabStatus.loading) {
@@ -179,8 +179,7 @@ class _QuotationMobileViewState extends State<QuotationMobileView>
 
                 return RefreshIndicator(
                   onRefresh: () async {
-                    await Provider.of<CustomerDetailsProvider>(context,
-                            listen: false)
+                    await context.read<CustomerDetailsProvider>()
                         .fetchQuotationListIfNeeded(widget.customerId, context,
                             forceRefresh: true);
                   },
@@ -192,7 +191,7 @@ class _QuotationMobileViewState extends State<QuotationMobileView>
                     itemBuilder: (context, index) {
                       final item = customerDetailsProvider.quotationList[index];
                       final settingsProvider =
-                          Provider.of<SettingsProvider>(context, listen: false);
+                          context.read<SettingsProvider>();
                       return Container(
                         decoration: BoxDecoration(
                           color: Colors.white,

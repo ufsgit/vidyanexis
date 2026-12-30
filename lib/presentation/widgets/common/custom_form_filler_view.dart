@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 import 'package:vidyanexis/controller/image_upload_provider.dart';
 import 'package:vidyanexis/controller/models/form_model.dart';
@@ -72,8 +72,8 @@ class _CustomFormFillerViewState extends State<CustomFormFillerView> {
 
   Future<void> _saveForm() async {
     final imageProvider =
-        Provider.of<ImageUploadProvider>(context, listen: false);
-    final formProvider = Provider.of<FormProvider>(context, listen: false);
+        context.read<ImageUploadProvider>();
+    final formProvider = context.read<FormProvider>();
 
     Loader.showLoader(context);
 

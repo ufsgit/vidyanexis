@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/models/branch_model.dart';
@@ -73,7 +73,7 @@ class _SettingsAddUserWidgetState extends State<SettingsAddUserWidget> {
     if (widget.isEdit) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
         settingsProvider.searchDesignation("", context);
 
         settingsProvider.workingStatusController.text = '';
@@ -173,7 +173,7 @@ class _SettingsAddUserWidgetState extends State<SettingsAddUserWidget> {
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
         settingsProvider.searchDesignation("", context);
         settingsProvider.resetStates();
         settingsProvider.fetchTaskStatusesForUser(context);
@@ -464,7 +464,7 @@ class _SettingsAddUserWidgetState extends State<SettingsAddUserWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final settingsProvider = context.watch<SettingsProvider>();
     void showErrorDialog(BuildContext context, String message) {
       showDialog(
         context: context,

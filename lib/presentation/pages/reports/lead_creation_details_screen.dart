@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/lead_creation_details_provider.dart';
@@ -36,7 +36,7 @@ class _LeadCreationDetailsScreenState extends State<LeadCreationDetailsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final detailsProvider =
-          Provider.of<LeadCreationDetailsProvider>(context, listen: false);
+          context.read<LeadCreationDetailsProvider>();
       detailsProvider.fetchDetailedReports(
         context,
         employeeId: widget.employeeId,
@@ -56,7 +56,7 @@ class _LeadCreationDetailsScreenState extends State<LeadCreationDetailsScreen> {
       );
     }
 
-    final detailsProvider = Provider.of<LeadCreationDetailsProvider>(context);
+    final detailsProvider = context.watch<LeadCreationDetailsProvider>();
 
     return Scaffold(
       appBar: AppBar(

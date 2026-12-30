@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:vidyanexis/controller/models/target_report_model.dart';
 import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class TargetReportProvider extends ChangeNotifier {
+class TargetReportProvider extends BaseControllerCubit {
   List<TargetReportModel> _targetReport = [];
   List<TargetReportModel> get targetReport => _targetReport;
 

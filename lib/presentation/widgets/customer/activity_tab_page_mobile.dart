@@ -2,7 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart' hide StatusUtils;
 import 'package:vidyanexis/controller/lead_details_provider.dart';
 import 'package:vidyanexis/controller/models/follow_up_history.dart';
@@ -166,7 +166,7 @@ class _ActivityTabPageState extends State<ActivityTabPage> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final leadDetailsProvider =
-          Provider.of<LeadDetailsProvider>(context, listen: false);
+          context.read<LeadDetailsProvider>();
       leadDetailsProvider.fetchFollowUpHistory(widget.customerId.toString());
     });
     super.initState();
@@ -184,7 +184,7 @@ class _ActivityTabPageState extends State<ActivityTabPage> {
 
   @override
   Widget build(BuildContext context) {
-    final leadDetailsProvider = Provider.of<LeadDetailsProvider>(context);
+    final leadDetailsProvider = context.watch<LeadDetailsProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,

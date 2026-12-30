@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
 import 'package:vidyanexis/controller/accounts_summary_report_provider.dart';
@@ -44,7 +44,7 @@ class _AccountsSummaryPageReportState extends State<AccountsSummaryPageReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<AccountsSummaryReportProvider>(context, listen: false);
+          context.read<AccountsSummaryReportProvider>();
 
       provider.setDateFilter('This Month');
       provider.selectDateFilterOption(4);
@@ -69,7 +69,7 @@ class _AccountsSummaryPageReportState extends State<AccountsSummaryPageReport> {
   // WEB UI
   // ---------------------------------------------------------------------------
   Widget _buildWebUI(BuildContext context) {
-    final reportsProvider = Provider.of<AccountsSummaryReportProvider>(context);
+    final reportsProvider = context.watch<AccountsSummaryReportProvider>();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -153,7 +153,7 @@ class _AccountsSummaryPageReportState extends State<AccountsSummaryPageReport> {
                         if (_debounce?.isActive ?? false) _debounce!.cancel();
                         _debounce = Timer(const Duration(milliseconds: 500), () {
                           if (!mounted) return;
-                          final reportsProvider = Provider.of<AccountsSummaryReportProvider>(context, listen: false);
+                          final reportsProvider = context.read<AccountsSummaryReportProvider>();
                           reportsProvider.setSearchCriteria(
                               reportsProvider.formattedFromDate, reportsProvider.formattedToDate, search: query);
                           reportsProvider.getAccountsSummaryReport(context, reset: true);
@@ -162,7 +162,7 @@ class _AccountsSummaryPageReportState extends State<AccountsSummaryPageReport> {
                       textAlignVertical: TextAlignVertical.center,
                       onSubmitted: (query) {
                         if (_debounce?.isActive ?? false) _debounce!.cancel();
-                        final reportsProvider = Provider.of<AccountsSummaryReportProvider>(context, listen: false);
+                        final reportsProvider = context.read<AccountsSummaryReportProvider>();
                         reportsProvider.setSearchCriteria(
                             reportsProvider.formattedFromDate, reportsProvider.formattedToDate, search: query);
                         reportsProvider.getAccountsSummaryReport(context, reset: true);
@@ -179,7 +179,7 @@ class _AccountsSummaryPageReportState extends State<AccountsSummaryPageReport> {
                         suffixIcon: GestureDetector(
                           onTap: () {
                             if (_debounce?.isActive ?? false) _debounce!.cancel();
-                            final reportsProvider = Provider.of<AccountsSummaryReportProvider>(context, listen: false);
+                            final reportsProvider = context.read<AccountsSummaryReportProvider>();
                             reportsProvider.setSearchCriteria(
                                 reportsProvider.formattedFromDate, reportsProvider.formattedToDate, search: searchController.text);
                             reportsProvider.getAccountsSummaryReport(context, reset: true);
@@ -497,7 +497,7 @@ class _AccountsSummaryPageReportState extends State<AccountsSummaryPageReport> {
   }
 
   Widget _buildPaginationControls(BuildContext context) {
-    final reportsProvider = Provider.of<AccountsSummaryReportProvider>(context);
+    final reportsProvider = context.watch<AccountsSummaryReportProvider>();
 
     int startItem = reportsProvider.startLimit;
     int endItem = (reportsProvider.endLimit < reportsProvider.totalCount)
@@ -538,8 +538,9 @@ class _AccountsSummaryPageReportState extends State<AccountsSummaryPageReport> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => Consumer<AccountsSummaryReportProvider>(
-        builder: (ctx, provider, _) {
+      builder: (ctx) => BlocBuilder<AccountsSummaryReportProvider, int>(
+        builder: (ctx, _) {
+final provider = ctx.read<AccountsSummaryReportProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
@@ -728,9 +729,9 @@ class _AccountsSummaryPageReportMobileState extends State<_AccountsSummaryPageRe
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
-          Provider.of<AccountsSummaryReportProvider>(context, listen: false);
+          context.read<AccountsSummaryReportProvider>();
       final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
+          context.read<SidebarProvider>();
 
       provider.setFilter(false);
       searchProvider.stopSearch();
@@ -747,9 +748,9 @@ class _AccountsSummaryPageReportMobileState extends State<_AccountsSummaryPageRe
 
   @override
   Widget build(BuildContext context) {
-    final reportsProvider = Provider.of<AccountsSummaryReportProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
-    final sideProvider = Provider.of<SidebarProvider>(context);
+    final reportsProvider = context.watch<AccountsSummaryReportProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
+    final sideProvider = context.watch<SidebarProvider>();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -991,7 +992,7 @@ class _AccountsSummaryPageReportMobileState extends State<_AccountsSummaryPageRe
   }
 
   Widget _buildPaginationControls(BuildContext context) {
-    final reportsProvider = Provider.of<AccountsSummaryReportProvider>(context);
+    final reportsProvider = context.watch<AccountsSummaryReportProvider>();
 
     int startItem = reportsProvider.startLimit;
     int endItem = (reportsProvider.endLimit < reportsProvider.totalCount)
@@ -1047,8 +1048,9 @@ class _AccountsSummaryPageReportMobileState extends State<_AccountsSummaryPageRe
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => Consumer<AccountsSummaryReportProvider>(
-        builder: (ctx, provider, _) {
+      builder: (ctx) => BlocBuilder<AccountsSummaryReportProvider, int>(
+        builder: (ctx, _) {
+final provider = ctx.read<AccountsSummaryReportProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

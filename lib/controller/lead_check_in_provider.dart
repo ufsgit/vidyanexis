@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:vidyanexis/core/bloc/base_cubit.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +11,7 @@ import 'package:vidyanexis/http/http_requests.dart';
 import 'package:vidyanexis/http/http_urls.dart';
 import 'package:vidyanexis/http/loader.dart';
 
-class LeadCheckInProvider extends ChangeNotifier {
+class LeadCheckInProvider extends BaseControllerCubit {
   final Map<int, List<LeadCheckIn>> _customerCheckInHistory = {};
   Map<int, List<LeadCheckIn>> get customerCheckInHistory =>
       _customerCheckInHistory;

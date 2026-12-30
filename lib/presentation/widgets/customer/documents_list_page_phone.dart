@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/controller/customer_details_provider.dart';
 import 'package:vidyanexis/controller/models/document_list_model.dart';
@@ -29,7 +29,7 @@ class _DocumentsListPagePhoneState extends State<DocumentsListPagePhone> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.getDocument(
           widget.customerId.toString(), context);
     });
@@ -54,9 +54,7 @@ class _DocumentsListPagePhoneState extends State<DocumentsListPagePhone> {
 
   @override
   Widget build(BuildContext context) {
-    final customerDetailsProvider = Provider.of<CustomerDetailsProvider>(
-      context,
-    );
+    final customerDetailsProvider = context.watch<CustomerDetailsProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
@@ -82,8 +80,7 @@ class _DocumentsListPagePhoneState extends State<DocumentsListPagePhone> {
                       GestureDetector(
                         onTap: () async {
                           final customerDetailsProvider =
-                              Provider.of<CustomerDetailsProvider>(context,
-                                  listen: false);
+                              context.read<CustomerDetailsProvider>();
                           customerDetailsProvider.customerId =
                               widget.customerId.toString();
                           await Navigator.push(context, MaterialPageRoute(

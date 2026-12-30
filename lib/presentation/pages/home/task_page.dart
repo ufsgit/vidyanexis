@@ -26,7 +26,8 @@ import 'package:vidyanexis/presentation/widgets/home/custom_app_bar_mobile.dart'
 import 'package:vidyanexis/presentation/widgets/home/custom_field_section_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/custom_text_widget.dart';
 import 'package:vidyanexis/presentation/widgets/home/table_skeleton_loader.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vidyanexis/core/bloc/bloc_widgets.dart';
 import 'package:vidyanexis/presentation/widgets/home/me_all_toggle_switch.dart';
 import 'package:vidyanexis/constants/app_colors.dart' hide StatusUtils;
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -113,7 +114,6 @@ class _tasksPageReportState extends State<TaskPage> {
   final FocusNode searchFocusNodeWeb = FocusNode();
   final FocusNode searchFocusNodeMobile = FocusNode();
   final FocusNode staffFocusNode = FocusNode();
-  DropDownProvider provider = DropDownProvider();
   late TaskPageProvider reportsProvider;
   final ScrollController _scrollController = ScrollController();
   late final ScrollController _horizontalScrollController = ScrollController();
@@ -184,7 +184,7 @@ class _tasksPageReportState extends State<TaskPage> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             final staffList =
-                Provider.of<DropDownProvider>(context, listen: false).staffData;
+                context.read<DropDownProvider>().staffData;
 
             return AlertDialog(
               title: const Text("Assign Tasks"),
@@ -230,9 +230,7 @@ class _tasksPageReportState extends State<TaskPage> {
                             isAssigning = true;
                           });
 
-                          final provider = Provider.of<TaskPageProvider>(
-                              context,
-                              listen: false);
+                          final provider = context.read<TaskPageProvider>();
                           final success = await provider.transferTasks(
                             taskIds: _selectedTaskIds
                                 .map((id) => int.parse(id))
@@ -296,13 +294,15 @@ class _tasksPageReportState extends State<TaskPage> {
     _fixedVerticalController.addListener(_syncScrollFromFixed);
     _scrollableVerticalController.addListener(_syncScrollFromScrollable);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final customerProvider =
-          Provider.of<CustomerProvider>(context, listen: false);
-      reportsProvider = Provider.of<TaskPageProvider>(context, listen: false);
-      final searchProvider =
-          Provider.of<SidebarProvider>(context, listen: false);
-      final leadProvider = Provider.of<LeadsProvider>(context, listen: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final customerProvider = context.read<CustomerProvider>();
+      reportsProvider = context.read<TaskPageProvider>();
+      final searchProvider = context.read<SidebarProvider>();
+      final leadProvider = context.read<LeadsProvider>();
+      final settingsProvider = context.read<SettingsProvider>();
+      final dropDownProvider = context.read<DropDownProvider>();
+
       leadProvider.searchUserController.clear();
 
       _updateScreenType();
@@ -320,15 +320,12 @@ class _tasksPageReportState extends State<TaskPage> {
       }
       searchProvider.stopSearch();
 
-      final settingsProvider =
-          Provider.of<SettingsProvider>(context, listen: false);
       if (!settingsProvider.canViewTaskMeAndAll) {
         reportsProvider.setEntryType(
             settingsProvider.hasTaskPermissionAll ? 'all' : 'myown');
       }
 
       customerProvider.resetExpansion();
-      reportsProvider.getTaskFieldsApi();
 
       if (widget.initialStatusFilter != null) {
         reportsProvider.setStatus(widget.initialStatusFilter!);
@@ -338,34 +335,45 @@ class _tasksPageReportState extends State<TaskPage> {
         reportsProvider.setTaskSearchCriteria('', '', '', '', '', '', '');
       }
 
-      reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
-      provider = Provider.of<DropDownProvider>(context, listen: false);
-      provider.getAMCStatus(context);
-      provider.getUserDetails(context);
-      provider.getTaskType(context);
-      provider.getFollowUpStatus(context, "3");
-      provider.getEnquiryFor(context);
-
-      provider.getEnquirySource(context);
-      settingsProvider.searchBranch(context);
-      settingsProvider.searchDepartment('', context);
-      settingsProvider.searchsourceCategoryData('', context);
-      settingsProvider.searchPermission(context);
-      provider.getDistricts(context);
-      provider.getStatesDropdown(context);
-      settingsProvider.getPriorities(context);
-      SharedPreferences.getInstance().then((prefs) async {
-        String uid = prefs.getString('userId') ?? "0";
-        await settingsProvider.getCompanyDetails();
-        await settingsProvider.getMenuPermissionData(uid, context);
-        if (mounted) {
-          if (!settingsProvider.canViewTaskMeAndAll) {
-            reportsProvider.setEntryType(
-                settingsProvider.hasTaskPermissionAll ? 'all' : 'myown');
-          }
+      // Wave 1: prioritize the main task list, task fields, core filter dropdowns,
+      // and permissions/company settings in parallel so the table renders ASAP.
+      final taskFuture =
+          reportsProvider.searchTaskByCustomer(context, isShowLoader: false);
+      final fieldsFuture = reportsProvider.getTaskFieldsApi();
+      final prefsFuture = SharedPreferences.getInstance().then((prefs) async {
+        final String uid = prefs.getString('userId') ?? "0";
+        await Future.wait([
+          settingsProvider.getCompanyDetails(),
+          settingsProvider.getMenuPermissionData(uid, context),
+        ]);
+        if (mounted && !settingsProvider.canViewTaskMeAndAll) {
+          reportsProvider.setEntryType(
+              settingsProvider.hasTaskPermissionAll ? 'all' : 'myown');
         }
       });
+
+      dropDownProvider.getTaskType(context);
+      dropDownProvider.getFollowUpStatus(context, "3");
+      dropDownProvider.getUserDetails(context);
       reportsProvider.clearDashboardStatusFlag();
+
+      await Future.wait([taskFuture, fieldsFuture, prefsFuture]);
+      if (!mounted) return;
+
+      // Wave 2: load secondary filter/modal dropdowns after the main list settles
+      // so they don't compete for HTTP connections on initial load.
+      await Future.wait([
+        dropDownProvider.getAMCStatus(context),
+        dropDownProvider.getEnquiryFor(context),
+        dropDownProvider.getEnquirySource(context),
+        settingsProvider.searchBranch(context),
+        settingsProvider.searchDepartment('', context),
+        settingsProvider.searchsourceCategoryData('', context),
+        settingsProvider.searchPermission(context),
+        dropDownProvider.getDistricts(context),
+        dropDownProvider.getStatesDropdown(context),
+        settingsProvider.getPriorities(context),
+      ]);
     });
   }
 
@@ -391,11 +399,11 @@ class _tasksPageReportState extends State<TaskPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _updateScreenType();
-    reportsProvider = Provider.of<TaskPageProvider>(context, listen: false);
+    reportsProvider = context.read<TaskPageProvider>();
   }
 
   void _handleCustomerAction(String action, int customerId) async {
-    final leadsProvider = Provider.of<LeadsProvider>(context, listen: false);
+    final leadsProvider = context.read<LeadsProvider>();
 
     if (action == 'edit') {
       showDialog(
@@ -409,13 +417,13 @@ class _tasksPageReportState extends State<TaskPage> {
       );
 
       final leadDetailsProvider =
-          Provider.of<LeadDetailsProvider>(context, listen: false);
+          context.read<LeadDetailsProvider>();
       await leadDetailsProvider.fetchLeadDetails(
           customerId.toString(), context);
 
       leadsProvider.setCutomerId(customerId);
       final dropDownProvider =
-          Provider.of<DropDownProvider>(context, listen: false);
+          context.read<DropDownProvider>();
 
       if (leadDetailsProvider.leadDetails != null &&
           leadDetailsProvider.leadDetails!.isNotEmpty) {
@@ -438,7 +446,7 @@ class _tasksPageReportState extends State<TaskPage> {
       );
     } else if (action == 'quotation') {
       final customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       final hasPending = await customerDetailsProvider
           .checkAndWarnPendingApprovalQuotation(customerId.toString(), context);
       if (hasPending) return;
@@ -454,10 +462,10 @@ class _tasksPageReportState extends State<TaskPage> {
       );
     } else if (action == 'quotation_list_tab') {
       CustomerDetailsProvider customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.setCustomerId(customerId);
       customerDetailsProvider.setInitialTabName("Quotations");
-      final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+      final sideProvider = context.read<SidebarProvider>();
       sideProvider.name = 'Customer /';
 
       context.push('/customerDetails/$customerId/false');
@@ -471,10 +479,10 @@ class _tasksPageReportState extends State<TaskPage> {
       );
     } else if (action == 'documents_tab') {
       CustomerDetailsProvider customerDetailsProvider =
-          Provider.of<CustomerDetailsProvider>(context, listen: false);
+          context.read<CustomerDetailsProvider>();
       customerDetailsProvider.setCustomerId(customerId);
       customerDetailsProvider.setInitialTabName("Documents");
-      final sideProvider = Provider.of<SidebarProvider>(context, listen: false);
+      final sideProvider = context.read<SidebarProvider>();
       sideProvider.name = 'Customer /';
 
       context.push('/customerDetails/$customerId/false');
@@ -484,7 +492,7 @@ class _tasksPageReportState extends State<TaskPage> {
   void _openTaskDialog(
       TaskReportModel task, TaskTypeModel taskType, SearchUserDetails user) {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     customerDetailsProvider.customerId = task.customerId.toString();
     customerDetailsProvider.clearTaskDetails();
 
@@ -519,7 +527,7 @@ class _tasksPageReportState extends State<TaskPage> {
   Future<void> _quickSaveTask(TaskReportModel task, TaskTypeModel taskType,
       SearchUserDetails user) async {
     final customerDetailsProvider =
-        Provider.of<CustomerDetailsProvider>(context, listen: false);
+        context.read<CustomerDetailsProvider>();
     customerDetailsProvider.customerId = task.customerId.toString();
     customerDetailsProvider.clearTaskDetails();
 
@@ -628,7 +636,7 @@ class _tasksPageReportState extends State<TaskPage> {
 
   Future<void> _loadMoreTasks() async {
     // Use TaskPageProvider (not ReportsProvider)
-    final taskProvider = Provider.of<TaskPageProvider>(context, listen: false);
+    final taskProvider = context.read<TaskPageProvider>();
 
     if (_isLoadingMore || !taskProvider.hasMorePages) {
       return;
@@ -654,7 +662,7 @@ class _tasksPageReportState extends State<TaskPage> {
 
   void _onSearchChanged(String query) {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
     if (settingsProvider.isJbTaskSearchEnabled) {
       if (_debounce?.isActive ?? false) _debounce!.cancel();
       reportsProvider.setJbSearch(query);
@@ -1207,11 +1215,11 @@ class _tasksPageReportState extends State<TaskPage> {
     final double rowHeight = 52.0;
     // Removed unused leadProvider
 
-    final reportsProvider = Provider.of<TaskPageProvider>(context);
+    final reportsProvider = context.watch<TaskPageProvider>();
 
-    final provider = Provider.of<DropDownProvider>(context);
-    final searchProvider = Provider.of<SidebarProvider>(context);
-    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final provider = context.watch<DropDownProvider>();
+    final searchProvider = context.watch<SidebarProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
 
     return Scaffold(
       backgroundColor: AppStyles.isWebScreen(context)
@@ -1790,7 +1798,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                   );
                                   reportsProvider.searchTaskByCustomer(context);
                                 }
-                                Provider.of<NotificationProvider>(context, listen: false)
+                                context.read<NotificationProvider>()
                                     .fetchOverdueTaskCount(context: context);
                               },
                               tooltip: 'Refresh',
@@ -2690,7 +2698,8 @@ class _tasksPageReportState extends State<TaskPage> {
                                     ),
                                   ),
                                   Expanded(
-                                    child: reportsProvider.isTaskLoading
+                                    child: reportsProvider.isTaskLoading &&
+                                            reportsProvider.taskReport.isEmpty
                                         ? const TableSkeletonLoader(
                                             isMobileCard: true,
                                             rowCount: 6,
@@ -2698,7 +2707,15 @@ class _tasksPageReportState extends State<TaskPage> {
                                         : reportsProvider.taskReport.isEmpty
                                             ? const Center(
                                                 child: Text("No tasks found"))
-                                            : ListView.builder(
+                                            : Column(
+                                                children: [
+                                                  if (reportsProvider
+                                                      .isTaskLoading)
+                                                    const LinearProgressIndicator(
+                                                      minHeight: 2,
+                                                    ),
+                                                  Expanded(
+                                                    child: ListView.builder(
                                                 controller: _scrollController,
                                                 itemCount: reportsProvider
                                                         .taskReport.length +
@@ -2776,6 +2793,9 @@ class _tasksPageReportState extends State<TaskPage> {
                                                     ],
                                                   );
                                                 },
+                                              ),
+                                                  ),
+                                                ],
                                               ),
                                   ),
                                 ],
@@ -3094,7 +3114,14 @@ class _tasksPageReportState extends State<TaskPage> {
                                     }
                                   }
 
-                                  return Scrollbar(
+                                  return Column(
+                                    children: [
+                                      if (reportsProvider.isTaskLoading &&
+                                          reportsProvider.taskReport.isNotEmpty)
+                                        const LinearProgressIndicator(
+                                            minHeight: 2),
+                                      Expanded(
+                                        child: Scrollbar(
                                     controller: _scrollableVerticalController,
                                     thumbVisibility: true,
                                     trackVisibility: true,
@@ -3453,7 +3480,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                                     padding: const EdgeInsets.symmetric(vertical: 0),
                                                                                     child: InkWell(
                                                                                       onTap: () {
-                                                                                        final sideprovider = Provider.of<SidebarProvider>(context, listen: false);
+                                                                                        final sideprovider = context.read<SidebarProvider>();
                                                                                         sideprovider.name = 'Customer /';
                                                                                         context.push('${CustomerDetailsScreen.route}${task.customerId.toString()}/${'true'}');
                                                                                       },
@@ -3883,6 +3910,9 @@ class _tasksPageReportState extends State<TaskPage> {
                                         ),
                                       ),
                                     ),
+                                  ),
+                                    ),
+                                  ],
                                   );
                                 },
                               ),
@@ -4135,7 +4165,7 @@ class _tasksPageReportState extends State<TaskPage> {
 
   Future<bool?> updateStatusDialogWithoutTask(TaskReportModel task) {
     final prefetchReportsProvider =
-        Provider.of<TaskPageProvider>(context, listen: false);
+        context.read<TaskPageProvider>();
     final Future<Map<String, dynamic>> locationFuture =
         prefetchReportsProvider.getCurrentLocation();
 
@@ -4148,13 +4178,13 @@ class _tasksPageReportState extends State<TaskPage> {
         final Future<List<TaskTypeStatusModel>> statusOptionsFuture =
             getStatusType(context, task.taskTypeId.toString());
         final List<TaskTypeStatusModel>? cachedStatusOptions =
-            Provider.of<DropDownProvider>(context, listen: false)
+            context.read<DropDownProvider>()
                 .getCachedStatusByTaskTypeId(task.taskTypeId.toString(), '3');
         bool hasInitializedDialog = false;
         final reportsProvider =
-            Provider.of<TaskPageProvider>(context, listen: false);
+            context.read<TaskPageProvider>();
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
 
         return Dialog(
           backgroundColor: Colors.white,
@@ -4227,7 +4257,7 @@ class _tasksPageReportState extends State<TaskPage> {
                     initialData: cachedStatusOptions,
                     builder: (contextBuilder, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting &&
-                          !snapshot.hasData) {
+                          (!snapshot.hasData || snapshot.data!.isEmpty)) {
                         return const Padding(
                           padding: EdgeInsets.symmetric(vertical: 40.0),
                           child: Center(child: CircularProgressIndicator()),
@@ -4264,8 +4294,7 @@ class _tasksPageReportState extends State<TaskPage> {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             reportsProvider.clearProcessFlowData(
                                 clearTextFields: true, notify: true);
-                            Provider.of<AudioFileProvider>(context,
-                                    listen: false)
+                            context.read<AudioFileProvider>()
                                 .clearAudios();
                           });
                         }
@@ -4433,8 +4462,9 @@ class _tasksPageReportState extends State<TaskPage> {
                               ),
 
                               // Process Flow / Mandatory Task message banner
-                              Consumer<TaskPageProvider>(
-                                builder: (context, reportsProvider, child) {
+                              BlocBuilder<TaskPageProvider, int>(
+                                builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                                   final hasMessage = reportsProvider
                                               .processFlowMessage !=
                                           null &&
@@ -4907,10 +4937,8 @@ class _tasksPageReportState extends State<TaskPage> {
                                                 }
                                                 isSaving.value = true;
                                                 try {
-                                                  final audioProvider = Provider
-                                                      .of<AudioFileProvider>(
-                                                          context,
-                                                          listen: false);
+                                                  final audioProvider = context
+                                                      .read<AudioFileProvider>();
                                                   List<Map<String, String>>
                                                       uploadedAudioFiles = [];
                                                   if (audioProvider
@@ -5044,7 +5072,7 @@ class _tasksPageReportState extends State<TaskPage> {
 
   Future<bool> _canOpenTaskStatusDialog(TaskReportModel task) async {
     final settingsProvider =
-        Provider.of<SettingsProvider>(context, listen: false);
+        context.read<SettingsProvider>();
 
     // Permission 300: Any user can open the dialog.
     if (settingsProvider.menuIsViewMap[249] == 1) {
@@ -5073,9 +5101,9 @@ class _tasksPageReportState extends State<TaskPage> {
     _uploadProgress.clear();
     _uploadingDocs.clear();
     // Clear any previously staged files so each dialog session starts fresh.
-    Provider.of<ImageUploadProvider>(context, listen: false).clearFiles();
+    context.read<ImageUploadProvider>().clearFiles();
     final prefetchReportsProvider =
-        Provider.of<TaskPageProvider>(context, listen: false);
+        context.read<TaskPageProvider>();
     final Future<Map<String, dynamic>> locationFuture =
         prefetchReportsProvider.getCurrentLocation();
 
@@ -5089,11 +5117,11 @@ class _tasksPageReportState extends State<TaskPage> {
         final Future<List<TaskTypeStatusModel>> statusOptionsFuture =
             getStatusType(context, task.taskTypeId.toString());
         final List<TaskTypeStatusModel>? cachedStatusOptions =
-            Provider.of<DropDownProvider>(context, listen: false)
+            context.read<DropDownProvider>()
                 .getCachedStatusByTaskTypeId(task.taskTypeId.toString(), '3');
         bool hasInitializedDialog = false;
         final settingsProvider =
-            Provider.of<SettingsProvider>(context, listen: false);
+            context.read<SettingsProvider>();
 
         return Dialog(
           backgroundColor: Colors.white,
@@ -5167,7 +5195,7 @@ class _tasksPageReportState extends State<TaskPage> {
                               const SizedBox(width: 6),
                               InkWell(
                                 onTap: () {
-                                  final sideprovider = Provider.of<SidebarProvider>(context,listen: false);
+                                  final sideprovider = context.read<SidebarProvider>();
                                   if (task.isLead == '1'){
                                     sideprovider.name = 'Lead /';
                                   } else {
@@ -5207,7 +5235,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                                   ),
                                   onPressed: () {
-                                    final cdProvider = Provider.of<CustomerDetailsProvider>(context, listen: false);
+                                    final cdProvider = context.read<CustomerDetailsProvider>();
                                     cdProvider.customerId = task.customerId.toString();
                                     cdProvider.clearRecieptDetails();
                                     showDialog(
@@ -5238,7 +5266,7 @@ class _tasksPageReportState extends State<TaskPage> {
                     initialData: cachedStatusOptions,
                     builder: (contextBuilder, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting &&
-                          !snapshot.hasData) {
+                          (!snapshot.hasData || snapshot.data!.isEmpty)) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 40.0),
                           child: Column(
@@ -5293,27 +5321,20 @@ class _tasksPageReportState extends State<TaskPage> {
                         int tasktypeId = defaultStatus.taskTypeId ?? 0;
                         int customerId = task.customerId ?? 0;
                         int enquiryForId = task.enquiryForId ?? 0;
-                        final reportsProvider = Provider.of<TaskPageProvider>(
-                            context,
-                            listen: false);
-                        final dropDownProvider = Provider.of<DropDownProvider>(
-                            context,
-                            listen: false);
+                        final reportsProvider = context.read<TaskPageProvider>();
+                        final dropDownProvider = context.read<DropDownProvider>();
                         final leadProvider =
-                            Provider.of<LeadsProvider>(context, listen: false);
+                            context.read<LeadsProvider>();
 
                         if (!hasInitializedDialog) {
                           hasInitializedDialog = true;
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             reportsProvider.clearProcessFlowData(
                                 clearTextFields: true, notify: false);
-                            final formProvider = Provider.of<FormProvider>(
-                                context,
-                                listen: false);
+                            final formProvider = context.read<FormProvider>();
                             formProvider.clearForms();
                             dropDownProvider.getUserDetails(context);
-                            Provider.of<AudioFileProvider>(context,
-                                    listen: false)
+                            context.read<AudioFileProvider>()
                                 .clearAudios();
 
                             formProvider.fetchAvailableFields(context);
@@ -5513,8 +5534,9 @@ class _tasksPageReportState extends State<TaskPage> {
                               ),
 
                               // Process Flow / Mandatory Task message banner
-                              Consumer<TaskPageProvider>(
-                                builder: (context, reportsProvider, child) {
+                              BlocBuilder<TaskPageProvider, int>(
+                                builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                                   final hasMessage = reportsProvider
                                               .processFlowMessage !=
                                           null &&
@@ -5582,8 +5604,9 @@ class _tasksPageReportState extends State<TaskPage> {
                               ),
 
                               // CustomField
-                              Consumer<TaskPageProvider>(
-                                builder: (context, reportsProvider, child) {
+                              BlocBuilder<TaskPageProvider, int>(
+                                builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                                   if (reportsProvider
                                       .showCustomFields.isEmpty) {
                                     return const SizedBox.shrink();
@@ -5629,8 +5652,9 @@ class _tasksPageReportState extends State<TaskPage> {
                               const SizedBox(height: 20),
 
                               // Row 2: Next Task + Department
-                              Consumer<TaskPageProvider>(
-                                builder: (context, reportsProvider, child) {
+                              BlocBuilder<TaskPageProvider, int>(
+                                builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                                   if (reportsProvider.taskTypeModel.isEmpty) {
                                     return const SizedBox.shrink();
                                   }
@@ -5803,11 +5827,9 @@ class _tasksPageReportState extends State<TaskPage> {
                                                           child: taskItem
                                                                       .showUser ==
                                                                   1
-                                                              ? Consumer<
-                                                                  DropDownProvider>(
-                                                                  builder: (context,
-                                                                      dropDownProvider,
-                                                                      child) {
+                                                              ? BlocBuilder<DropDownProvider, int>(
+                                                                  builder: (context, _) {
+final dropDownProvider = context.read<DropDownProvider>();
                                                                     // Compute staff list for this department only
                                                                     List<SearchUserDetails>
                                                                         getDepartmentStaff(
@@ -5901,11 +5923,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                         defaultUserName =
                                                                         '';
 
-                                                                    final leadProvider = Provider.of<
-                                                                            LeadsProvider>(
-                                                                        context,
-                                                                        listen:
-                                                                            false);
+                                                                    final leadProvider = context.read<LeadsProvider>();
                                                                     final int loginUserId = leadProvider.loginUserId !=
                                                                             0
                                                                         ? leadProvider
@@ -6050,11 +6068,9 @@ class _tasksPageReportState extends State<TaskPage> {
                                                                     )
                                                                   : const SizedBox(),
                                                         ),
-                                                        Consumer<
-                                                            SettingsProvider>(
-                                                          builder: (context,
-                                                              settingsProvider,
-                                                              _) {
+                                                        BlocBuilder<SettingsProvider, int>(
+                                                          builder: (context, _) {
+final settingsProvider = context.read<SettingsProvider>();
                                                             if (settingsProvider
                                                                     .taskDuplicateButton !=
                                                                 1) {
@@ -6097,8 +6113,9 @@ class _tasksPageReportState extends State<TaskPage> {
                               ValueListenableBuilder<TaskTypeStatusModel>(
                                 valueListenable: selectedStatus,
                                 builder: (ctx, status, child) {
-                                  return Consumer<TaskPageProvider>(
-                                    builder: (context, reportsProvider, child) {
+                                  return BlocBuilder<TaskPageProvider, int>(
+                                    builder: (context, _) {
+final reportsProvider = context.read<TaskPageProvider>();
                                       bool showDate = status.followup == 1 ||
                                           status.viewDateFollowup == 1;
                                       bool showTime = status.isTime == 1;
@@ -6109,8 +6126,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                       bool showRightList =
                                           hasDocs || hasMandatory;
                                       final settingsProvider =
-                                          Provider.of<SettingsProvider>(context,
-                                              listen: false);
+                                          context.read<SettingsProvider>();
                                       bool isDocumentButtonEnabled =
                                           settingsProvider
                                                   .documentButtonTaskStatus ==
@@ -6465,9 +6481,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                       color: Colors.grey.shade300, width: 1),
                                 ),
                                 child: TextField(
-                                  controller: Provider.of<TaskPageProvider>(
-                                          context,
-                                          listen: false)
+                                  controller: context.read<TaskPageProvider>()
                                       .descriptionController,
                                   maxLines: 3,
                                   minLines: 2,
@@ -6502,9 +6516,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                         color: Colors.grey.shade300, width: 1),
                                   ),
                                   child: TextField(
-                                    controller: Provider.of<TaskPageProvider>(
-                                            context,
-                                            listen: false)
+                                    controller: context.read<TaskPageProvider>()
                                         .remarksController,
                                     maxLines: 3,
                                     minLines: 2,
@@ -6527,10 +6539,8 @@ class _tasksPageReportState extends State<TaskPage> {
                               const SizedBox(height: 12),
                               const TaskAudioRecordingWidget(),
                               const SizedBox(height: 16),
-                              Consumer<FormProvider>(
-                                builder: (context, formProvider, child) {
-                                  final settingsProvider =
-                                      Provider.of<SettingsProvider>(context);
+                              BlocBuilder2<FormProvider, int, SettingsProvider, int>(
+                                builder: (context, formProvider, settingsProvider) {
                                   if (settingsProvider
                                           .hideFormFromStatusChange ==
                                       1) {
@@ -6732,9 +6742,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                             ),
                                             onPressed: () async {
                                               final provider =
-                                                  Provider.of<TaskPageProvider>(
-                                                      context,
-                                                      listen: false);
+                                                  context.read<TaskPageProvider>();
                                               await provider.fetchTaskHistory(
                                                   task.userDetailsId ?? 0,
                                                   task.taskId ?? 0);
@@ -6778,10 +6786,9 @@ class _tasksPageReportState extends State<TaskPage> {
                                                       color: Colors.white,
                                                       width: 500,
                                                       height: 400,
-                                                      child: Consumer<
-                                                          TaskPageProvider>(
-                                                        builder:
-                                                            (_, provider, __) {
+                                                      child: BlocBuilder<TaskPageProvider, int>(
+                                                        builder: (ctx, _) {
+                                                          final provider = ctx.read<TaskPageProvider>();
                                                           if (provider
                                                               .isHistoryLoading) {
                                                             return const Center(
@@ -7097,10 +7104,8 @@ class _tasksPageReportState extends State<TaskPage> {
                                             onPressed: saving
                                                 ? null
                                                 : () async {
-                                                    final provider = Provider
-                                                        .of<TaskPageProvider>(
-                                                            context,
-                                                            listen: false);
+                                                    final provider = context
+                                                        .read<TaskPageProvider>();
                                                     if (provider.processFlowMessage !=
                                                             null &&
                                                         provider
@@ -7462,10 +7467,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                     }
 
                                                     final settingsProvider =
-                                                        Provider.of<
-                                                                SettingsProvider>(
-                                                            context,
-                                                            listen: false);
+                                                        context.read<SettingsProvider>();
                                                     bool
                                                         isDocumentButtonEnabled =
                                                         settingsProvider
@@ -8056,10 +8058,7 @@ class _tasksPageReportState extends State<TaskPage> {
                                                       isSaving.value = true;
                                                       try {
                                                         final audioProvider =
-                                                            Provider.of<
-                                                                    AudioFileProvider>(
-                                                                context,
-                                                                listen: false);
+                                                            context.read<AudioFileProvider>();
                                                         List<
                                                                 Map<String,
                                                                     String>>
@@ -8284,7 +8283,7 @@ class _tasksPageReportState extends State<TaskPage> {
 
   Future<List<TaskTypeStatusModel>> getStatusType(
       BuildContext ctx, String taskTypeId) async {
-    return Provider.of<DropDownProvider>(ctx, listen: false)
+    return ctx.read<DropDownProvider>()
         .getStatusByTaskTypeId(ctx, taskTypeId, '3');
   }
 
@@ -8292,8 +8291,9 @@ class _tasksPageReportState extends State<TaskPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<TaskPageProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<TaskPageProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<TaskPageProvider>();
           return AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
@@ -8503,8 +8503,9 @@ class _tasksPageReportState extends State<TaskPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (contextx) => Consumer<TaskPageProvider>(
-        builder: (contextx, reportsProvider, child) {
+      builder: (contextx) => BlocBuilder<TaskPageProvider, int>(
+        builder: (contextx, _) {
+final reportsProvider = contextx.read<TaskPageProvider>();
           return AlertDialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
@@ -8668,7 +8669,7 @@ class _tasksPageReportState extends State<TaskPage> {
   ];
 
   Widget dateFollowUpWidget() {
-    final taskProvider = Provider.of<TaskPageProvider>(context, listen: false);
+    final taskProvider = context.read<TaskPageProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -8745,7 +8746,7 @@ class _tasksPageReportState extends State<TaskPage> {
   }
 
   Widget timeFollowUpWidget() {
-    final taskProvider = Provider.of<TaskPageProvider>(context, listen: false);
+    final taskProvider = context.read<TaskPageProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -8954,7 +8955,7 @@ class _tasksPageReportState extends State<TaskPage> {
     }
 
     final imageProvider =
-        Provider.of<ImageUploadProvider>(context, listen: false);
+        context.read<ImageUploadProvider>();
     // Do NOT call clearFiles() here — files from other rows must be preserved
     // so all pending documents are batched together in uploadAllDocumentsGrouped.
     imageProvider.setCutomerId(customerId);
@@ -9046,7 +9047,7 @@ class _tasksPageReportState extends State<TaskPage> {
   }
 
   Future<String?> _findImageIdByUrl(String customerId, String url) async {
-    final cd = Provider.of<CustomerDetailsProvider>(context, listen: false);
+    final cd = context.read<CustomerDetailsProvider>();
     await cd.getDocument(customerId, context);
     final fileName = url.split('/').last;
     for (final group in cd.documentList) {
@@ -9096,7 +9097,7 @@ class _tasksPageReportState extends State<TaskPage> {
       return;
     }
 
-    await Provider.of<CustomerDetailsProvider>(context, listen: false)
+    await context.read<CustomerDetailsProvider>()
         .deleteImage(context, imageId, customerId);
 
     if (!mounted) return;
@@ -9118,11 +9119,11 @@ class _tasksPageReportState extends State<TaskPage> {
     required BuildContext context,
   }) {
     final imageProvider =
-        Provider.of<ImageUploadProvider>(context, listen: false);
+        context.read<ImageUploadProvider>();
     final reportsProvider =
-        Provider.of<TaskPageProvider>(context, listen: false);
+        context.read<TaskPageProvider>();
     final dropDownProvider =
-        Provider.of<DropDownProvider>(context, listen: false);
+        context.read<DropDownProvider>();
 
     List<dynamic> uploadedList = [];
     if (result is List && result.isNotEmpty) {
@@ -9240,8 +9241,9 @@ class _tasksPageReportState extends State<TaskPage> {
 }
 
 Widget _buildPriorityFilter(TaskPageProvider taskProvider) {
-  return Consumer<SettingsProvider>(
-    builder: (context, settingsProvider, child) {
+  return BlocBuilder<SettingsProvider, int>(
+    builder: (context, _) {
+final settingsProvider = context.read<SettingsProvider>();
       final List<DropdownMenuItem<int>> items = [
             const DropdownMenuItem<int>(
               value: 0,
