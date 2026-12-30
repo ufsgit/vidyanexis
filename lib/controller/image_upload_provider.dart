@@ -633,9 +633,11 @@ class ImageUploadProvider extends BaseControllerCubit {
               fileData, fileType, taskId, context);
       return uploadedFilePath;
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Upload Failed')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Upload Failed')),
+        );
+      }
       print('Error uploading to AWS: $e');
       return null;
     }
