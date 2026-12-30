@@ -23,6 +23,7 @@ class AddDocumentPhone extends StatefulWidget {
 
 class _AddDocumentPhoneState extends State<AddDocumentPhone> {
   late FocusNode complaintNode;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -55,10 +56,17 @@ class _AddDocumentPhoneState extends State<AddDocumentPhone> {
           provider.clearFiles();
           Navigator.of(context).pop();
         },
+        saveButtonText: _isSaving ? 'Saving...' : 'Save',
         onSavePressed: () async {
+          if (_isSaving) return;
           provider.setCutomerId(widget.customerId);
           if (provider.fileInfoList.isNotEmpty) {
-            await provider.uploadAllDocumentsGrouped(context);
+            setState(() => _isSaving = true);
+            try {
+              await provider.uploadAllDocumentsGrouped(context);
+            } finally {
+              if (mounted) setState(() => _isSaving = false);
+            }
           } else {
             showDialog(
               context: context,

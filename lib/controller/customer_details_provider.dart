@@ -708,8 +708,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
     _lastFollowUpHistoryCustomerId = customerId;
     try {
       _isFollowUpHistoryLoading = true;
-      final settingsProvider =
-          context.read<SettingsProvider>();
+      final settingsProvider = context.read<SettingsProvider>();
       String url = HttpUrls.followUpHistory;
       if (settingsProvider.ramcoHistory == 1) {
         url = HttpUrls.getAllHistory; // only for ramco
@@ -1539,6 +1538,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
     _selectedQuotationItemId = value;
     notifyListeners();
   }
+
   int? _editIndex;
   int? get editIndex => _editIndex;
   int? _editBillOfMaterialsIndex;
@@ -1938,7 +1938,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
       notifyListeners();
     }
   }
-  
+
   Future<void> getCommercialCustomFieldsApi(BuildContext context) async {
     try {
       final response = await HttpRequest.httpGetRequest(
@@ -2463,8 +2463,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
       date: old.date,
       completed: completed ? 1 : 0,
       imagePath: old.imagePath,
-      technicianName:
-          completed ? (technicianName ?? old.technicianName) : null,
+      technicianName: completed ? (technicianName ?? old.technicianName) : null,
       serviceName: completed ? (serviceName ?? old.serviceName) : null,
     );
     updateNextServiceDateFromList();
@@ -2497,7 +2496,8 @@ class CustomerDetailsProvider extends BaseControllerCubit {
     if (isQuotationFieldVisible(1) && itemNameController.text.trim().isEmpty) {
       missingFields.add(getQuotationFieldName(1, 'Item Name'));
     }
-    if (isQuotationFieldVisible(103) && itemNameController.text.trim().isEmpty) {
+    if (isQuotationFieldVisible(103) &&
+        itemNameController.text.trim().isEmpty) {
       missingFields.add(getQuotationFieldName(103, 'Item Name'));
     }
     if (isQuotationFieldVisible(104) && itemHsnController.text.trim().isEmpty) {
@@ -2609,8 +2609,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
       return false;
     }
 
-    final settingsProvider =
-        context.read<SettingsProvider>();
+    final settingsProvider = context.read<SettingsProvider>();
     if (settingsProvider.quotationItemAdhyaglobal != 1 ||
         itemTotalController.text.trim().isEmpty) {
       calculateTotalAmount();
@@ -2738,7 +2737,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
     if (_editIndex != null) return _editIndex == 0;
     return _items.isEmpty;
   }
-  
+
   // Common function to calculate total amount
   void calculateTotalAmount() {
     if (SettingsProvider().quotationItemAdhyaglobal == 1) return;
@@ -2758,7 +2757,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
       //   itemGstPercentController.text =
       //       _vastaFirstItemBlendedGstPercent.toStringAsFixed(2);
       // } else {
-        gst = (baseAmount * gstPercent) / 100;
+      gst = (baseAmount * gstPercent) / 100;
       // } // hide for now
     }
     itemGstController.text = gst.toStringAsFixed(2);
@@ -3612,8 +3611,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
         }
 
         try {
-          final dbProvider =
-              context.read<DashboardProvider>();
+          final dbProvider = context.read<DashboardProvider>();
           dbProvider.clearDashboardFlags();
           dbProvider.getTaskInfoDashBoard(context,
               isSilent: true, shouldNotify: true);
@@ -3885,8 +3883,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
       String userId = preferences.getString('userId') ?? "";
       String userName = preferences.getString('userName') ?? "";
 
-      final dropDownProvider =
-          context.read<DropDownProvider>();
+      final dropDownProvider = context.read<DropDownProvider>();
 
       final response = await HttpRequest.httpPostRequest(
           endPoint: HttpUrls.saveAmcDetails,
@@ -4695,9 +4692,8 @@ class CustomerDetailsProvider extends BaseControllerCubit {
     for (int i = 0; i < quotationDetails.length; i++) {
       // Update the item fields
       final qItemId = quotationDetails[i].itemId;
-      items[i].ItemId = qItemId is int
-          ? qItemId
-          : int.tryParse(qItemId?.toString() ?? '');
+      items[i].ItemId =
+          qItemId is int ? qItemId : int.tryParse(qItemId?.toString() ?? '');
       items[i].ItemName = quotationDetails[i].itemName;
       items[i].Quantity = quotationDetails[i].quantity;
       items[i].UnitPrice = (quotationDetails[i].unitPrice).toDouble();
@@ -5328,8 +5324,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
 
   Future<void> removeRegister(String customerId, BuildContext context) async {
     try {
-      final customerProvider =
-          context.read<CustomerProvider>();
+      final customerProvider = context.read<CustomerProvider>();
 
       // Optimistic removal and immediate navigation back
       customerProvider.removeCustomerFromList(customerId);
@@ -5341,8 +5336,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
         Navigator.of(context).pop();
       } else {
         // Fallback for embedded views (Web logic)
-        final sidebarProvider =
-            context.read<SidebarProvider>();
+        final sidebarProvider = context.read<SidebarProvider>();
         sidebarProvider.replaceWidget(true, '');
         sidebarProvider.replaceWidgetCustomer(true, '');
       }
@@ -5367,8 +5361,7 @@ class CustomerDetailsProvider extends BaseControllerCubit {
   Future<void> deleteTask(
       String taskId, String customerId, BuildContext context) async {
     try {
-      final reportsProvider =
-          context.read<TaskPageProvider>();
+      final reportsProvider = context.read<TaskPageProvider>();
       _isDeleteLoading = true;
       final response = await HttpRequest.httpDeleteRequest(
           endPoint: '${HttpUrls.deleteTask}/$taskId');
@@ -6441,7 +6434,8 @@ class CustomerDetailsProvider extends BaseControllerCubit {
         if (context.mounted) Loader.stopLoader(context);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to load document for printing')),
+            const SnackBar(
+                content: Text('Failed to load document for printing')),
           );
         }
         return;
@@ -6487,7 +6481,8 @@ class CustomerDetailsProvider extends BaseControllerCubit {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('Unable to print this file. Try downloading instead.')),
+              content:
+                  Text('Unable to print this file. Try downloading instead.')),
         );
       }
     }

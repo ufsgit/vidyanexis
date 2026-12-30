@@ -59,6 +59,7 @@ import 'package:vidyanexis/presentation/pages/reports/overdue_task_report_screen
 import 'package:vidyanexis/presentation/pages/reports/overdue_task_status_report_screen.dart';
 import 'package:vidyanexis/presentation/widgets/home/overdue_task_status_reminder_dialog.dart';
 import 'package:vidyanexis/presentation/pages/reports/balance_report_page.dart';
+import 'package:vidyanexis/presentation/pages/reports/ledger_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/payment_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/receipt_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/time_track_report_page.dart';
@@ -693,6 +694,12 @@ class _HomePageState extends State<HomePage> {
           title: 'Balance Reports',
           iconPath: 'assets/images/Reports.svg',
           baseContent: const Center(child: BalanceReportPage()),
+        ),
+      if (settingsProvider.menuIsViewMap[270].toString() == '1')
+        SidebarOption(
+          title: 'Ledger Reports',
+          iconPath: 'assets/images/Reports.svg',
+          baseContent: const Center(child: LedgerReportPage()),
         ),
       if (settingsProvider.menuIsViewMap[72].toString() == '1')
         SidebarOption(

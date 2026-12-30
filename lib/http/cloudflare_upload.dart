@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
 import 'package:intl/intl.dart';
 import 'package:convert/convert.dart';
+
+String _computeSha256(Uint8List bytes) => sha256.convert(bytes).toString();
 
 class CloudflareUpload {
   static Future<String?> uploadToCloudflare(
@@ -44,9 +47,9 @@ class CloudflareUpload {
       final dateStamp = DateFormat('yyyyMMdd').format(now);
       final amzDate = DateFormat('yyyyMMdd\'T\'HHmmss\'Z\'').format(now);
 
-      // Use the Uint8List result directly (no file reading needed)
+      // Compute SHA-256 off the main UI isolate so large videos do not freeze the app (ANR).
       final payload = result;
-      final payloadHash = sha256.convert(payload).toString();
+      final payloadHash = await compute(_computeSha256, payload);
 
       final canonicalHeaders = "host:$accountId.r2.cloudflarestorage.com\n"
           "x-amz-content-sha256:$payloadHash\n"
@@ -125,17 +128,21 @@ class CloudflareUpload {
       } else {
         print('✗ Upload failed');
         print('Response body: ${response.body}');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Upload failed: ${response.statusCode}')),
-        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Upload failed: ${response.statusCode}')),
+          );
+        }
         return null;
       }
     } catch (e, stackTrace) {
       print('✗ Error uploading to R2: $e');
       print('Stack trace: $stackTrace');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Upload Failed')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Upload Failed')),
+        );
+      }
       return null;
     }
   }
@@ -176,7 +183,7 @@ class CloudflareUpload {
       final amzDate = DateFormat('yyyyMMdd\'T\'HHmmss\'Z\'').format(now);
 
       final payload = result;
-      final payloadHash = sha256.convert(payload).toString();
+      final payloadHash = await compute(_computeSha256, payload);
 
       final canonicalHeaders = "host:$accountId.r2.cloudflarestorage.com\n"
           "x-amz-content-sha256:$payloadHash\n"
