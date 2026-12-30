@@ -50,6 +50,7 @@ import 'package:vidyanexis/presentation/pages/reports/out_of_warrenty_report_scr
 import 'package:vidyanexis/presentation/pages/reports/upcoming_warrenty_report_screen.dart';
 import 'package:vidyanexis/presentation/pages/reports/time_track_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/balance_report_page.dart';
+import 'package:vidyanexis/presentation/pages/reports/ledger_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/upcoming_payment_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/payment_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/total_outstanding_report_page.dart';
@@ -227,6 +228,8 @@ class _SidebarDrawerState extends State<SidebarDrawer> {
         {'title': 'Stage Report', 'page': const LeadStageReportScreen()},
       if (settingsProvider.menuIsViewMap[99].toString() == '1')
         {'title': 'Balance Reports', 'page': const BalanceReportPage()},
+      if (settingsProvider.menuIsViewMap[270].toString() == '1')
+        {'title': 'Ledger Reports', 'page': const LedgerReportPage()},
       if (settingsProvider.menuIsViewMap[72].toString() == '1')
         {'title': 'Payment Reports', 'page': const PaymentReportPage()},
       if (settingsProvider.menuIsViewMap[73].toString() == '1')

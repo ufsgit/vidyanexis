@@ -46,6 +46,7 @@ import 'package:vidyanexis/controller/lead_stage_report_provider.dart';
 import 'package:vidyanexis/controller/lead_status_report_provider.dart';
 import 'package:vidyanexis/controller/leads_provider.dart';
 import 'package:vidyanexis/controller/leads_report_provider.dart';
+import 'package:vidyanexis/controller/ledger_report_provider.dart';
 import 'package:vidyanexis/controller/location_tracking_provider.dart';
 import 'package:vidyanexis/controller/login_controller.dart';
 import 'package:vidyanexis/controller/models/form_settings_provider.dart';
@@ -154,6 +155,8 @@ class AppBlocs {
             create: (_) => WorkCompletionReportProvider()),
         BlocProvider<InvoiceReportProvider>(
             create: (_) => InvoiceReportProvider()),
+        BlocProvider<LedgerReportProvider>(
+            create: (_) => LedgerReportProvider()),
         BlocProvider<AttendanceReportProvider>(
             create: (_) => AttendanceReportProvider()),
         BlocProvider<FeedbackReportProvider>(
