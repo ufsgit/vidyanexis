@@ -435,7 +435,7 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
                   'No.',
                   'Customer Name',
                   'Expiry',
-                  'Product',
+                  'Name',
                   'Service',
                   'Staff',
                   'Place',
@@ -449,7 +449,7 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
                     'No.': index.toString(),
                     'Customer Name': task.customerName,
                     'Expiry': _formatDate(task.serviceDate),
-                    'Product': task.amcProductName,
+                    'Name': task.amcProductName,
                     'Service': task.serviceName,
                     'Staff': task.staffName,
                     'Place': task.place,
@@ -786,7 +786,7 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
-                  _buildDetailRow(Icons.inventory_2_outlined, "Product",
+                  _buildDetailRow(Icons.inventory_2_outlined, "Name",
                       item.amcProductName),
                   _buildDetailRow(
                       Icons.settings_outlined, "Service", item.serviceName),
@@ -1024,7 +1024,7 @@ class _AmcNotificationTabState extends State<AmcNotificationTab> {
                 ),
                 TableWidget(flex: 3, title: 'Customer Name', fontSize: 14, color: Color(0xFF607185)),
                 TableWidget(flex: 2, title: 'Expiry', fontSize: 14, color: Color(0xFF607185)),
-                TableWidget(flex: 2, title: 'Product', fontSize: 14, color: Color(0xFF607185)),
+                TableWidget(flex: 2, title: 'Name', fontSize: 14, color: Color(0xFF607185)),
                 TableWidget(flex: 2, title: 'Service', fontSize: 14, color: Color(0xFF607185)),
                 TableWidget(flex: 2, title: 'Staff', fontSize: 14, color: Color(0xFF607185)),
                 TableWidget(flex: 2, title: 'Place', fontSize: 14, color: Color(0xFF607185)),
