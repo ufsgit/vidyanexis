@@ -60,6 +60,7 @@ import 'package:vidyanexis/presentation/pages/reports/overdue_task_status_report
 import 'package:vidyanexis/presentation/widgets/home/overdue_task_status_reminder_dialog.dart';
 import 'package:vidyanexis/presentation/pages/reports/balance_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/ledger_report_page.dart';
+import 'package:vidyanexis/presentation/pages/reports/lead_summary_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/payment_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/receipt_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/time_track_report_page.dart';
@@ -583,6 +584,12 @@ class _HomePageState extends State<HomePage> {
           title: 'Employee Lead Summary Reports',
           iconPath: 'assets/images/Reports.svg',
           baseContent: const Center(child: EmployeeLeadSummaryReportScreen()),
+        ),
+      if (settingsProvider.menuIsViewMap[273].toString() == '1')
+        SidebarOption(
+          title: 'Lead Summary Report',
+          iconPath: 'assets/images/Reports.svg',
+          baseContent: const Center(child: LeadSummaryReportPage()),
         ),
       if (settingsProvider.menuIsViewMap[119].toString() == '1' ||
           settingsProvider.menuIsViewMap[89].toString() == '1')

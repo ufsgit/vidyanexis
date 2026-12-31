@@ -43,6 +43,7 @@ import 'package:vidyanexis/controller/lead_creation_report_provider.dart';
 import 'package:vidyanexis/controller/lead_details_provider.dart';
 import 'package:vidyanexis/controller/lead_stage_detail_report_provider.dart';
 import 'package:vidyanexis/controller/lead_stage_report_provider.dart';
+import 'package:vidyanexis/controller/lead_summary_report_provider.dart';
 import 'package:vidyanexis/controller/lead_status_report_provider.dart';
 import 'package:vidyanexis/controller/leads_provider.dart';
 import 'package:vidyanexis/controller/leads_report_provider.dart';
@@ -157,6 +158,8 @@ class AppBlocs {
             create: (_) => InvoiceReportProvider()),
         BlocProvider<LedgerReportProvider>(
             create: (_) => LedgerReportProvider()),
+        BlocProvider<LeadSummaryReportProvider>(
+            create: (_) => LeadSummaryReportProvider()),
         BlocProvider<AttendanceReportProvider>(
             create: (_) => AttendanceReportProvider()),
         BlocProvider<FeedbackReportProvider>(

@@ -51,6 +51,7 @@ import 'package:vidyanexis/presentation/pages/reports/upcoming_warrenty_report_s
 import 'package:vidyanexis/presentation/pages/reports/time_track_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/balance_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/ledger_report_page.dart';
+import 'package:vidyanexis/presentation/pages/reports/lead_summary_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/upcoming_payment_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/payment_report_page.dart';
 import 'package:vidyanexis/presentation/pages/reports/total_outstanding_report_page.dart';
@@ -172,6 +173,8 @@ class _SidebarDrawerState extends State<SidebarDrawer> {
           'title': 'Employee Lead Summary Reports',
           'page': const EmployeeLeadSummaryReportScreen()
         },
+      if (settingsProvider.menuIsViewMap[273].toString() == '1')
+        {'title': 'Lead Summary Report', 'page': const LeadSummaryReportPage()},
       if (settingsProvider.menuIsViewMap[119].toString() == '1' ||
           settingsProvider.menuIsViewMap[89].toString() == '1')
         {

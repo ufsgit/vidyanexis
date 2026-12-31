@@ -593,4 +593,5 @@ class HttpUrls {
   static String saveAdvance = "lead/Save_Advance";
   static String deleteAdvance = "lead/Delete_Advance";
   static String coopaLedgerReport = "lead/Coopa_Ledger_Report";
+  static String leadSummaryReport = "lead/Employee_Lead_Summary_Report";
 }
