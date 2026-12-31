@@ -1703,6 +1703,7 @@ final leadProvider = context.read<LeadsProvider>();
         context.read<LeadDetailsProvider>();
     final dropDownProvider =
         context.read<DropDownProvider>();
+    final settingsProvider = context.read<SettingsProvider>();
     return Column(
       children: [
         CustomTextfieldWidgetMobile(
@@ -1720,13 +1721,15 @@ final leadProvider = context.read<LeadsProvider>();
           keyBoardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         ),
-        const SizedBox(height: 10),
-        CustomTextfieldWidgetMobile(
-          focusNode: FocusNode(),
-          readOnly: false,
-          controller: leadProvider.repController,
-          labelText: 'REP',
-        ),
+        if (settingsProvider.menuIsViewMap[271] == 1) ...[
+          const SizedBox(height: 10),
+          CustomTextfieldWidgetMobile(
+            focusNode: FocusNode(),
+            readOnly: false,
+            controller: leadProvider.repController,
+            labelText: 'REP',
+          ),
+        ],
         const SizedBox(height: 10),
         CustomTextfieldWidgetMobile(
           focusNode: FocusNode(),
@@ -1785,12 +1788,13 @@ final leadProvider = context.read<LeadsProvider>();
           controller: leadProvider.additionalCostControler,
           labelText: 'Any Additional Comments',
         ),
-        const SizedBox(height: 10),
-        CustomTextfieldWidgetMobile(
-          focusNode: FocusNode(),
-          readOnly: true,
-          controller: leadProvider.workCompletionDateController,
-          labelText: 'Work Completion Date',
+        if (settingsProvider.menuIsViewMap[272] == 1) ...[
+          const SizedBox(height: 10),
+          CustomTextfieldWidgetMobile(
+            focusNode: FocusNode(),
+            readOnly: true,
+            controller: leadProvider.workCompletionDateController,
+            labelText: 'Work Completion Date',
           suffixIcon: IconButton(
             icon: const Icon(Icons.calendar_today),
             onPressed: () async {
@@ -1847,7 +1851,8 @@ final leadProvider = context.read<LeadsProvider>();
             }
           },
         ),
-        const SizedBox(height: 10),
+          const SizedBox(height: 10),
+        ],
         const SizedBox(height: 16),
       ],
     );
