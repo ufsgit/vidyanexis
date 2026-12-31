@@ -66,6 +66,14 @@ class SettingsAddUserWidget extends StatefulWidget {
 }
 
 class _SettingsAddUserWidgetState extends State<SettingsAddUserWidget> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -571,12 +579,16 @@ class _SettingsAddUserWidgetState extends State<SettingsAddUserWidget> {
     Widget buildContent() {
       return Container(
         color: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
         width: AppStyles.isWebScreen(context)
             ? MediaQuery.sizeOf(context).width / 2
             : MediaQuery.sizeOf(context).width,
-        child: SingleChildScrollView(
-          child: Column(
+        child: Scrollbar(
+          controller: _scrollController,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1202,6 +1214,7 @@ class _SettingsAddUserWidgetState extends State<SettingsAddUserWidget> {
               ],
             ],
           ),
+        ),
         ),
       );
     }
