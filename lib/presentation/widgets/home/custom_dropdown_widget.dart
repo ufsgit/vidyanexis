@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vidyanexis/constants/app_colors.dart';
 import 'package:vidyanexis/constants/app_styles.dart';
@@ -10,6 +11,7 @@ class CommonDropdown<T> extends StatefulWidget {
   final ValueChanged<T> onItemSelected;
   final T? selectedValue;
   final bool enabled;
+  final bool readOnly;
   final bool isMultiLine;
   final Widget? labelWidget;
   final Widget? prefixIcon;
@@ -29,6 +31,7 @@ class CommonDropdown<T> extends StatefulWidget {
     required this.onItemSelected,
     this.selectedValue,
     this.enabled = true,
+    this.readOnly = false,
     this.isMultiLine = false,
     this.labelWidget,
     this.prefixIcon,
@@ -119,6 +122,7 @@ class _CommonDropdownState<T> extends State<CommonDropdown<T>> {
         displayStringForOption: (option) => option.name,
         optionsBuilder: (TextEditingValue textEditingValue) {
           if (!widget.enabled) return const Iterable.empty();
+          if (widget.readOnly) return widget.items;
           final query = textEditingValue.text.toLowerCase().trim();
           
           if (_forceShowAll) {
@@ -163,6 +167,8 @@ class _CommonDropdownState<T> extends State<CommonDropdown<T>> {
                   controller: textEditingController,
                   focusNode: fieldFocusNode,
                   enabled: widget.enabled,
+                  readOnly: widget.readOnly,
+                  showCursor: !widget.readOnly,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -170,6 +176,9 @@ class _CommonDropdownState<T> extends State<CommonDropdown<T>> {
                   ),
                   onTap: () {
                     if (!widget.enabled) return;
+                    if (widget.readOnly) {
+                      SystemChannels.textInput.invokeMethod('TextInput.hide');
+                    }
                     _forceShowAll = true;
                     _lastQueryForShowAll = textEditingController.text.toLowerCase().trim();
                     if (!fieldFocusNode.hasFocus) {
@@ -188,6 +197,10 @@ class _CommonDropdownState<T> extends State<CommonDropdown<T>> {
                               if (fieldFocusNode.hasFocus) {
                                 fieldFocusNode.unfocus();
                               } else {
+                                if (widget.readOnly) {
+                                  SystemChannels.textInput
+                                      .invokeMethod('TextInput.hide');
+                                }
                                 _forceShowAll = true;
                                 _lastQueryForShowAll = textEditingController.text.toLowerCase().trim();
                                 fieldFocusNode.requestFocus();

@@ -560,6 +560,7 @@ class _AddPeriodicServiceMobileState extends State<AddPeriodicServiceMobile> {
                           }
 
                           return CommonDropdown<int>(
+                              readOnly: true,
                               hintText: customerDetailsProvider
                                   .getPeriodicServiceFieldName(
                                       6, 'Periodic Interval'),
@@ -631,6 +632,7 @@ class _AddPeriodicServiceMobileState extends State<AddPeriodicServiceMobile> {
                           }
 
                           return CommonDropdown<int>(
+                            readOnly: true,
                             hintText: customerDetailsProvider
                                 .getPeriodicServiceFieldName(
                                     7, 'Select Total Duration'),
