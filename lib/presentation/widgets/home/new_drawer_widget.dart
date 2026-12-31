@@ -2348,27 +2348,31 @@ final dropDownProvider = context.read<DropDownProvider>();
                                 // Row 2: REP, Lead By, Work Type
                                 Row(
                                   children: [
-                                    Expanded(
-                                      child: Padding(
-                                        padding:
-                                            const EdgeInsets.only(right: 8.0),
-                                        child: CustomTextField(
-                                          readOnly: false,
-                                          height: 54,
-                                          borderRadius: 8,
-                                          borderColor: const Color(0xFFE2E8F0),
-                                          focusedBorderColor:
-                                              AppColors.primaryBlue,
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                  vertical: 14, horizontal: 14),
-                                          controller:
-                                              leadProvider.repController,
-                                          hintText: 'REP',
-                                          labelText: '',
+                                    if (settingsProvider.menuIsViewMap[271] ==
+                                        1)
+                                      Expanded(
+                                        child: Padding(
+                                          padding:
+                                              const EdgeInsets.only(right: 8.0),
+                                          child: CustomTextField(
+                                            readOnly: false,
+                                            height: 54,
+                                            borderRadius: 8,
+                                            borderColor:
+                                                const Color(0xFFE2E8F0),
+                                            focusedBorderColor:
+                                                AppColors.primaryBlue,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                    vertical: 14,
+                                                    horizontal: 14),
+                                            controller:
+                                                leadProvider.repController,
+                                            hintText: 'REP',
+                                            labelText: '',
+                                          ),
                                         ),
                                       ),
-                                    ),
                                     Expanded(
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
@@ -2503,24 +2507,28 @@ final dropDownProvider = context.read<DropDownProvider>();
                                         ),
                                       ),
                                     ),
-                                    Expanded(
-                                      child: Padding(
-                                        padding:
-                                            const EdgeInsets.only(left: 8.0),
-                                        child: CustomTextField(
-                                          readOnly: true,
-                                          height: 54,
-                                          borderRadius: 8,
-                                          borderColor: const Color(0xFFE2E8F0),
-                                          focusedBorderColor:
-                                              AppColors.primaryBlue,
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                  vertical: 14, horizontal: 14),
-                                        controller: leadProvider
-                                            .workCompletionDateController,
-                                        hintText: 'Work Completion Date',
-                                        labelText: '',
+                                    if (settingsProvider.menuIsViewMap[272] ==
+                                        1)
+                                      Expanded(
+                                        child: Padding(
+                                          padding:
+                                              const EdgeInsets.only(left: 8.0),
+                                          child: CustomTextField(
+                                            readOnly: true,
+                                            height: 54,
+                                            borderRadius: 8,
+                                            borderColor:
+                                                const Color(0xFFE2E8F0),
+                                            focusedBorderColor:
+                                                AppColors.primaryBlue,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                    vertical: 14,
+                                                    horizontal: 14),
+                                            controller: leadProvider
+                                                .workCompletionDateController,
+                                            hintText: 'Work Completion Date',
+                                            labelText: '',
                                         suffixIcon: IconButton(
                                           icon: const Icon(Icons.calendar_today,
                                               size: 18),
