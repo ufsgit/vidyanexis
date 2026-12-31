@@ -39,6 +39,7 @@ class FormModel {
   final String? createdUser;
   final String? createdDate;
   final int? taskId;
+  final String? uid;
   final int deletedStatus;
 
   FormModel({
@@ -54,6 +55,7 @@ class FormModel {
     this.createdUser,
     this.createdDate,
     this.taskId,
+    this.uid,
     this.deletedStatus = 0,
   });
 }

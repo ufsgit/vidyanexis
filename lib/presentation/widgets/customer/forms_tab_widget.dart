@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vidyanexis/controller/models/form_settings_provider.dart';
@@ -198,6 +199,30 @@ class _FormsTabWidgetState extends State<FormsTabWidget> {
             // Actions
             Column(
               children: [
+                if (settingsprovider.menuIsViewMap[275] == 1) ...[
+                  IconButton(
+                    icon: const Icon(Icons.link, color: Color(0xFF16A34A)),
+                    tooltip: 'Copy Link',
+                    onPressed: () {
+                      final uid = form.uid?.trim() ?? '';
+                      if (uid.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('UID not available for this form')),
+                        );
+                        return;
+                      }
+                      final link = 'https://sunexpertinc.trackbox.net.in?uid=$uid';
+                      Clipboard.setData(ClipboardData(text: link));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Link copied to clipboard')),
+                      );
+                    },
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 if (settingsprovider.menuIsEditMap[85] == 1)
                   IconButton(
                     icon: const Icon(Icons.edit_note, color: Color(0xFF2563EB)),

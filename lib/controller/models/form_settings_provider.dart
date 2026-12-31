@@ -668,6 +668,7 @@ class FormProvider extends BaseControllerCubit {
                       item['user_name'])
                   ?.toString(),
               taskId: item['Task_Id'] ?? item['task_id'],
+              uid: (item['UID'] ?? item['uid'])?.toString(),
               deletedStatus: int.tryParse((item['Deleted_Status'] ??
                           item['deleted_status'] ??
                           item['Is_Delete'] ??
@@ -713,6 +714,7 @@ class FormProvider extends BaseControllerCubit {
               createdDate: parsedModels[i].createdDate,
               createdUser: parsedModels[i].createdUser,
               taskId: parsedModels[i].taskId,
+              uid: parsedModels[i].uid,
               customerId: parsedModels[i].customerId,
               taskTypeId: parsedModels[i].taskTypeId,
               deletedStatus: parsedModels[i].deletedStatus,
